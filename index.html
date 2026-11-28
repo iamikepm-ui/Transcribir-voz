@@ -822,7 +822,7 @@
       <button class="btn primary" id="licGo">Activar</button>
     </div>
     <a class="wpriv" href="privacidad.html" target="_blank" rel="noopener">Privacidad y condiciones</a>
-    <small class="wver">v2026.11.29-40</small>
+    <small class="wver">v2026.11.29-41</small>
   </div>
 </div>
 
@@ -1056,7 +1056,7 @@
       <p>⚠️ Con el vehículo en marcha no manipules el móvil: usa la voz o el botón del casco, o detente en un lugar seguro. Respeta siempre las normas de tráfico.</p>
       <p>Consejo: menú ⋮ de Chrome → «Añadir a pantalla de inicio».</p>
       <p><a href="privacidad.html" target="_blank" rel="noopener">Privacidad y condiciones de uso</a></p>
-      <p style="opacity:.6">PerezApp v2026.11.29-40</p>
+      <p style="opacity:.6">PerezApp v2026.11.29-41</p>
     </div>
   </div>
 </div>
@@ -1064,9 +1064,9 @@
 <div class="toast" id="toast"></div>
 <div class="snack" id="snack" role="status"><span id="snackMsg"></span><button id="snackBtn">Deshacer</button></div>
 
-<script src="i18n.js?v=2026.11.29-40" defer></script>
-<script src="licencia.js?v=2026.11.29-40" defer></script>
-<script src="format.js?v=2026.11.29-40" defer></script>
+<script src="i18n.js?v=2026.11.29-41" defer></script>
+<script src="licencia.js?v=2026.11.29-41" defer></script>
+<script src="format.js?v=2026.11.29-41" defer></script>
 <script>
 // se ejecuta cuando ya se han cargado i18n.js, licencia.js y format.js (defer): la pantalla se pinta antes
 document.addEventListener('DOMContentLoaded', () => {
@@ -1842,6 +1842,9 @@ document.addEventListener('DOMContentLoaded', () => {
     throw last || new Error('Groq no responde');
   }
   // tus palabras + los nombres de tus contactos (así Whisper y el corrector escriben «Jordi» y no «Yordi»)
+  // frase de ejemplo para Whisper: le indica el tono (mensajes cortos e informales con saludo) y así no se salta «Hola amor»
+  const PSAMPLE = { es: 'Hola, amor. ¿Qué tal? Te escribo desde el coche.', ca: 'Hola, amor. Què tal? T\'escric des del cotxe.', en: 'Hi, love. How are you? I\'m texting from the car.', fr: 'Salut, mon amour. Ça va ? Je t\'écris depuis la voiture.', it: 'Ciao, amore. Come stai? Ti scrivo dall\'auto.', de: 'Hallo, Schatz. Wie geht\'s? Ich schreibe dir aus dem Auto.', pt: 'Olá, amor. Tudo bem? Escrevo-te do carro.' };
+  const whisperPrompt = () => { const l = whisperLang() || ui(), v = vocab(); return (PSAMPLE[l] || PSAMPLE.es) + (v ? ' ' + v + '.' : ''); };
   const vocab = () => {
     const v = store.get('vocab', ''), have = new Set(plain(v).split(' '));
     const names = [...new Set(favs().flatMap((f) => f.a.join(' ').split(/\s+/)).filter((x) => /^\p{Lu}\p{L}{2,}$/u.test(x) && !have.has(plain(x))))];
@@ -2741,7 +2744,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   function getWorker() {
     if (worker) return worker;
-    worker = new Worker('worker.js?v=2026.11.29-40', { type: 'module' });
+    worker = new Worker('worker.js?v=2026.11.29-41', { type: 'module' });
     worker.onerror = () => { if (busy && !recording) { busy = false; setMic('idle'); bar.style.display = 'none'; setStatus('El modelo del móvil ha fallado. Prueba otra vez o usa la nube.', true); } };
     worker.onmessage = ({ data }) => {
       if (model() === 'groq' && !offlinePrep && data.kind !== 'tr' && /progress|ready|status/.test(data.type)) { bar.style.display = 'none'; return; }
@@ -2811,7 +2814,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const fd = new FormData();
       fd.append('file', blob, 'audio.' + ((mime || '').includes('wav') ? 'wav' : (mime || '').includes('mp4') ? 'mp4' : (mime || '').includes('ogg') ? 'ogg' : 'webm'));
       if (whisperLang()) fd.append('language', whisperLang());
-      if (vocab()) fd.append('prompt', vocab());
+      fd.append('prompt', whisperPrompt());
       const d = await apiFetch('/v1/transcribe', { method: 'POST', body: fd });
       done(); handleHeard((d.text || '').trim());
     } catch (e) { if (!navigator.onLine || /cobertura/.test(e.message)) queueAudio(blob, mime, done); else done(t(e.message), true); }
@@ -2831,6 +2834,7 @@ document.addEventListener('DOMContentLoaded', () => {
     let v = String(x || '').trim();
     if (HALLU_ALWAYS.test(v)) v = v.split(/(?<=[.!?])\s+/).filter((f) => !HALLU_ALWAYS.test(f)).join(' ').trim();
     if (quietTake && HALLU_QUIET.test(v)) v = '';
+    if (quietTake && v && Object.values(PSAMPLE).some((x) => plain(x).includes(plain(v)) || plain(v).includes(plain(x)))) v = '';   // repite el ejemplo cuando no oye nada
     quietTake = false;
     return v;
   }
@@ -2888,7 +2892,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (whisperLang()) fd.append('language', whisperLang());
       fd.append('response_format', 'json');
       fd.append('temperature', '0');
-      if (vocab()) fd.append('prompt', vocab());
+      fd.append('prompt', whisperPrompt());
       let res, data = {};
       for (const m of alt ? ['whisper-large-v3-turbo', 'whisper-large-v3'] : ['whisper-large-v3', 'whisper-large-v3-turbo']) {      // si uno llega a su límite, el otro tiene el suyo
         fd.set('model', m);
@@ -2913,16 +2917,19 @@ document.addEventListener('DOMContentLoaded', () => {
       const buf = await ctx.decodeAudioData(await blob.arrayBuffer()); ctx.close();
       const x = buf.getChannelData(0), n = x.length;
       if (n < 16000 * 0.4) return { short: true };
-      const out = new DataView(new ArrayBuffer(44 + n * 2));
+      // 0,5 s de silencio delante y 0,3 s detrás: Whisper se come la primera palabra si el audio empieza de golpe
+      const LEAD = 8000, TAIL = 4800, tot = n + LEAD + TAIL, out = new DataView(new ArrayBuffer(44 + tot * 2));
       const w = (o, str) => { for (let i = 0; i < str.length; i++) out.setUint8(o + i, str.charCodeAt(i)); };
-      w(0, 'RIFF'); out.setUint32(4, 36 + n * 2, true); w(8, 'WAVE'); w(12, 'fmt '); out.setUint32(16, 16, true); out.setUint16(20, 1, true); out.setUint16(22, 1, true);
-      out.setUint32(24, 16000, true); out.setUint32(28, 32000, true); out.setUint16(32, 2, true); out.setUint16(34, 16, true); w(36, 'data'); out.setUint32(40, n * 2, true);
+      w(0, 'RIFF'); out.setUint32(4, 36 + tot * 2, true); w(8, 'WAVE'); w(12, 'fmt '); out.setUint32(16, 16, true); out.setUint16(20, 1, true); out.setUint16(22, 1, true);
+      out.setUint32(24, 16000, true); out.setUint32(28, 32000, true); out.setUint16(32, 2, true); out.setUint16(34, 16, true); w(36, 'data'); out.setUint32(40, tot * 2, true);
       let peak = 0; for (let i = 0; i < n; i++) { const a = Math.abs(x[i]); if (a > peak) peak = a; }
       // quita el rumor grave del viento y del motor (filtro de 100 Hz) y sube la voz baja hasta un volumen cómodo (máx. ×6)
       const y = new Float32Array(n), al = 1 / (1 + 2 * Math.PI * 100 / 16000); let py = 0, px = 0, pk2 = 0;
       for (let i = 0; i < n; i++) { py = al * (py + x[i] - px); px = x[i]; y[i] = py; const a = Math.abs(py); if (a > pk2) pk2 = a; }
       const gain = pk2 > 0.003 ? Math.min(6, 0.9 / pk2) : 1;
-      for (let i = 0; i < n; i++) { const v = Math.max(-1, Math.min(1, y[i] * gain)); out.setInt16(44 + i * 2, v < 0 ? v * 0x8000 : v * 0x7fff, true); }
+      for (let i = 0; i < n; i++) { const v = Math.max(-1, Math.min(1, y[i] * gain)); out.setInt16(44 + (i + LEAD) * 2, v < 0 ? v * 0x8000 : v * 0x7fff, true); }
+      for (let i = 0; i < LEAD; i++) out.setInt16(44 + i * 2, (i * 7 % 5) - 2, true);          // ruido casi imperceptible, no ceros exactos
+      for (let i = 0; i < TAIL; i++) out.setInt16(44 + (LEAD + n + i) * 2, (i * 3 % 5) - 2, true);
       return { blob: new Blob([out.buffer], { type: 'audio/wav' }), peak };
     } catch { return null; }
   }
