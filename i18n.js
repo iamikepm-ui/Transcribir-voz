@@ -433,6 +433,7 @@
     "Vale.": ["Val.", "OK.", "D'accord.", "Va bene.", "Okay.", "Está bem."],
     "Vale. Pulsa el micro cuando quieras responder.": ["Val. Prem el micro quan vulguis respondre.", "OK. Tap the mic when you want to reply.", "D'accord. Touche le micro quand tu veux répondre.", "Va bene. Tocca il microfono quando vuoi rispondere.", "Okay. Tippe aufs Mikro, wenn du antworten willst.", "Está bem. Toca no micro quando quiseres responder."],
     "Pulsa el micro cuando quieras responder.": ["Prem el micro quan vulguis respondre.", "Tap the mic when you want to reply.", "Touche le micro quand tu veux répondre.", "Tocca il microfono quando vuoi rispondere.", "Tippe aufs Mikro, wenn du antworten willst.", "Toca no micro quando quiseres responder."],
+    "Hay una versión nueva": ["Hi ha una versió nova", "There's a new version", "Il y a une nouvelle version", "C'è una nuova versione", "Es gibt eine neue Version", "Há uma nova versão"],
     "Para {0}": ["Per a {0}", "To {0}", "Pour {0}", "Per {0}", "An {0}", "Para {0}"],
     "Dime el mensaje": ["Digues-me el missatge", "Tell me the message", "Dis-moi le message", "Dimmi il messaggio", "Sag mir die Nachricht", "Diz-me a mensagem"],
     "No encuentro a {0} en tus contactos.": ["No trobo {0} als teus contactes.", "I can't find {0} in your contacts.", "Je ne trouve pas {0} dans tes contacts.", "Non trovo {0} nei tuoi contatti.", "Ich finde {0} nicht in deinen Kontakten.", "Não encontro {0} nos teus contactos."],

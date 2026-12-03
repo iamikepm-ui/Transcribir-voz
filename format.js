@@ -12,6 +12,16 @@
     de: '(?:hallo|hi|hey|guten morgen|guten tag|guten abend|servus|moin|grüß dich|liebe|lieber|liebes)',
     pt: '(?:olá|ola|oi|bom dia|boa tarde|boa noite|querido|querida|queridos|caro|cara)',
   };
+  // apelativos cariñosos que van pegados al saludo: «Hola amor», «Hola mi vida», «Hello darling»
+  const ENDEAR = {
+    es: '(?:(?:mi|mí) )?(?:amor|cariño|cielo|vida|corazón|tesoro|cari|bebé|bebe|guapa|guapo|preciosa|precioso|princesa|reina|rey|nena|nene|churri|amorcito|cielito)(?: m[ií][oa])?',
+    ca: '(?:(?:la |el )?meva |el meu )?(?:amor|carinyo|cor|tresor|vida|cel|maca|maco|bonica|bonic|nena|nen|reina|rei|amoret)(?: meu| meva)?',
+    en: '(?:my )?(?:love|darling|babe|baby|honey|sweetheart|sweetie|dear|angel|gorgeous|handsome|beautiful)',
+    fr: '(?:mon |ma )?(?:amour|chéri|chérie|cœur|coeur|bébé|trésor|ange|belle|beau)',
+    it: '(?:mio |mia )?(?:amore|tesoro|cuore|caro|cara|bello|bella|piccolo|piccola)',
+    de: '(?:mein |meine )?(?:schatz|liebling|schatzi|süße|süßer|maus|herz|engel|hase)',
+    pt: '(?:meu |minha )?(?:amor|querido|querida|coração|benzinho|bebé|bebê|lindo|linda|princesa|vida)',
+  };
   // pregunta de cortesía que suele ir con el saludo («Hola Marta, ¿qué tal?»)
   const COURTESY = {
     es: '(?:¿\\s*)?(?:qué tal(?: estás| todo| va| vais| va todo)?|cómo estás|cómo va(?: todo)?|cómo vas|qué hay|cómo andas)\\s*\\??',
@@ -49,9 +59,11 @@
     let rest = s.slice(end);
     // nombre o destinatario: hasta 3 palabras seguidas de una coma, un punto, ! o :
     // (sin cruzar saltos de línea: lo de la línea siguiente ya es el mensaje)
+    const en = new RegExp('^[ ,]+(' + ENDEAR[lang] + ')(?![\\p{L}])', 'iu').exec(rest);
     const nm = new RegExp('^,?[ ]*((?:' + W + '[ ]*){1,3}?)[ ]*([,.:!])', 'u').exec(rest);
     const plain = new RegExp('^[ ]+((?:' + W + ')(?:[ ]+' + W + ')?)(?=\\s|$)', 'u').exec(rest);
-    if (nm && !new RegExp('^(' + COURTESY[lang] + ')', 'i').test(nm[1].trim()) && nm[1].trim().split(/\s+/).every((w, i) => i === 0 || /^\p{Lu}/u.test(w) || NOT_NAME.has(w.toLowerCase()))) {
+    if (en) { line += ' ' + en[1].trim(); rest = rest.slice(en[0].length); }
+    else if (nm && !new RegExp('^(' + COURTESY[lang] + ')', 'i').test(nm[1].trim()) && nm[1].trim().split(/\s+/).every((w, i) => i === 0 || /^\p{Lu}/u.test(w) || NOT_NAME.has(w.toLowerCase()))) {
       line += ' ' + nameCase(nm[1].trim()); rest = rest.slice(nm[0].length - 1);
     } else if (plain && /^\p{Lu}/u.test(plain[1])) {
       // sin puntuación: solo si parece un nombre propio (mayúscula), p. ej. «Hola Marta ya estoy…»
