@@ -530,6 +530,17 @@
   .langseg button.on { background:linear-gradient(135deg,var(--a1),var(--a2)); color:#04210f; opacity:1; }
   .langseg button:active { transform:scale(.96); }
   .gloves .langseg button { min-height:38px; font-size:14px; padding:5px 15px; }
+  /* avatares con iniciales y destinatarios habituales */
+  .av { --h:150; flex:none; width:24px; height:24px; border-radius:50%; display:inline-grid; place-items:center; font-size:11px; font-weight:800; color:#fff; text-transform:uppercase; background:linear-gradient(135deg, hsl(var(--h) 62% 46%), hsl(calc(var(--h) + 40) 62% 36%)); box-shadow:inset 0 0 0 1px rgba(255,255,255,.28); }
+  .tochip { display:flex; align-items:center; gap:7px; }
+  .topick { display:flex; flex-wrap:nowrap; justify-content:center; gap:7px; margin-top:8px; width:100%; min-width:0; }
+  .topick[hidden] { display:none; }
+  .topick .pk { display:inline-flex; align-items:center; gap:6px; padding:4px 12px 4px 4px; border-radius:999px; border:1px solid var(--line); background:var(--glass); color:var(--txt); font:inherit; font-size:13px; font-weight:700; cursor:pointer; min-width:0; transition:transform .12s, border-color .15s, background .15s; }
+  .topick .pk span:last-child { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:88px; }
+  .topick .pk:active { transform:scale(.95); }
+  .topick .pk.on { border-color:var(--a1); background:color-mix(in srgb,var(--a1) 24%,var(--panel)); }
+  .gloves .topick .pk { min-height:46px; font-size:15px; } .gloves .av { width:32px; height:32px; font-size:13px; }
+  @container (max-height:395px) { .topick { display:none; } }
   .dlang { display:none; justify-content:center; padding:2px 0 4px; }
   .drive .dlang { display:flex; } .drive .dlang .langseg button { min-height:46px; font-size:17px; padding:6px 22px; }
   @media (max-height:520px) { .drive .dlang { display:none; } }
@@ -724,9 +735,9 @@
   <div class="chat" id="chat">
     <div class="scroll" id="scroll">
       <div class="dayrow"><div class="day" id="sub"></div><div class="langseg" role="group" aria-label="Idioma del mensaje"><button data-l="es">Castellano</button><button data-l="ca">Català</button><button data-l="more" id="langPill" aria-label="Otros idiomas" title="Otros idiomas">⋯</button></div></div>
-      <div class="empty-hint" id="hint"><img src="logo.svg" alt=""><b>Pulsa el micro y habla</b><span>Tu mensaje aparecerá aquí, bien escrito y listo para enviar.</span><div class="hintrow"><button class="hintwrite" id="hintWrite">✏️ <span>Escribir</span></button><button class="hintwrite" id="hintVoice">🗣️ <span>Qué puedo decir</span></button></div><button class="trialchip" id="trialChip" hidden></button></div>
+      <div class="empty-hint" id="hint"><img src="logo.svg" alt=""><b>Pulsa el micro y habla</b><span>Tu mensaje aparecerá aquí, bien escrito y listo para enviar.</span><div class="hintrow"><button class="hintwrite" id="hintWrite">✏️ <span>Escribir</span></button><button class="hintwrite" id="hintVoice">🗣️ <span>Qué puedo decir</span></button></div><div class="topick" id="toPick" hidden role="group" aria-label="Destinatarios habituales"></div><button class="trialchip" id="trialChip" hidden></button></div>
       <div class="bubble paper" id="bubble">
-        <div class="tochip" id="toChip" hidden>👤 <span id="toName"></span><button id="toClear" aria-label="Quitar destinatario" title="Quitar destinatario">✕</button></div>
+        <div class="tochip" id="toChip" hidden><span class="av" id="toAv"></span><span id="toName"></span><button id="toClear" aria-label="Quitar destinatario" title="Quitar destinatario">✕</button></div>
         <textarea id="text" rows="1" placeholder="Escribe o dicta…"></textarea>
         <div id="interim" data-nobrand></div>
         <div class="bmeta">
@@ -822,7 +833,7 @@
       <button class="btn primary" id="licGo">Activar</button>
     </div>
     <a class="wpriv" href="privacidad.html" target="_blank" rel="noopener">Privacidad y condiciones</a>
-    <small class="wver">v2026.12.03-42</small>
+    <small class="wver">v2026.12.04-43</small>
   </div>
 </div>
 
@@ -987,7 +998,7 @@
     <h3>Dictado</h3>
     <div class="group">
       <div class="opt"><div class="lbl">Idioma de la app</div><select id="optUiLang"><option value="auto">Automático (el del móvil)</option></select></div>
-      <div class="opt"><div class="lbl">Idioma al dictar<small>Automático: la nube detecta el idioma; el modo Rápido y los modelos del móvil usan el del móvil</small></div><select id="optDictLang"><option value="auto">Automático</option></select></div>
+      <div class="opt"><div class="lbl">Idioma al dictar<small>Automático: la nube detecta el idioma. Si siempre usas el mismo, fíjalo y acertará más</small></div><select id="optDictLang"><option value="auto">Automático</option></select></div>
       <div class="opt"><div class="lbl">Modelo de IA<small>Para el modo Preciso</small></div>
         <select id="optModel">
           <option value="onnx-community/whisper-base">Whisper Base · rápido (~80 MB)</option>
@@ -1007,7 +1018,7 @@
       <div class="opt"><div class="lbl">Parar al dejar de hablar<small>Sin tocar la pantalla</small></div>
         <select id="optSilence"><option value="1">Tras 1 s</option><option value="2">Tras 2 s</option><option value="3">Tras 3 s</option><option value="5">Tras 5 s</option><option value="auto">Solo al conducir</option><option value="0">No</option></select></div>
       <label class="opt"><div class="lbl">Saludo y despedida en su línea<small>«Hola Marta,» arriba, el mensaje debajo y «Un abrazo.» al final</small></div><span class="switch"><input type="checkbox" id="optFormat"><span></span></span></label>
-      <label class="opt"><div class="lbl">Puntuación por voz<small>«coma», «punto», «punto y aparte»… (modo Rápido, español y catalán)</small></div><span class="switch"><input type="checkbox" id="optPunct"><span></span></span></label>
+      <label class="opt"><div class="lbl">Puntuación por voz<small>«coma», «punto», «punto y aparte»… (solo en la prueba gratis, español y catalán)</small></div><span class="switch"><input type="checkbox" id="optPunct"><span></span></span></label>
       <label class="opt"><div class="lbl">Pitido y vibración<small>Al empezar y al parar</small></div><span class="switch"><input type="checkbox" id="optBeep"><span></span></span></label>
       <label class="opt"><div class="lbl">Pantalla siempre encendida<small>Mientras la app está abierta</small></div><span class="switch"><input type="checkbox" id="optAwake"><span></span></span></label>
     </div>
@@ -1040,6 +1051,7 @@
     <h3>Datos</h3>
     <div class="group">
       <div class="opt" id="licRow" hidden><div class="lbl">Licencia<small id="licInfo"></small></div><a class="danger" id="licRenew" href="https://wa.me/" target="_blank" rel="noopener" style="color:var(--a1);text-decoration:none">Renovar</a></div>
+      <div class="opt col"><div class="lbl">Copia de seguridad<small>Guarda contactos, palabras, ajustes e historial en un archivo (sin claves). Útil para cambiar de móvil</small></div><div style="display:flex;gap:8px;margin-top:8px"><button class="btn ghost small" id="bkSave">Guardar copia</button><button class="btn ghost small" id="bkLoad">Cargar copia</button></div><input type="file" id="bkFile" accept=".json,application/json" hidden></div>
       <div class="opt col"><div class="lbl">Diagnóstico<small>Para ver por qué falla la voz en tu móvil. No incluye tus textos, contactos ni claves</small></div><pre id="diagOut" hidden style="white-space:pre-wrap;word-break:break-word;font:12px/1.45 ui-monospace,monospace;margin:8px 0;padding:10px;border-radius:12px;background:var(--glass);border:1px solid var(--line);user-select:text"></pre><div style="display:flex;gap:8px"><button class="btn ghost small" id="diagBtn">Ver diagnóstico</button><button class="btn ghost small" id="diagCopy" hidden>Copiar</button></div></div>
       <div class="opt"><div class="lbl">Historial de mensajes</div><button class="danger" id="delHist">Borrar</button></div>
       <div class="opt"><div class="lbl">Modelos de IA descargados<small id="storeInfo">Ocupan espacio en el móvil</small></div><button class="danger" id="delModels">Borrar</button></div>
@@ -1056,7 +1068,7 @@
       <p>⚠️ Con el vehículo en marcha no manipules el móvil: usa la voz o el botón del casco, o detente en un lugar seguro. Respeta siempre las normas de tráfico.</p>
       <p>Consejo: menú ⋮ de Chrome → «Añadir a pantalla de inicio».</p>
       <p><a href="privacidad.html" target="_blank" rel="noopener">Privacidad y condiciones de uso</a></p>
-      <p style="opacity:.6">PerezApp v2026.12.03-42</p>
+      <p style="opacity:.6">PerezApp v2026.12.04-43</p>
     </div>
   </div>
 </div>
@@ -1064,9 +1076,9 @@
 <div class="toast" id="toast"></div>
 <div class="snack" id="snack" role="status"><span id="snackMsg"></span><button id="snackBtn">Deshacer</button></div>
 
-<script src="i18n.js?v=2026.12.03-42" defer></script>
-<script src="licencia.js?v=2026.12.03-42" defer></script>
-<script src="format.js?v=2026.12.03-42" defer></script>
+<script src="i18n.js?v=2026.12.04-43" defer></script>
+<script src="licencia.js?v=2026.12.04-43" defer></script>
+<script src="format.js?v=2026.12.04-43" defer></script>
 <script>
 // se ejecuta cuando ya se han cargado i18n.js, licencia.js y format.js (defer): la pantalla se pinta antes
 document.addEventListener('DOMContentLoaded', () => {
@@ -1188,14 +1200,14 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   // a quién enviaste el último mensaje y a quién escribes más (para «Al mismo», «Respóndele» y el orden de «¿A quién?»)
   const lastTo = () => { const l = store.get('lastTo', null); return l && l.t ? favs().find((f) => f.t === l.t) || { n: l.n, a: [l.n], t: l.t } : null; };
-  function noteTo(f) { if (!f || !f.t) return; store.set('lastTo', { n: f.n, t: f.t }); const u = store.get('favUse', {}); u[f.t] = (u[f.t] || 0) + 1; store.set('favUse', u); }
+  function noteTo(f) { pickSig = ''; if (!f || !f.t) return; store.set('lastTo', { n: f.n, t: f.t }); const u = store.get('favUse', {}); u[f.t] = (u[f.t] || 0) + 1; store.set('favUse', u); }
   const favsByUse = () => { const u = store.get('favUse', {}); return favs().map((f, i) => [f, i]).sort((a, b) => (u[b[0].t] || 0) - (u[a[0].t] || 0) || a[1] - b[1]).map((x) => x[0]); };
   const LASTREF = /^(?:(?:env[ií]a(?:lo|selo)?|m[aá]nda(?:lo|selo)?|envia(?:-ho|-li-ho)?|send it|envoie(?:-le)?|invia(?:lo)?|manda(?:lo)?|schick es|envia(?:-o)?)\s+)?(?:(?:otra vez|de nuevo|un altre cop|again)\s+)?(?:al mismo|a la misma|al de antes|a la de antes|al [uú]ltimo|a la [uú]ltima|al mateix|a la mateixa|al d'abans|(?:to )?the same(?: person)?|(?:to )?the last one|au m[eê]me|à la m[eê]me|allo stesso|alla stessa|an dieselbe person|an denselben|ao mesmo|à mesma)$/;
   const REPLY = /^(?:resp[oó]nde(?:le|la)|cont[eé]sta(?:le|la)|respon(?:-li|-la)?|contesta(?:-li)?|reply|answer (?:him|her)|r[eé]ponds(?:-lui)?|rispondi(?:gli|le)|antworte(?: ihm| ihr)?|responde(?:-lhe)?)$/;
   function findFav(who, strict) { const r = findFavs(who, strict); return r.length === 1 ? r[0] : null; }
   const listOf = (names, type) => { try { return new Intl.ListFormat(I.locale(), { type: type || 'conjunction' }).format(names); } catch { return names.join(', '); } };
   $('optFavs').value = store.get('favs', '');
-  $('optFavs').oninput = () => { store.set('favs', $('optFavs').value); refresh(); };
+  $('optFavs').oninput = () => { store.set('favs', $('optFavs').value); pickSig = ''; refresh(); };
   $('toClear').onclick = () => { toWho = null; refresh(); };
   // añadir contactos desde la agenda del móvil (Chrome en Android)
   if ('contacts' in navigator && navigator.contacts && 'select' in navigator.contacts) $('pickContacts').hidden = false;
@@ -1363,7 +1375,26 @@ document.addEventListener('DOMContentLoaded', () => {
     return d;
   }
   const intlTel = (tel) => { const n = intlNum(tel); return n ? '+' + n : ''; };
-  function paintTo() { $('toChip').hidden = !toWho; if (toWho) $('toName').textContent = t('Para: {0}', toWho.n); }
+  // avatar con las iniciales y un color propio de cada nombre
+  function paintAv(el, name) {
+    const w = String(name || '?').trim().split(/\s+/), ini = (w[0][0] || '?') + (w.length > 1 ? w[1][0] : ''); let h = 0; for (const c of String(name)) h = (h * 31 + c.charCodeAt(0)) % 360;
+    el.textContent = ini; el.style.setProperty('--h', h);
+  }
+  function paintTo() { $('toChip').hidden = !toWho; if (toWho) { $('toName').textContent = t('Para: {0}', toWho.n); paintAv($('toAv'), toWho.n); } paintPick(); }
+  // destinatarios habituales en la pantalla de inicio: un toque y el mensaje ya va para esa persona
+  let pickSig = '';
+  function paintPick() {
+    const box = $('toPick'), list = favsByUse().slice(0, 3), sig = list.map((f) => f.t + f.n).join('|') + '#' + (toWho ? toWho.t : '');
+    if (sig === pickSig) return; pickSig = sig; box.textContent = '';
+    for (const f of list) {
+      const b = document.createElement('button'), av = document.createElement('span'), nm = document.createElement('span');
+      b.className = 'pk' + (toWho && toWho.t === f.t ? ' on' : ''); av.className = 'av'; paintAv(av, f.n); nm.textContent = f.n.split(' ')[0]; b.append(av, nm);
+      b.title = t('Para {0}', f.n); b.setAttribute('aria-pressed', !!(toWho && toWho.t === f.t));
+      b.onclick = () => { if (recording || busy) return; if (toWho && toWho.t === f.t) { toWho = null; toHold = false; } else { toWho = f; toHold = true; beep(740); } refresh(); };
+      box.append(b);
+    }
+    box.hidden = !list.length;
+  }
   const waUrl = (to) => { const tel = to !== undefined ? to : toWho ? toWho.t : ((favs()[0] || {}).t || ''); return 'https://wa.me/' + intlNum(tel) + '?text=' + encodeURIComponent(text.value.trim()); };
   function autosize() { text.style.height = 'auto'; text.style.height = (text.scrollHeight + 1) + 'px'; text.scrollTop = 0; const sc = $('scroll'); sc.scrollTop = sc.scrollHeight; }
   // el mensaje aprovecha todo el recuadro: la letra crece hasta llenarlo (hasta 1,6 veces tu tamaño); si es largo, tu tamaño y se desliza
@@ -2744,7 +2775,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   function getWorker() {
     if (worker) return worker;
-    worker = new Worker('worker.js?v=2026.12.03-42', { type: 'module' });
+    worker = new Worker('worker.js?v=2026.12.04-43', { type: 'module' });
     worker.onerror = () => { if (busy && !recording) { busy = false; setMic('idle'); bar.style.display = 'none'; setStatus('El modelo del móvil ha fallado. Prueba otra vez o usa la nube.', true); } };
     worker.onmessage = ({ data }) => {
       if (model() === 'groq' && !offlinePrep && data.kind !== 'tr' && /progress|ready|status/.test(data.type)) { bar.style.display = 'none'; return; }
@@ -2963,6 +2994,24 @@ document.addEventListener('DOMContentLoaded', () => {
     if (diag.err) L.push('Último error: ' + diag.err);
     return L.join('\n');
   }
+  // copia de seguridad: contactos, palabras, ajustes e historial (nunca la clave de Groq ni la licencia)
+  const NO_BACKUP = new Set(['dictado.groqKey', 'dictado.loading', 'dictado.offlineModel']);
+  $('bkSave').onclick = () => {
+    const data = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k.startsWith('dictado.') && !NO_BACKUP.has(k)) data[k] = localStorage.getItem(k); }
+    const blob = new Blob([JSON.stringify({ app: 'perezapp', v: 1, date: new Date().toISOString(), data })], { type: 'application/json' }), a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = 'perezapp-copia-' + new Date().toISOString().slice(0, 10) + '.json'; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    toast('✓ ' + t('Copia guardada'), 2600);
+  };
+  $('bkLoad').onclick = () => $('bkFile').click();
+  $('bkFile').onchange = async () => {
+    const f = $('bkFile').files[0]; $('bkFile').value = ''; if (!f) return;
+    try {
+      const j = JSON.parse(await f.text()); if (j.app !== 'perezapp' || !j.data || typeof j.data !== 'object') throw 0;
+      if (!confirm(t('¿Cargar la copia? Sustituye tus contactos, palabras y ajustes actuales.'))) return;
+      for (const [k, v] of Object.entries(j.data)) if (k.startsWith('dictado.') && !NO_BACKUP.has(k) && typeof v === 'string') localStorage.setItem(k, v);
+      location.reload();
+    } catch { toast(t('Ese archivo no es una copia de PerezApp.'), 3500); }
+  };
   $('diagBtn').onclick = () => { const o = $('diagOut'); o.textContent = diagText(); o.hidden = false; $('diagCopy').hidden = false; $('diagBtn').textContent = t('Actualizar'); };
   $('diagCopy').onclick = async () => { try { await navigator.clipboard.writeText($('diagOut').textContent); toast('✓ Copiado'); } catch { const r = document.createRange(); r.selectNodeContents($('diagOut')); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); toast('Selecciónalo y cópialo'); } };
   // audios que te llegan (WhatsApp → mantener pulsado → Compartir → PerezApp): se transcriben y, en conducción, te los leo

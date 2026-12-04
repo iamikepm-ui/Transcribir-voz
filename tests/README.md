@@ -16,6 +16,7 @@ El lanzador crea claves de prueba nuevas en cada ejecución (`tests/wr/`, no se 
 | `share_t.js`, `reply_t.js` | Compartir audios y textos con la app, responder y traducir |
 | `take.js`, `pad_t.js`, `echo_t.js` | Grabación: micro precalentado, silencio delante y detrás, prompt, reintentar, anillo de 3 s |
 | `noise_t.js`, `diag_t.js` | Aviso de ruido y pantalla de diagnóstico |
+| `extras_t.js` | Destinatarios habituales con avatar y copia de seguridad (guardar y cargar) |
 | `mode.js` | Solo modo Preciso y 3 s de silencio por defecto |
 | `upd_t.js` | Aviso «Hay una versión nueva» |
 | `space.js`, `design.js` | Que todo cabe y no se corta en 360×640, 390×844, 412×915 y horizontal |
