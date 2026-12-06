@@ -31,7 +31,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? '  ✓ ' : '  ✗ ') + m)
   { const { ctx, p } = await mk('es-ES', favs, 'Hola Marta, llego en diez minutos.');
     const bx = await p.locator('#mic').boundingBox(); await p.mouse.move(bx.x + bx.width / 2, bx.y + bx.height / 2); await p.mouse.down();
     await p.waitForTimeout(11000);   // la voz acaba a los 8 s: con el dedo puesto no debe parar
-    ok(await p.evaluate(() => document.getElementById('mic').classList.contains('rec')), 'con el dedo puesto sigue grabando tras 3 s de silencio');
+    { const still = await p.evaluate(() => document.getElementById('mic').classList.contains('rec')); ok(still, 'con el dedo puesto sigue grabando tras 3 s de silencio' + (still ? '' : ' · estado: «' + (await p.evaluate(() => document.getElementById('status').textContent)) + '»')); }
     await p.mouse.up(); await p.waitForTimeout(3000);
     ok(!(await p.evaluate(() => document.getElementById('mic').classList.contains('rec'))) && (await p.inputValue('#text')).includes('Marta'), 'al soltar para y escribe: ' + JSON.stringify(await p.inputValue('#text')));
     ok(!p.errs.length, 'sin errores ' + p.errs.join(' | ')); await ctx.close(); }
