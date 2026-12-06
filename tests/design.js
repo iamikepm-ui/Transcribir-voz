@@ -9,7 +9,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? '  ✓ ' : '  ✗ ') + m)
   for (const [w, h, loc, o] of cases) {
     const ctx = await b.newContext({ locale: loc, viewport: { width: w, height: h }, deviceScaleFactor: 2, serviceWorkers: 'block' });
     await ctx.addInitScript(([l, d, o]) => {
-      localStorage.setItem('dictado.welcomed', 'true');
+      localStorage.setItem('dictado.welcomed', 'true'); localStorage.setItem('dictado.newsSeen', '"2026-12"');
       if (o.trial) { const n = Date.now(); localStorage.setItem('perezapp.trial', JSON.stringify({ start: n, seen: n })); }
       else { localStorage.setItem('perezapp.license', l); localStorage.setItem('perezapp.device', d); }
       if (o.light) localStorage.setItem('dictado.theme', JSON.stringify('light'));

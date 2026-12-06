@@ -833,7 +833,7 @@
       <button class="btn primary" id="licGo">Activar</button>
     </div>
     <a class="wpriv" href="privacidad.html" target="_blank" rel="noopener">Privacidad y condiciones</a>
-    <small class="wver">v2026.12.04-43</small>
+    <small class="wver">v2026.12.06-44</small>
   </div>
 </div>
 
@@ -889,6 +889,23 @@
 </div>
 
 <!-- Órdenes de voz -->
+<!-- Novedades: se muestran una vez tras cada gran actualización -->
+<div id="newsRoot">
+  <div class="scrim" id="newsScrim"></div>
+  <div class="sheet" role="dialog" aria-label="Novedades">
+    <div class="grab"></div>
+    <h2><span>✨ Novedades</span> <button class="round" id="newsClose" aria-label="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></h2>
+    <ul class="vclist">
+      <li><b>🌐 Castellano o Català con un toque</b><small>También por voz: «en catalán», «passa a castellà»</small></li>
+      <li><b>🎧 Audios de WhatsApp</b><small>Compártelos con PerezApp y te los escribe (en conducción, te los lee)</small></li>
+      <li><b>🗣️ «Para Marta» · «Respóndele que…»</b><small>Elige destinatario sin tocar la pantalla</small></li>
+      <li><b>🔁 Reintentar</b><small>Si una frase sale mal, la repite con otro modelo</small></li>
+      <li><b>💾 Copia de seguridad</b><small>Guarda contactos y ajustes en un archivo (en Ajustes)</small></li>
+    </ul>
+    <button class="btn primary" id="newsOk" style="width:100%;margin-top:14px">¡Entendido!</button>
+  </div>
+</div>
+
 <div id="vcRoot">
   <div class="scrim" id="vcScrim"></div>
   <div class="sheet" role="dialog" aria-label="Qué puedo decir">
@@ -1025,6 +1042,7 @@
 
     <h3>Manos libres · coche y moto</h3>
     <div class="group">
+      <div class="opt"><div class="lbl">Novedades<small>Lo último que se ha añadido</small></div><button class="btn small primary" id="newsOpen" style="padding:12px 16px">✨ Ver</button></div>
       <div class="opt"><div class="lbl">Qué puedo decir<small>Todas las órdenes de voz</small></div><button class="btn small primary" id="vcOpen" style="padding:12px 16px">🗣️ Ver</button></div>
       <label class="opt"><div class="lbl">Órdenes por voz<small>Di «enviar», «borrar todo», «deshacer», «léelo» o «para»</small></div><span class="switch"><input type="checkbox" id="optVoiceCmd"><span></span></span></label>
       <label class="opt"><div class="lbl">Preguntar «¿Lo envío?»<small>En modo conducción te lee el mensaje y respondes «sí», «no», «léelo» o «sigue»</small></div><span class="switch"><input type="checkbox" id="optAsk"><span></span></span></label>
@@ -1045,7 +1063,7 @@
     <h3>WhatsApp</h3>
     <div class="group">
       <div class="opt col"><div class="lbl">Mis contactos<small>Uno por línea: «Marta: 600 000 000». El primero es el del botón de WhatsApp. Por voz: «envíaselo a Marta».</small><small>Con «/» le das otros nombres: «Jordi / Jefe: 611 111 111».</small></div><textarea id="optFavs" rows="3" placeholder="Marta: 600 000 000&#10;Jordi: +34 611 111 111" autocomplete="off" spellcheck="false"></textarea><button class="btn ghost small" id="pickContacts" hidden>📇 Añadir desde la agenda</button></div>
-      <div class="opt col"><div class="lbl">Frases rápidas<small>Una por línea</small></div><textarea id="optPhrases" rows="5" autocomplete="off"></textarea></div>
+      <div class="opt col"><div class="lbl">Frases rápidas<small>Una por línea</small></div><textarea id="optPhrases" rows="5" autocomplete="off" aria-label="Frases rápidas"></textarea></div>
     </div>
 
     <h3>Datos</h3>
@@ -1068,7 +1086,7 @@
       <p>⚠️ Con el vehículo en marcha no manipules el móvil: usa la voz o el botón del casco, o detente en un lugar seguro. Respeta siempre las normas de tráfico.</p>
       <p>Consejo: menú ⋮ de Chrome → «Añadir a pantalla de inicio».</p>
       <p><a href="privacidad.html" target="_blank" rel="noopener">Privacidad y condiciones de uso</a></p>
-      <p style="opacity:.6">PerezApp v2026.12.04-43</p>
+      <p style="opacity:.6">PerezApp v2026.12.06-44</p>
     </div>
   </div>
 </div>
@@ -1076,9 +1094,9 @@
 <div class="toast" id="toast"></div>
 <div class="snack" id="snack" role="status"><span id="snackMsg"></span><button id="snackBtn">Deshacer</button></div>
 
-<script src="i18n.js?v=2026.12.04-43" defer></script>
-<script src="licencia.js?v=2026.12.04-43" defer></script>
-<script src="format.js?v=2026.12.04-43" defer></script>
+<script src="i18n.js?v=2026.12.06-44" defer></script>
+<script src="licencia.js?v=2026.12.06-44" defer></script>
+<script src="format.js?v=2026.12.06-44" defer></script>
 <script>
 // se ejecuta cuando ya se han cargado i18n.js, licencia.js y format.js (defer): la pantalla se pinta antes
 document.addEventListener('DOMContentLoaded', () => {
@@ -2554,6 +2572,20 @@ document.addEventListener('DOMContentLoaded', () => {
   $('phClose').onclick = $('phScrim').onclick = () => $('phRoot').classList.remove('open');
   $('hintVoice').onclick = $('vcOpen').onclick = () => { $('sheetRoot').classList.remove('open'); $('vcRoot').classList.add('open'); };
   $('vcClose').onclick = $('vcScrim').onclick = () => $('vcRoot').classList.remove('open');
+  // novedades: una sola vez por actualización grande (quien instala por primera vez no las ve: ya es todo nuevo)
+  const NEWS_ID = '2026-12';
+  const closeNews = () => { $('newsRoot').classList.remove('open'); store.set('newsSeen', NEWS_ID); };
+  $('newsClose').onclick = $('newsScrim').onclick = $('newsOk').onclick = closeNews;
+  $('newsOpen').onclick = () => { $('sheetRoot').classList.remove('open'); $('newsRoot').classList.add('open'); };
+  (function offerNews() {
+    if (store.get('newsSeen', '') === NEWS_ID) return;
+    if (!store.get('welcomed', false)) { store.set('newsSeen', NEWS_ID); return; }
+    let tries = 0; const iv = setInterval(() => {
+      if (++tries > 40) { clearInterval(iv); return; }
+      if (!licensed || trial || recording || busy || driving() || document.hidden || document.querySelector('#lock:not([hidden])') || $('sheetRoot').classList.contains('open')) return;
+      clearInterval(iv); $('newsRoot').classList.add('open');
+    }, 1500);
+  })();
 
   // ---------- mi ubicación (enlace de Google Maps) ----------
   function addLocation() {
@@ -2775,7 +2807,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   function getWorker() {
     if (worker) return worker;
-    worker = new Worker('worker.js?v=2026.12.04-43', { type: 'module' });
+    worker = new Worker('worker.js?v=2026.12.06-44', { type: 'module' });
     worker.onerror = () => { if (busy && !recording) { busy = false; setMic('idle'); bar.style.display = 'none'; setStatus('El modelo del móvil ha fallado. Prueba otra vez o usa la nube.', true); } };
     worker.onmessage = ({ data }) => {
       if (model() === 'groq' && !offlinePrep && data.kind !== 'tr' && /progress|ready|status/.test(data.type)) { bar.style.display = 'none'; return; }
@@ -2891,7 +2923,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const { text: said, cmd } = splitCommand(heard);
     if (cmd === 'send') pendingSend = true;
     if (said) {
-      const before = text.value, take = curTake; finishChunk(said, true); setStatus('Listo ✓'); lastDict = take ? { before, take, out: text.value } : null; afterDictation(text.value.slice(before.length).trim());
+      const before = text.value, take = curTake; finishChunk(said, true); setStatus('Listo ✓'); if (on('optBeep') && navigator.vibrate && !driving()) navigator.vibrate([16, 34, 16]);   // «ya está» lastDict = take ? { before, take, out: text.value } : null; afterDictation(text.value.slice(before.length).trim());
       if (take && !driving() && !pendingSend) { const nz = noisyTake; setTimeout(() => { if (lastDict && lastDict.take === take && !recording && !busy) snack(nz ? 'Hay mucho ruido: acerca el micro a la boca' : 'Listo ✓', '🔁 Reintentar', retryTake, nz ? 12000 : 9000); }, 700); }   // tras el aviso de «Copiado»
       else if (noisyTake && driving()) setStatus(t('Hay mucho ruido: acerca el micro a la boca'));
     }

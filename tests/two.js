@@ -5,7 +5,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? '  ✓ ' : '  ✗ ') + m)
   const b = await chromium.launch({ args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream', '--use-file-for-fake-audio-capture=voice/test-quiet.wav'] });
   const ctx = await b.newContext({ locale: 'es-ES', viewport: { width: 390, height: 844 }, serviceWorkers: 'block', permissions: ['microphone'] });
   await ctx.addInitScript(([l, d]) => {
-    localStorage.setItem('dictado.welcomed', 'true'); localStorage.setItem('perezapp.license', l); localStorage.setItem('perezapp.device', d);
+    localStorage.setItem('dictado.welcomed', 'true'); localStorage.setItem('dictado.newsSeen', '"2026-12"'); localStorage.setItem('perezapp.license', l); localStorage.setItem('perezapp.device', d);
     localStorage.setItem('dictado.groqKey', JSON.stringify('gsk_PRUEBA_ABCDEFGHIJKLMNOPQRSTUV')); localStorage.setItem('dictado.model', JSON.stringify('groq')); localStorage.setItem('dictado.optAiFix', 'false');
     localStorage.setItem('dictado.favs', JSON.stringify('Marta: 600 111 222'));
     window.__on = !sessionStorage.getItem('off'); Object.defineProperty(navigator, 'onLine', { get: () => window.__on, configurable: true });

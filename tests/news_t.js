@@ -1,0 +1,20 @@
+// Novedades: se muestran una vez a quien ya usaba la app, no a quien la instala, y se pueden reabrir desde Ajustes.
+const { chromium } = require('playwright'); const fs = require('fs');
+const K = JSON.parse(fs.readFileSync('wr/keys2.json')); const devRaw = K.device.replace(/-/g, '');
+(async () => { let bad = 0; const ok = (n, c, i) => { console.log((c ? 'OK  ' : 'FAIL') + ' ' + n + (c ? '' : ' → ' + JSON.stringify(i).slice(0, 300))); if (!c) bad++; };
+  const b = await chromium.launch();
+  const mk = async (welcomed) => { const ctx = await b.newContext({ locale: 'es-ES', viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
+    await ctx.addInitScript(([lic, dev, w]) => { if (localStorage.getItem('y')) return; localStorage.setItem('y', '1'); if (w) localStorage.setItem('dictado.welcomed', 'true'); localStorage.setItem('perezapp.license', lic); localStorage.setItem('perezapp.device', dev); }, [K.good, devRaw, welcomed]);
+    const p = await ctx.newPage(); p.errs = []; p.on('pageerror', (e) => p.errs.push(e.message)); await p.goto('http://127.0.0.1:8770/'); return p; };
+  const open = (p) => p.evaluate(() => document.getElementById('newsRoot').classList.contains('open'));
+  let p = await mk(true); await p.waitForTimeout(5500);
+  ok('quien ya usaba la app ve las novedades', await open(p), 0); await p.screenshot({ path: 'out/x-news.png' });
+  const li = await p.evaluate(() => document.querySelectorAll('#newsRoot li').length); ok('con 5 novedades', li === 5, li);
+  await p.evaluate(() => document.getElementById('newsOk').click()); await p.waitForTimeout(400);
+  ok('«¡Entendido!» las cierra y lo recuerda', !(await open(p)) && (await p.evaluate(() => localStorage.getItem('dictado.newsSeen'))) === '"2026-12"', await open(p));
+  await p.reload(); await p.waitForTimeout(5500); ok('tras recargar no vuelven a salir', !(await open(p)), 0);
+  await p.evaluate(() => document.getElementById('setBtn').click()); await p.waitForTimeout(500); await p.evaluate(() => document.getElementById('newsOpen').click()); await p.waitForTimeout(500);
+  ok('desde Ajustes se pueden volver a abrir', await open(p), 0); ok('sin errores', !p.errs.length, p.errs); await p.context().close();
+  p = await mk(false); await p.waitForTimeout(5500);
+  ok('quien instala por primera vez no las ve (y no se acumulan)', !(await open(p)) && (await p.evaluate(() => localStorage.getItem('dictado.newsSeen'))) === '"2026-12"', 0); await p.context().close();
+  console.log(bad ? bad + ' FALLOS' : 'TODO OK'); await b.close(); })();

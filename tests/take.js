@@ -6,7 +6,7 @@ const K = JSON.parse(fs.readFileSync('wr/keys2.json')); const devRaw = K.device.
   let bad = 0; const ok = (n, c, i) => { console.log((c ? 'OK  ' : 'FAIL') + ' ' + n + (c ? '' : ' → ' + JSON.stringify(i).slice(0, 400))); if (!c) bad++; };
   const ctx = await b.newContext({ viewport: { width: 390, height: 800 }, serviceWorkers: 'block', permissions: ['microphone', 'clipboard-read', 'clipboard-write'] });
   await ctx.addInitScript(([lic, dev]) => {
-    localStorage.setItem('dictado.welcomed', 'true'); localStorage.setItem('perezapp.license', lic); localStorage.setItem('perezapp.device', dev);
+    localStorage.setItem('dictado.welcomed', 'true'); localStorage.setItem('dictado.newsSeen', '"2026-12"'); localStorage.setItem('perezapp.license', lic); localStorage.setItem('perezapp.device', dev);
     localStorage.setItem('dictado.model', '"groq"'); localStorage.setItem('dictado.groqKey', '"gsk_fake"'); localStorage.setItem('dictado.optAiFix', 'false');
     window.__reqs = []; window.__beeps = 0; window.__stops = 0; window.__gum = 0;
     const g = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices); navigator.mediaDevices.getUserMedia = (c) => { window.__gum++; return g(c); };

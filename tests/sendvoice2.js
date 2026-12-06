@@ -7,7 +7,7 @@ let fails = 0;
   async function page(o) {
     const ctx = await b.newContext({ locale: 'es-ES', viewport: { width: 390, height: 800 }, serviceWorkers: 'block', permissions: ['microphone'] });
     await ctx.addInitScript(([lic, dev, favs, ls]) => {
-      localStorage.setItem('dictado.welcomed', 'true'); localStorage.setItem('perezapp.trial', JSON.stringify({ start: Date.now(), seen: Date.now() })); localStorage.setItem('dictado.optAiFix', 'false'); localStorage.setItem('dictado.engine', JSON.stringify('live')); localStorage.setItem('dictado.engineV2', 'true');
+      localStorage.setItem('dictado.welcomed', 'true'); localStorage.setItem('dictado.newsSeen', '"2026-12"'); localStorage.setItem('perezapp.trial', JSON.stringify({ start: Date.now(), seen: Date.now() })); localStorage.setItem('dictado.optAiFix', 'false'); localStorage.setItem('dictado.engine', JSON.stringify('live')); localStorage.setItem('dictado.engineV2', 'true');
       localStorage.setItem('dictado.favs', JSON.stringify(favs));
       for (const [k, v] of Object.entries(ls || {})) localStorage.setItem('dictado.' + k, JSON.stringify(v));
       window.__srs = []; window.__spoken = []; window.__opened = [];

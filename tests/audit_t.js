@@ -7,7 +7,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? '  ✓ ' : '  ✗ ') + m)
   const mk = async (loc, favs, reply, init = {}) => {
     const ctx = await b.newContext({ locale: loc, viewport: { width: 390, height: 844 }, serviceWorkers: 'block', permissions: ['microphone'] });
     await ctx.addInitScript(([l, d, favs, init]) => {
-      localStorage.setItem('dictado.welcomed', 'true'); localStorage.setItem('perezapp.license', l); localStorage.setItem('perezapp.device', d);
+      localStorage.setItem('dictado.welcomed', 'true'); localStorage.setItem('dictado.newsSeen', '"2026-12"'); localStorage.setItem('perezapp.license', l); localStorage.setItem('perezapp.device', d);
       localStorage.setItem('dictado.groqKey', JSON.stringify('gsk_PRUEBA_ABCDEFGHIJKLMNOPQRSTUV')); localStorage.setItem('dictado.model', JSON.stringify('groq')); localStorage.setItem('dictado.optAiFix', 'false');
       localStorage.setItem('dictado.favs', JSON.stringify(favs)); for (const [k, v] of Object.entries(init)) localStorage.setItem(k, v);
       window.__opened = []; window.open = (u) => { window.__opened.push(u); return {}; };

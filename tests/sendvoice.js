@@ -8,7 +8,7 @@ let fails = 0;
   async function page(drive, favs) {
     const ctx = await b.newContext({ locale: 'es-ES', viewport: { width: 390, height: 800 }, serviceWorkers: 'block', permissions: ['microphone'] });
     await ctx.addInitScript(([lic, dev, favs]) => {
-      localStorage.setItem('dictado.welcomed', 'true'); localStorage.setItem('perezapp.trial', JSON.stringify({ start: Date.now(), seen: Date.now() })); localStorage.setItem('dictado.optAiFix', 'false'); localStorage.setItem('dictado.engine', JSON.stringify('live')); localStorage.setItem('dictado.engineV2', 'true');
+      localStorage.setItem('dictado.welcomed', 'true'); localStorage.setItem('dictado.newsSeen', '"2026-12"'); localStorage.setItem('perezapp.trial', JSON.stringify({ start: Date.now(), seen: Date.now() })); localStorage.setItem('dictado.optAiFix', 'false'); localStorage.setItem('dictado.engine', JSON.stringify('live')); localStorage.setItem('dictado.engineV2', 'true');
       localStorage.setItem('dictado.favs', JSON.stringify(favs));
       window.__srs = []; window.__spoken = []; window.__opened = [];
       class FakeSR { constructor() { window.__srs.push(this); } start() { this.started = true; } stop() { this.onend && this.onend(); } abort() { this.aborted = true; } }

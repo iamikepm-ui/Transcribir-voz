@@ -87,7 +87,7 @@ const DAY = 86400000;
   await p.evaluate(() => localStorage.removeItem('perezapp.license')); await go();
   ok(await vis('lock') && !(await vis('trialBox')), 'si quita la licencia, no hay otra prueba');
   console.log('10) Pantalla pequeña');
-  await p.evaluate(() => { document.cookie = 'pzt=; max-age=0; path=/'; localStorage.clear(); localStorage.setItem('dictado.welcomed', 'true'); }); await p.setViewportSize({ width: 360, height: 640 }); await go();
+  await p.evaluate(() => { document.cookie = 'pzt=; max-age=0; path=/'; localStorage.clear(); localStorage.setItem('dictado.welcomed', 'true'); localStorage.setItem('dictado.newsSeen', '"2026-12"'); }); await p.setViewportSize({ width: 360, height: 640 }); await go();
   await p.screenshot({ path: OUT + 't-lock360.png' }); await p.click('#trialGo'); await p.waitForTimeout(4500);
   ok(await p.evaluate(() => { const c = document.getElementById('trialChip'), sp = c.querySelector('span'); return sp.scrollWidth <= sp.clientWidth + 1 && c.getBoundingClientRect().bottom <= document.getElementById('chat').getBoundingClientRect().bottom; }), 'aviso entero y dentro de la tarjeta a 360×640');
   await p.screenshot({ path: OUT + 't-main360.png' });
