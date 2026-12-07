@@ -4,7 +4,7 @@
   const W = "[A-Za-zÀ-ÿ'’·]+";   // una palabra (con tildes, ç, l·l, apóstrofos)
 
   const GREET = {
-    es: '(?:hola(?:,? buenas(?: (?:tardes|noches|días))?)?|buenas(?: (?:tardes|noches|días))?|buenos días|buen día|hey|ey|holi|holaa+|querid[oa]s?|estimad[oa]s?|muy buenas)',
+    es: '(?:hola,? buenos días|hola,? buen día|hola(?:,? buenas(?: (?:tardes|noches|días))?)?|buenas(?: (?:tardes|noches|días))?|buenos días|buen día|hey|ey|holi|holaa+|querid[oa]s?|estimad[oa]s?|muy buenas)',
     ca: '(?:hola(?:,? bon dia)?|bon dia|bona tarda|bona nit|bon vespre|bones|ei|ep|hola bones|benvolgu[dt]a?s?|estimad[ae]s?)',
     en: '(?:hi|hello|hey|hiya|good morning|good afternoon|good evening|morning|dear|hi there|hello there)',
     fr: '(?:bonjour|salut|coucou|bonsoir|cher|chère|chers|chères|hello)',
@@ -14,7 +14,7 @@
   };
   // apelativos cariñosos que van pegados al saludo: «Hola amor», «Hola mi vida», «Hello darling»
   const ENDEAR = {
-    es: '(?:(?:mi|mí) )?(?:amor|cariño|cielo|vida|corazón|tesoro|cari|bebé|bebe|guapa|guapo|preciosa|precioso|princesa|reina|rey|nena|nene|churri|amorcito|cielito)(?: m[ií][oa])?',
+    es: '(?:(?:mi|mí) )?(?:amor|cariño|cielo|vida|corazón|tesoro|cari|bebé|bebe|guapa|guapo|preciosa|precioso|princesa|reina|rey|nena|nene|churri|amorcito|cielito|niña|niño|chica|chico|pequeña|pequeño|bonita|bonito|hermosa|hermoso|mamá|papá|mami|papi|hija|hijo)(?: m[ií][oa])?',
     ca: '(?:(?:la |el )?meva |el meu )?(?:amor|carinyo|cor|tresor|vida|cel|maca|maco|bonica|bonic|nena|nen|reina|rei|amoret)(?: meu| meva)?',
     en: '(?:my )?(?:love|darling|babe|baby|honey|sweetheart|sweetie|dear|angel|gorgeous|handsome|beautiful)',
     fr: '(?:mon |ma )?(?:amour|chéri|chérie|cœur|coeur|bébé|trésor|ange|belle|beau)',
@@ -42,7 +42,7 @@
     pt: '(?:até (?:logo|já|amanhã|breve|mais)|um (?:abraço|beijo|beijinho)|abraços|beijos|beijinhos|obrigad[oa](?: pela ajuda)?|muito obrigad[oa]|cumprimentos|tchau|xau|bom dia|boa noite|fica bem)',
   };
   // palabras que no son nombres (no se ponen en mayúscula tras el saludo)
-  const NOT_NAME = new Set(('a al los las la el todos todas todo chicos chicas chic chica gente equipo familia guapa guapo guapos guapas cariño amor amigo amiga amigos amigas ' +
+  const NOT_NAME = new Set(('hola holi ey hey hi hello ciao bonjour salut olá oi hallo ei a al los las la el todos todas todo chicos chicas chic chica gente equipo familia guapa guapo guapos guapas cariño amor amigo amiga amigos amigas ' +
     'tíos tío tía tías jefe jefa compañeros compis peña de del y e que qué com tots totes noies nois maca maco guapes guapos amics amigues família estimat estimada company companys ' +
     'all everyone everybody guys team folks there you mate darling love honey dear tous tout le monde les amis chéri chérie tutti ragazzi amore zusammen alle leute schatz todos pessoal amor gente').split(' '));
   const cap = (s) => s.replace(/^([¿¡"«]?\s*)(\p{Ll})/u, (m, a, b) => a + b.toUpperCase());
@@ -96,6 +96,7 @@
     const re = new RegExp('(^|[.!?…\\n]\\s*|,\\s*|\\s+)(' + BYE[lang] + '(?:\\s*,?\\s*' + W + '(?:\\s+' + W + ')?)?\\s*[.!]*)\\s*$', 'i');
     const m = re.exec(s);
     if (!m) return null;
+    if (/^\s+$/.test(m[1]) && /^(?:hablamos|parlem)(?![\p{L}])/iu.test(m[2])) return null;   // «Mañana hablamos» es contenido, no despedida
     let body = s.slice(0, m.index) + (/^[,\s]/.test(m[1]) ? '' : m[1]);
     body = body.replace(/\s*,\s*$/, '').trim();
     if (body && !/[.!?…:]$/.test(body)) body += '.';
