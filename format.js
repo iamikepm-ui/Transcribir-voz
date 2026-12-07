@@ -78,7 +78,7 @@
     const p = /^\s*([,.:!])/.exec(rest);
     if (p) { punct = p[1]; rest = rest.slice(p[0].length); }
     // pregunta de cortesía pegada al saludo
-    const c = new RegExp('^\\s*,?\\s*(' + COURTESY[lang] + ')(?=[\\s.!?,]|$)', 'iu').exec(rest);
+    const c = new RegExp('^\\s*,?\\s*(' + COURTESY[lang] + ')(?=\\s*[.!?,;:]|\\s*$)', 'iu').exec(rest);   // solo si la pregunta de cortesía acaba ahí: «qué tal el día» no lo es
     if (c) {
       let q = c[1].trim().replace(/^¿\s*/, '').replace(/\?$/, '').replace(/^\p{Lu}/u, (x) => x.toLowerCase());
       line += ', ' + (lang === 'es' ? '¿' : '') + q + '?';

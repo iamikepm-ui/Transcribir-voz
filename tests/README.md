@@ -11,6 +11,7 @@ El lanzador crea claves de prueba nuevas en cada ejecución (`tests/wr/`, no se 
 ## Qué cubre
 | Prueba | Qué comprueba |
 |---|---|
+| `formato_t.js` | Formato del mensaje: saludo, cuerpo y despedida (sin navegador, instantánea) |
 | `sendvoice.js`, `sendvoice2.js` | Elegir destinatario por voz, nombres mal oídos, «¿A quién?», último contacto, escucha continua |
 | `lang_t.js` | Selector Castellano / Català, cambio por voz, idioma que recibe Whisper |
 | `share_t.js`, `reply_t.js` | Compartir audios y textos con la app, responder y traducir |
