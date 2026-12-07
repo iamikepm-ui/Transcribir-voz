@@ -19,6 +19,7 @@ El lanzador crea claves de prueba nuevas en cada ejecución (`tests/wr/`, no se 
 | `noise_t.js`, `diag_t.js` | Aviso de ruido y pantalla de diagnóstico |
 | `extras_t.js` | Destinatarios habituales con avatar y copia de seguridad (guardar y cargar) |
 | `formats_t.js` | Audios compartidos en .opus, .mp3, .m4a (y uno ilegible); necesita ffmpeg |
+| `hist_t.js` | Historial con destinatario, favoritos y búsqueda; notas por voz |
 | `news_t.js` | «Novedades» una sola vez tras actualizar, y reabrir desde Ajustes |
 | `mode.js` | Solo modo Preciso y 3 s de silencio por defecto |
 | `upd_t.js` | Aviso «Hay una versión nueva» |
