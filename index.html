@@ -49,7 +49,7 @@
 
   /* estructura: todo en una pantalla */
   .app { height:100vh; height:100dvh; max-width:560px; margin:0 auto; display:grid; grid-template-rows:auto minmax(0,1fr) auto auto auto auto; gap:8px;
-         padding:calc(env(safe-area-inset-top) + 8px) 12px calc(env(safe-area-inset-bottom) + 10px); }
+         padding:calc(env(safe-area-inset-top) + 8px) 12px calc(max(env(safe-area-inset-bottom), var(--navpad, 0px)) + 10px); }
   .glass { background:var(--glass); border:1px solid var(--line); backdrop-filter:blur(18px) saturate(1.5); -webkit-backdrop-filter:blur(18px) saturate(1.5); }
 
   /* cabecera */
@@ -179,7 +179,7 @@
 
   /* hojas (ajustes / historial) */
   .scrim { position:fixed; inset:0; background:rgba(0,0,0,.45); backdrop-filter:blur(4px); opacity:0; pointer-events:none; transition:.3s; z-index:20; }
-  .sheet { position:fixed; left:0; right:0; bottom:0; z-index:21; max-width:560px; margin:0 auto; max-height:88dvh; overflow:auto; border-radius:26px 26px 0 0; padding:8px 18px calc(env(safe-area-inset-bottom) + 24px);
+  .sheet { position:fixed; left:0; right:0; bottom:0; z-index:21; max-width:560px; margin:0 auto; max-height:88dvh; overflow:auto; border-radius:26px 26px 0 0; padding:8px 18px calc(max(env(safe-area-inset-bottom), var(--navpad, 0px)) + 24px);
            background:var(--bg2); border:1px solid var(--line); transform:translateY(105%); visibility:hidden; transition:transform .4s cubic-bezier(.2,.9,.3,1), visibility 0s .4s; }
   .open .scrim { opacity:1; pointer-events:auto; }
   .open .sheet { transform:none; visibility:visible; transition:transform .4s cubic-bezier(.2,.9,.3,1); }
@@ -229,7 +229,7 @@
   .hist .empty { color:var(--mut); background:none; border:0; padding:0 0 8px; }
 
   /* modo conducción */
-  .drive { position:fixed; inset:0; z-index:30; display:none; flex-direction:column; padding:calc(env(safe-area-inset-top) + 16px) 18px calc(env(safe-area-inset-bottom) + 22px); gap:14px;
+  .drive { position:fixed; inset:0; z-index:30; display:none; flex-direction:column; padding:calc(env(safe-area-inset-top) + 16px) 18px calc(max(env(safe-area-inset-bottom), var(--navpad, 0px)) + 22px); gap:14px;
            background:radial-gradient(120% 80% at 50% 0%, color-mix(in srgb,var(--a2) 35%,#05080c), #05080c 70%); color:#fff; }
   .driving .drive { display:flex; }
   .drive .brand small { color:rgba(255,255,255,.6); }
@@ -717,15 +717,15 @@
   /* ===== zona inferior compacta: más sitio para el mensaje ===== */
   .app { gap:6px; }
   .magic { padding:4px 2px; } .magic button { min-height:40px; padding:7px 14px; font-size:14.5px; }
-  .gloves .magic button { min-height:48px; padding:9px 17px; font-size:16px; }
+  .gloves .magic button { min-height:44px; padding:8px 16px; font-size:16px; }
   .dock { padding:3px 10px; border-radius:26px; }
-  .mic-wrap { width:min(116px,15dvh); } .gloves .mic-wrap { width:min(126px,16dvh); }
+  .mic-wrap { width:min(116px,15dvh); } .gloves .mic-wrap { width:min(120px,15dvh); }
   .side { gap:2px; font-size:12px; } .gloves .side { font-size:13px; }
   .side .ico { width:54px; height:54px; border-radius:18px; } .side .ico svg { width:25px; height:25px; }
   .gloves .side .ico { width:62px; height:62px; border-radius:20px; } .gloves .side .ico svg { width:28px; height:28px; }
   .dest { gap:5px; } .dest a, .dest button { gap:1px; font-size:10.5px; } .gloves .dest a, .gloves .dest button { font-size:11.5px; }
   .dest .d { height:40px; border-radius:13px; } .dest .d svg { width:22px; height:22px; }
-  .gloves .dest .d { height:46px; } .gloves .dest .d svg { width:25px; height:25px; }
+  .gloves .dest .d { height:42px; } .gloves .dest .d svg { width:25px; height:25px; }
   .empty-hint .dayrow .day { display:none !important; }   /* el saludo con la fecha sobraba: solo el selector de idioma */
   /* ===== acabado visual ===== */
   #google .d { color:#4285f4; }
@@ -866,7 +866,7 @@
       <button class="btn primary" id="licGo">Activar</button>
     </div>
     <a class="wpriv" href="privacidad.html" target="_blank" rel="noopener">Privacidad y condiciones</a>
-    <small class="wver">v2026.12.08-50</small>
+    <small class="wver">v2026.12.08-51</small>
   </div>
 </div>
 
@@ -1123,7 +1123,7 @@
       <p>⚠️ Con el vehículo en marcha no manipules el móvil: usa la voz o el botón del casco, o detente en un lugar seguro. Respeta siempre las normas de tráfico.</p>
       <p>Consejo: menú ⋮ de Chrome → «Añadir a pantalla de inicio».</p>
       <p><a href="privacidad.html" target="_blank" rel="noopener">Privacidad y condiciones de uso</a></p>
-      <p style="opacity:.6">PerezApp v2026.12.08-50</p>
+      <p style="opacity:.6">PerezApp v2026.12.08-51</p>
     </div>
   </div>
 </div>
@@ -1131,9 +1131,9 @@
 <div class="toast" id="toast"></div>
 <div class="snack" id="snack" role="status"><span id="snackMsg"></span><button id="snackBtn">Deshacer</button></div>
 
-<script src="i18n.js?v=2026.12.08-50" defer></script>
-<script src="licencia.js?v=2026.12.08-50" defer></script>
-<script src="format.js?v=2026.12.08-50" defer></script>
+<script src="i18n.js?v=2026.12.08-51" defer></script>
+<script src="licencia.js?v=2026.12.08-51" defer></script>
+<script src="format.js?v=2026.12.08-51" defer></script>
 <script>
 // se ejecuta cuando ya se han cargado i18n.js, licencia.js y format.js (defer): la pantalla se pinta antes
 document.addEventListener('DOMContentLoaded', () => {
@@ -1144,6 +1144,11 @@ document.addEventListener('DOMContentLoaded', () => {
                   set(k, v) { try { localStorage.setItem('dictado.' + k, JSON.stringify(v)); } catch {} } };
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   const isMobile = /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent);
+  /* Android a pantalla completa: la barra de navegación del sistema puede tapar la parte de abajo sin avisar (safe-area 0).
+     Si la app ocupa casi toda la pantalla, se deja hueco abajo para que no quede cortado */
+  const navPad = () => { if (!/Android/i.test(navigator.userAgent)) return; const gap = innerWidth > innerHeight ? 99 : screen.height - innerHeight;
+    document.documentElement.style.setProperty('--navpad', Math.max(0, Math.min(48, 72 - gap)) + 'px'); };
+  navPad(); addEventListener('resize', navPad);
   const isAndroid = /Android/i.test(navigator.userAgent);
   const BASE = 'onnx-community/whisper-base', SMALL = 'onnx-community/whisper-small', TURBO = 'onnx-community/whisper-large-v3-turbo', COHERE = 'onnx-community/cohere-transcribe-03-2026-ONNX';
   const NAMES = { [BASE]: 'Whisper Base', [SMALL]: 'Whisper Small', [TURBO]: 'Whisper Turbo', [COHERE]: 'Cohere', groq: 'Whisper en la nube', pzcloud: 'Nube PerezApp' };
@@ -2880,7 +2885,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   function getWorker() {
     if (worker) return worker;
-    worker = new Worker('worker.js?v=2026.12.08-50', { type: 'module' });
+    worker = new Worker('worker.js?v=2026.12.08-51', { type: 'module' });
     worker.onerror = () => { if (busy && !recording) { busy = false; setMic('idle'); bar.style.display = 'none'; setStatus('El modelo del móvil ha fallado. Prueba otra vez o usa la nube.', true); } };
     worker.onmessage = ({ data }) => {
       if (model() === 'groq' && !offlinePrep && data.kind !== 'tr' && /progress|ready|status/.test(data.type)) { bar.style.display = 'none'; return; }
