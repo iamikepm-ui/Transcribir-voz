@@ -25,6 +25,14 @@ const K = JSON.parse(fs.readFileSync('wr/keys2.json')); const devRaw = K.device.
   await p.evaluate(() => { document.getElementById('text').value = ''; document.getElementById('text').dispatchEvent(new Event('input')); });
   await p.goto('http://127.0.0.1:8770/?shared=1'); await p.waitForTimeout(2500);
   ok('texto compartido llega a la burbuja', (await p.inputValue('#text')) === 'Comemos a las 3' && sent === 1, await p.inputValue('#text'));
+  // mensaje recibido: lo lee y pregunta si respondes, con botones
+  await p.waitForFunction(() => !document.getElementById('askBar').hidden, null, { timeout: 12000 }).catch(() => {});
+  const q = await p.evaluate(() => [!document.getElementById('askBar').hidden, document.getElementById('askQ').textContent]);
+  ok('tras leerlo pregunta «¿Quieres responder?»', q[0] && /responder/.test(q[1]), q);
+  await p.click('#askBtns button.yes'); await p.waitForTimeout(1200);
+  const rp = await p.evaluate(() => [document.getElementById('askBar').hidden, document.getElementById('text').value, Object.keys(localStorage).some((k) => /hist/i.test(k) && /Comemos a las 3/.test(localStorage.getItem(k))), window.__sp.includes('Comemos a las 3')]);
+  ok('lo lee en voz alta y «Sí» guarda el recibido y deja la burbuja lista para la respuesta', rp[0] && rp[1] === '' && rp[2] && rp[3], rp);
+  await p.evaluate(() => document.getElementById('mic').click()); await p.waitForTimeout(800);
   // emoji por voz
   const em = await p.evaluate(() => 0);
   ok('sin errores', !errs.length, errs); await b.close(); console.log(bad ? bad + ' FALLOS' : 'TODO OK'); })();
