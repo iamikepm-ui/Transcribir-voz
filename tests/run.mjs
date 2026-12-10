@@ -27,6 +27,8 @@ for (const f of fs.readdirSync(ROOT)) { const p = path.join(ROOT, f); if (fs.sta
 const patch = (f, fn) => { const p = path.join(APP, f); fs.writeFileSync(p, fn(fs.readFileSync(p, 'utf8'))); };
 patch('licencia.js', (s) => s.replace(/const PUBLIC_KEY = '[^']*';/, `const PUBLIC_KEY = '${keys.pub}';`).replace(/const API_BASE = '[^']*';/, "const API_BASE = 'http://127.0.0.1:8787';"));
 patch('index.html', (s) => s.replace("connect-src 'self' blob: data:", "connect-src 'self' blob: data: http://127.0.0.1:8787"));
+// «Preguntar siempre» viene activado; en las pruebas se apaga (cada una comprueba otra cosa) y ask_t.js lo enciende a propósito
+patch('index.html', (s) => s.replace('optAskAlways: true,', 'optAskAlways: false,'));
 // sintaxis del script de la app
 const html = fs.readFileSync(path.join(APP, 'index.html'), 'utf8'), scripts = [...html.matchAll(/<script>\n([\s\S]*?)<\/script>/g)].map((m) => m[1]).sort((a, b) => b.length - a.length);
 fs.writeFileSync(path.join(TMP, 'inline.js'), scripts[0]); const chk = sh(process.execPath, ['--check', path.join(TMP, 'inline.js')]);
