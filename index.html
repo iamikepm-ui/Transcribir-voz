@@ -146,13 +146,13 @@
   #copy .ico { background:var(--glass); border:1px solid var(--line); backdrop-filter:blur(12px); color:var(--txt); }
   #wa .ico { background:linear-gradient(145deg,#4be88a,#1fae5b); color:#fff; box-shadow:0 10px 26px rgba(37,211,102,.4); }
   #wa .ico::after { content:''; position:absolute; top:0; bottom:0; width:40%; left:-60%; background:linear-gradient(100deg,transparent,rgba(255,255,255,.5),transparent); transform:skewX(-20deg); animation:shine 5s ease-in-out infinite; }
-  @keyframes shine { 0%,70% { left:-60%; } 100% { left:130%; } }
+  @keyframes shine { 0%,70% { transform:translateX(0) skewX(-20deg); } 100% { transform:translateX(475%) skewX(-20deg); } }
   .waLabel { max-width:96px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .micbox { display:flex; flex-direction:column; align-items:center; }
   .mic-wrap { position:relative; width:136px; aspect-ratio:1; display:grid; place-items:center; }
   .mic-wrap canvas { position:absolute; inset:-14%; width:128%; height:128%; pointer-events:none; }
-  .halo { position:absolute; width:74%; aspect-ratio:1; border-radius:50%; filter:blur(14px); opacity:.7; animation:turn 9s linear infinite; background:conic-gradient(from var(--ang), var(--a1), var(--a2), #34b7f1, var(--a1)); transition:opacity .4s; }
-  .rec-on .halo { animation-duration:2.2s; background:conic-gradient(from var(--ang), #ff4d6d, #ffb86b, #ff6ec7, #ff4d6d); opacity:.95; }
+  .halo { position:absolute; width:74%; aspect-ratio:1; border-radius:50%; filter:blur(14px); opacity:.7; animation:spin 9s linear infinite; background:conic-gradient(var(--a1), var(--a2), #34b7f1, var(--a1)); transition:opacity .4s; }
+  .rec-on .halo { animation-duration:2.2s; background:conic-gradient(#ff4d6d, #ffb86b, #ff6ec7, #ff4d6d); opacity:.95; }
   .busy-on .halo { animation-duration:1.2s; opacity:.45; }
   .mic { position:relative; width:66%; aspect-ratio:1; border:0; border-radius:50%; color:#fff; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; font-weight:800; font-size:12px;
          background:radial-gradient(circle at 30% 25%, color-mix(in srgb,#fff 30%,var(--a1)), var(--a1) 45%, color-mix(in srgb,var(--a2) 75%,#000));
@@ -492,11 +492,11 @@
   .bubble.sent { animation:sentglow .9s ease-out; }
   @keyframes sentglow { 0% { box-shadow:0 0 0 0 color-mix(in srgb,var(--a1) 70%,transparent); } 100% { box-shadow:0 0 0 16px transparent; } }
   /* el nombre brilla */
-  .brand .name span { background-image:linear-gradient(90deg,var(--a1),#7dffb3,var(--a2),var(--a1)); background-size:300% 100%; animation:namesheen 6s ease-in-out infinite; }
+  .brand .name span { background-image:linear-gradient(90deg,var(--a1),#7dffb3,var(--a2),var(--a1)); background-size:300% 100%; animation:namesheen 6s ease-in-out 3; }
   @keyframes namesheen { 50% { background-position:100% 0; } }
   /* el logo de la cabecera respira */
   .app > header .logo { animation:logobreath 4.5s ease-in-out infinite; }
-  @keyframes logobreath { 50% { transform:translateY(-1.5px) scale(1.04); filter:drop-shadow(0 6px 14px color-mix(in srgb,var(--a1) 45%,transparent)); } }
+  @keyframes logobreath { 50% { transform:translateY(-1.5px) scale(1.04); } }
   @media (prefers-reduced-motion: reduce) { .chat.rec .bubble::after, .chat.busy .bubble::after, .bubble.sent, .brand .name span, .app > header .logo { animation:none !important; } }
 
   /* ===== «wao»: aurora viva, ondas del micro, consola de cristal ===== */
@@ -866,7 +866,7 @@
       <button class="btn primary" id="licGo">Activar</button>
     </div>
     <a class="wpriv" href="privacidad.html" target="_blank" rel="noopener">Privacidad y condiciones</a>
-    <small class="wver">v2026.12.10-54</small>
+    <small class="wver">v2026.12.10-55</small>
   </div>
 </div>
 
@@ -1123,7 +1123,7 @@
       <p>⚠️ Con el vehículo en marcha no manipules el móvil: usa la voz o el botón del casco, o detente en un lugar seguro. Respeta siempre las normas de tráfico.</p>
       <p>Consejo: menú ⋮ de Chrome → «Añadir a pantalla de inicio».</p>
       <p><a href="privacidad.html" target="_blank" rel="noopener">Privacidad y condiciones de uso</a></p>
-      <p style="opacity:.6">PerezApp v2026.12.10-54</p>
+      <p style="opacity:.6">PerezApp v2026.12.10-55</p>
     </div>
   </div>
 </div>
@@ -1131,9 +1131,9 @@
 <div class="toast" id="toast"></div>
 <div class="snack" id="snack" role="status"><span id="snackMsg"></span><button id="snackBtn">Deshacer</button></div>
 
-<script src="i18n.js?v=2026.12.10-54" defer></script>
-<script src="licencia.js?v=2026.12.10-54" defer></script>
-<script src="format.js?v=2026.12.10-54" defer></script>
+<script src="i18n.js?v=2026.12.10-55" defer></script>
+<script src="licencia.js?v=2026.12.10-55" defer></script>
+<script src="format.js?v=2026.12.10-55" defer></script>
 <script>
 // se ejecuta cuando ya se han cargado i18n.js, licencia.js y format.js (defer): la pantalla se pinta antes
 document.addEventListener('DOMContentLoaded', () => {
@@ -1658,10 +1658,15 @@ document.addEventListener('DOMContentLoaded', () => {
   let level = 0, target = 0, tA = 0;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   function css(v, d) { return getComputedStyle(document.documentElement).getPropertyValue(v).trim() || d; }
+  // en reposo se dibuja a 30 imágenes por segundo (la mitad): igual de suave a la vista y gasta menos batería
+  let wFrame = 0, a1c = '', a2c = '';
   function drawWaves() {
-    tA += 0.016; level += (target - level) * 0.18;
+    const active = recording || busy || target > 0.01 || level > 0.01, step = active ? 1 : 2;
+    if (!active && (++wFrame & 1)) { requestAnimationFrame(drawWaves); return; }
+    if (!a1c || wFrame % 60 === 0) { a1c = css('--a1', '#8b7bff'); a2c = css('--a2', '#45d4ff'); }
+    tA += 0.016 * step; level += (target - level) * 0.18;
     for (let i = 0; i < NB; i++) spec[i] += (specT[i] - spec[i]) * 0.3;
-    const a1 = css('--a1', '#8b7bff'), a2 = css('--a2', '#45d4ff');
+    const a1 = a1c, a2 = a2c;
     for (const c of waves) {
       if (!c.offsetWidth) continue;
       const dpr = Math.min(devicePixelRatio || 1, 2), W = c.offsetWidth * dpr, H = c.offsetHeight * dpr;
@@ -1724,11 +1729,13 @@ document.addEventListener('DOMContentLoaded', () => {
     const size = () => { const d = Math.min(devicePixelRatio || 1, 2); c.width = innerWidth * d; c.height = innerHeight * d;
       P = Array.from({ length: Math.round(innerWidth * innerHeight / 9000) }, () => ({ x: Math.random() * c.width, y: Math.random() * c.height, r: (Math.random() * 1.4 + .3) * d, v: (Math.random() * .25 + .05) * d, p: Math.random() * 6 })); };
     size(); addEventListener('resize', size);
+    let n = 0;
     const loop = () => {
+      if (n++ % 3 || document.body.classList.contains('driving')) { if (!document.hidden) requestAnimationFrame(loop); else setTimeout(loop, 1000); return; }   // 20 imágenes/s: van despacio, no hace falta más
       g.clearRect(0, 0, c.width, c.height);
       const light = document.documentElement.dataset.theme === 'light', col = light ? '80,90,160' : '220,225,255';
       for (const s of P) {
-        if (!reduce) { s.y -= s.v; s.p += 0.02; if (s.y < -5) { s.y = c.height + 5; s.x = Math.random() * c.width; } }
+        if (!reduce) { s.y -= s.v * 3; s.p += 0.06; if (s.y < -5) { s.y = c.height + 5; s.x = Math.random() * c.width; } }
         g.fillStyle = `rgba(${col},${(0.25 + 0.35 * Math.sin(s.p)) * (light ? .5 : 1)})`;
         g.beginPath(); g.arc(s.x, s.y, s.r, 0, Math.PI * 2); g.fill();
       }
@@ -2022,8 +2029,10 @@ document.addEventListener('DOMContentLoaded', () => {
     row.addEventListener('touchstart', () => hold(4000), { passive: true });
     row.addEventListener('wheel', () => hold(4000), { passive: true });
     row.addEventListener('scroll', () => { if (performance.now() < paused) pos = row.scrollLeft; }, { passive: true });
+    let fN = 0;
     function frame(now) {
-      const dt = Math.min(64, now - last); last = now;
+      if ((++fN & 1) || document.hidden || document.body.classList.contains('driving') || !row.offsetWidth) { requestAnimationFrame(frame); return; }   // 30 imágenes/s y parado cuando no se ve
+      const dt = Math.min(96, now - last); last = now;
       clones.forEach((c, i) => { const want = orig[i].style.display === 'none' ? 'none' : ''; if (c.style.display !== want) c.style.display = want; });
       const h = half();
       if (h > 0) {
@@ -2037,11 +2046,12 @@ document.addEventListener('DOMContentLoaded', () => {
           if (b.style.display === 'none' || !b.offsetWidth) continue;
           const r = b.getBoundingClientRect(), d = Math.abs(r.left + r.width / 2 - cx) / (box.width / 2);
           if (d > 1.4) continue;
-          b.style.transform = 'scale(' + (1.06 - Math.min(d, 1) * 0.16).toFixed(3) + ')';
-          b.style.opacity = (1 - Math.min(d, 1) * 0.35).toFixed(2);
+          const sc = 'scale(' + (1.06 - Math.min(d, 1) * 0.16).toFixed(2) + ')', op = (1 - Math.min(d, 1) * 0.35).toFixed(2);
+          if (b._sc !== sc) { b._sc = sc; b.style.transform = sc; }   // solo si cambia: menos trabajo para el móvil
+          if (b._op !== op) { b._op = op; b.style.opacity = op; }
           if (d < bd) { bd = d; best = b; }
         }
-        for (const b of row.children) b.classList.toggle('mid', b === best);
+        for (const b of row.children) if (b.classList.contains('mid') !== (b === best)) b.classList.toggle('mid', b === best);
       }
       requestAnimationFrame(frame);
     }
@@ -2898,7 +2908,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   function getWorker() {
     if (worker) return worker;
-    worker = new Worker('worker.js?v=2026.12.10-54', { type: 'module' });
+    worker = new Worker('worker.js?v=2026.12.10-55', { type: 'module' });
     worker.onerror = () => { if (busy && !recording) { busy = false; setMic('idle'); bar.style.display = 'none'; setStatus('El modelo del móvil ha fallado. Prueba otra vez o usa la nube.', true); } };
     worker.onmessage = ({ data }) => {
       if (model() === 'groq' && !offlinePrep && data.kind !== 'tr' && /progress|ready|status/.test(data.type)) { bar.style.display = 'none'; return; }
