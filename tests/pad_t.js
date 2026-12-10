@@ -18,4 +18,10 @@ const K = JSON.parse(fs.readFileSync('wr/keys2.json')); const devRaw = K.device.
   // si Whisper devuelve el ejemplo con un audio sin voz, se descarta
   say = 'Hola, amor. ¿Qué tal? Te escribo desde el coche.'; await ctx.setOffline(false);
   await p.evaluate(() => { const t = document.getElementById('text'); t.value = ''; t.dispatchEvent(new Event('input')); });
+  // sigues un mensaje: Whisper recibe su final como contexto (para mantener el hilo)
+  const prev = 'Mañana paso a recoger el coche al taller sobre las diez.'; req = null; say = 'Y luego te llamo.';
+  await p.evaluate((v) => { const t = document.getElementById('text'); t.value = v; t.dispatchEvent(new Event('input')); t.focus(); t.setSelectionRange(v.length, v.length); t.blur(); document.getElementById('mic').click(); }, prev); await p.waitForTimeout(3000); await p.evaluate(() => document.getElementById('mic').click()); await p.waitForTimeout(3000);
+  const pr2 = /name="prompt"\r\n\r\n([\s\S]*?)\r\n--/.exec(req ? req.toString('latin1') : ''); const pr2t = pr2 ? Buffer.from(pr2[1], 'latin1').toString('utf8') : '';
+  ok('el prompt acaba con el final del mensaje que sigues', pr2t.endsWith(prev) && pr2t.length <= 600, [pr2t, await p.textContent('#status')]);
+  ok('lo nuevo se añade detrás', /taller sobre las diez\.\s*Y luego te llamo/.test(await p.inputValue('#text')), await p.inputValue('#text'));
   ok('sin errores', !errs.length, errs); await b.close(); console.log(bad ? bad + ' FALLOS' : 'TODO OK'); })();
