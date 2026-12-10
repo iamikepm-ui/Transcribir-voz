@@ -96,7 +96,10 @@
     const re = new RegExp('(^|[.!?…\\n]\\s*|,\\s*|\\s+)(' + BYE[lang] + '(?:\\s*,?\\s*' + W + '(?:\\s+' + W + ')?)?\\s*[.!]*)\\s*$', 'i');
     const m = re.exec(s);
     if (!m) return null;
-    if (/^\s+$/.test(m[1]) && /^(?:hablamos|parlem)(?![\p{L}])/iu.test(m[2])) return null;   // «Mañana hablamos» es contenido, no despedida
+    if (/^\s+$/.test(m[1]) && /^(?:hablamos|parlem)(?![\p{L}])/iu.test(m[2])) return null;
+    if (/^\s+$/.test(m[1])) { const pre = s.slice(0, m.index);
+      if (/(?:^|[\s,])(?:el|la|los|las|un|una|de|del|que|mi|tu|su|mis|tus|sus|le|les|te|me|y|o|con|por|para|mando|mandas|manda|env[ií]o|env[ií]a|doy|das|da|dale|dales|dame|the|my|your|his|her|our|a|of|and|with)$/iu.test(pre)) return null;
+      if (/^(?:hasta|fins|bis|até)\s/i.test(m[2]) && /(?:^|\s)(?:no|nunca|ni|not|nicht|não)\s/i.test(pre + ' ')) return null; }   // «Mañana hablamos» es contenido, no despedida
     let body = s.slice(0, m.index) + (/^[,\s]/.test(m[1]) ? '' : m[1]);
     body = body.replace(/\s*,\s*$/, '').trim();
     if (body && !/[.!?…:]$/.test(body)) body += '.';
@@ -105,7 +108,8 @@
     return { body, bye };
   }
 
-  function formatMessage(text, lang) {
+  function formatMessage(text, lang) { let out = formatOnce(text, lang); for (let i = 0; i < 3; i++) { const again = formatOnce(out, lang); if (again === out) break; out = again; } return out; }
+  function formatOnce(text, lang) {
     lang = GREET[lang] ? lang : 'xx';   // idioma sin reglas: solo mayúsculas
     let s = String(text || '').replace(/[ \t]+/g, ' ').trim();
     if (!s) return s;
@@ -144,7 +148,7 @@
   function fixVocab(text, list) {
     const words = String(list || '').split(/[,;\n]+/).map((w) => w.trim()).filter((w) => w.length >= 3);
     if (!words.length || !text) return text;
-    const exact = new Map(words.map((w) => [plain(w), w]));
+    const exact = new Map(words.map((w) => [plain(w).replace(/\s+/g, ''), w]));
     const best = (cand) => {
       let found = null, bd = 9;
       for (const w of words) {
@@ -160,7 +164,7 @@
     text = text.replace(new RegExp('(\\p{Lu}' + W.replace(/\+$/, '*') + ')\\s+(\\p{Lu}' + W.replace(/\+$/, '*') + ')', 'gu'), (m, a, b) => {
       const j = plain(a + b);
       if (exact.has(j)) return exact.get(j);
-      const f = words.find((w) => !w.includes(' ') && w.length >= 6 && dist(sound(a + b), sound(w)) <= 1);
+      const f = words.find((w) => w.length >= 6 && dist(sound(a + b), sound(w.replace(/\s+/g, ''))) <= 1);
       return f || m;
     });
     return text.replace(new RegExp(W, 'gu'), (w, off, all) => {
@@ -174,8 +178,8 @@
   }
 
   const STOP = {
-    es: 'y los las del el muy pero también estoy está están estás gracias mañana hasta nos qué con una por para como cuando este esta eso ese tengo hola vale llego ya aquí ahora luego hoy porque mucho sí bueno vale vamos voy vas oye mira tranquilo llegaré abrazo besos saludos casa trabajo luego noche tarde',
-    ca: 'i els les del molt però també estic està estàs gràcies demà fins ens què amb una per com quan aquest aquesta això tinc hola arribo ja aquí ara després avui perquè molt res mai sí bé d\'acord anem vaig vas escolta mira tranquil arribaré abraçada petons salutacions casa feina nit tarda',
+    es: 'no lo la le de en que es un me te se mi su a al y los las del el muy pero también estoy está están estás gracias mañana hasta nos qué con una por para como cuando este esta eso ese tengo hola vale llego ya aquí ahora luego hoy porque mucho sí bueno vale vamos voy vas oye mira tranquilo llegaré abrazo besos saludos casa trabajo luego noche tarde',
+    ca: 'no ho la de en que es un me et em a al i els les del molt però també estic està estàs gràcies demà fins ens què amb una per com quan aquest aquesta això tinc hola arribo ja aquí ara després avui perquè molt res mai sí bé d\'acord anem vaig vas escolta mira tranquil arribaré abraçada petons salutacions casa feina nit tarda',
     en: 'the and to of you is it that for on with are this be have at not but we they your my me so do can will just what i am i\'m i\'ll hi hello thanks see tomorrow be there here now today please yes no ok will just got home work tonight later love see thanks call',
     fr: 'le la les et des un une est je tu il nous vous que qui pas pour dans sur avec ce cette mais très bonjour merci au aux du suis demain ici maintenant aujourd\'hui c\'est j\'ai à ça va oui non bien merci salut bisous arrive vais ce soir chez moi toi maison travail ce',
     it: 'il lo gli e di che è un una per non con mi ti sono sei ciao grazie domani anche perché molto questo questa ma ho hai qui adesso oggi sì no va bene arrivo vado casa lavoro sera stasera baci abbraccio ci vediamo',

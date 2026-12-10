@@ -866,7 +866,7 @@
       <button class="btn primary" id="licGo">Activar</button>
     </div>
     <a class="wpriv" href="privacidad.html" target="_blank" rel="noopener">Privacidad y condiciones</a>
-    <small class="wver">v2026.12.10-55</small>
+    <small class="wver">v2026.12.10-56</small>
   </div>
 </div>
 
@@ -1123,7 +1123,7 @@
       <p>⚠️ Con el vehículo en marcha no manipules el móvil: usa la voz o el botón del casco, o detente en un lugar seguro. Respeta siempre las normas de tráfico.</p>
       <p>Consejo: menú ⋮ de Chrome → «Añadir a pantalla de inicio».</p>
       <p><a href="privacidad.html" target="_blank" rel="noopener">Privacidad y condiciones de uso</a></p>
-      <p style="opacity:.6">PerezApp v2026.12.10-55</p>
+      <p style="opacity:.6">PerezApp v2026.12.10-56</p>
     </div>
   </div>
 </div>
@@ -1131,9 +1131,9 @@
 <div class="toast" id="toast"></div>
 <div class="snack" id="snack" role="status"><span id="snackMsg"></span><button id="snackBtn">Deshacer</button></div>
 
-<script src="i18n.js?v=2026.12.10-55" defer></script>
-<script src="licencia.js?v=2026.12.10-55" defer></script>
-<script src="format.js?v=2026.12.10-55" defer></script>
+<script src="i18n.js?v=2026.12.10-56" defer></script>
+<script src="licencia.js?v=2026.12.10-56" defer></script>
+<script src="format.js?v=2026.12.10-56" defer></script>
 <script>
 // se ejecuta cuando ya se han cargado i18n.js, licencia.js y format.js (defer): la pantalla se pinta antes
 document.addEventListener('DOMContentLoaded', () => {
@@ -1227,7 +1227,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const plain = (x) => String(x || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9ñ ]/g, ' ').replace(/\s+/g, ' ').trim();
   // con «/» un contacto tiene más nombres: «Marta / Cariño / Mi mujer: 600 000 000»
   function favs() {
-    return store.get('favs', '').split('\n').map((l) => /^\s*([^:=]+?)\s*[:=]\s*(\+?[\d\s().-]{6,})\s*$/.exec(l)).filter(Boolean)
+    return String(store.get('favs', '') || '').split('\n').map((l) => /^\s*([^:=]+?)\s*[:=]\s*(\+?[\d\s().-]{6,})\s*$/.exec(l)).filter(Boolean)
       .map((m) => { const a = m[1].split('/').map((x) => x.trim()).filter(Boolean); return { n: a[0] || m[1].trim(), a: a.length ? a : [m[1].trim()], t: (m[2].trim().startsWith('+') ? '+' : '') + m[2].replace(/[^\d]/g, '') }; });
   }
   // cómo suena: el reconocedor escribe «Yordi», «Bictor», «Martha»… y tiene que encontrar a Jordi, Víctor o Marta
@@ -1593,7 +1593,7 @@ document.addEventListener('DOMContentLoaded', () => {
   {
     const d = store.get('draft', '').trim();
     if (d && on('optFresh')) {
-      const h = store.get('hist', []);
+      let h = store.get('hist', []); h = (Array.isArray(h) ? h : []).filter(Boolean);
       if (!h.some((x) => x.t === d)) store.set('hist', [{ t: d, d: Date.now() }, ...h].slice(0, 30));
       store.set('draft', ''); text.value = '';
     } else text.value = store.get('draft', '');
@@ -2109,7 +2109,7 @@ document.addEventListener('DOMContentLoaded', () => {
   function matchToOnly(x) {
     const n = normCmd(x); if (n.split(' ').length > 7) return null;
     if ((REPLY.test(n) || LASTREF.test(n.replace(/^(?:para|per a|to|pour|per|für|an)\s+/, 'a '))) && lastTo() && !/^(?:env|m[aá]nd|send|invia|schick)/.test(n)) return [lastTo()];
-    for (const re of TOONLY) { const m = re.exec(n); if (m && m[1].split(' ').length <= 4) { const r = findFavs(m[1], true); if (r.length) return r; } }
+    for (const re of TOONLY) { const m = re.exec(n); if (m && m[1].split(' ').length <= 4) { const r = findFavs(m[1], true); if (r.length && favScore >= 70) return r; } }   // 70: el nombre entero, no «Marta llego tarde»
     return null;
   }
   // respuestas a «¿A quién?»: que lo elija yo en WhatsApp
@@ -2118,7 +2118,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const CALL = /^(?:ll[aá]ma(?:le|la|lo)?|llamar(?:le)?|telefonea(?:le)?|truca(?:-li)?|trucar|call|phone|ring|appelle(?:r)?|chiama(?:re)?|telefona(?:re)?|ruf(?:e)?|anrufen|liga(?:r)?(?:-lhe)?)\s+(.+?)(?:\s+an)?$/;
   function matchCall(x) {
     const m = CALL.exec(normCmd(x)); if (!m || m[1].split(' ').length > 4) return null;
-    const f = findFav(m[1]) || findFav(m[1].split(' ').slice(-1)[0]);
+    const f0 = findFav(m[1]), f = (f0 && (favScore >= 70 || m[1].split(' ').length <= 3) ? f0 : null) || (m[1].split(' ').length <= 3 ? findFav(m[1].split(' ').slice(-1)[0]) : null);
     if (f) return { f };
     // nombre que no está en contactos: solo si suena a nombre propio («Llama a Pedro»); «Llama cuando puedas» se escribe tal cual
     const who = m[1].replace(/^(?:(?:a|al|para|to|à|ao|per a)\s+)?(?:(?:la|el|en|na|o|a)\s+)?/, '');
@@ -2270,6 +2270,8 @@ document.addEventListener('DOMContentLoaded', () => {
     speakSeq([[q, ui()]], () => listenOnce((alts) => {
       endAsk();
       for (const a of alts) {
+        const other = matchSendTo(a), ro = other ? findFavs(other, true) : [];   // «envíaselo a Marta»: a Marta, no al que se preguntaba
+        if (ro.length === 1) { deliver(ro[0], via); return; }
         const k = matchAsk(a);
         if (k === 'yes' || k === 'send') { deliver(f, via); return; }
         const n = normCmd(a).replace(/^(?:no|non|nein|não|nao)\s+/, ''), r = n.split(' ').length <= 4 && !k ? findFavs(n, true) : [];
@@ -2304,7 +2306,8 @@ document.addEventListener('DOMContentLoaded', () => {
   function matchAsk(x) {
     const n = normCmd(x);
     for (const l of [ui(), lang, ...Object.keys(ASK)]) for (const [k, re] of Object.entries(ASK[l] || {})) if (re.test(n)) return k;
-    return matchCmd(x);   // también valen «enviar», «borra todo», «deshacer», «léelo»…
+    const keep = [sendWho, sendSure, sendVia, sendMiss, sendAmb], k = matchCmd(x);   // también valen «enviar», «borra todo», «deshacer», «léelo»…
+    [sendWho, sendSure, sendVia, sendMiss, sendAmb] = keep; return k;   // …pero sin cambiar a quién va: eso lo decide quien pregunta
   }
   let asking = null, askTries = 0;
   function endAsk() { $('drive').classList.remove('asking'); const a = asking; asking = null; if (a) { a.onend = null; try { a.abort(); } catch {} } }
@@ -2603,7 +2606,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const k = $('licInput').value.trim();
     if (!k) { $('licMsg').textContent = t('Pega primero tu clave.'); return; }
     $('licGo').disabled = true;
-    const r = await LIC.activate(k);
+    let r; try { r = await LIC.activate(k); } catch { r = { ok: false, reason: 'No se pudo comprobar la clave. Prueba otra vez.' }; }
     $('licGo').disabled = false;
     if (r.ok) unlocked(r, true);
     else { $('licMsg').textContent = t(r.reason, ...(r.args || [])); $('licMsg').className = ''; $('licInput').select(); }   // al volver a pegar, se sustituye
@@ -2707,7 +2710,7 @@ document.addEventListener('DOMContentLoaded', () => {
   addEventListener('hashchange', () => { if (/^#lic=/.test(location.hash)) { licensed = false; licenseGate(); } });
 
   // ---------- historial ----------
-  let hist = store.get('hist', []); var histTab = 'msgs';
+  let hist = store.get('hist', []); hist = (Array.isArray(hist) ? hist : []).filter((h) => h && typeof h.t === 'string'); var histTab = 'msgs';   // datos raros (copia mal hecha): se ignoran
   function saveHist() {
     const v = text.value.trim(); if (!v) return; const old = hist.find((h) => h.t === v);
     const rest = hist.filter((h) => h.t !== v), pins = rest.filter((h) => h.p), plain2 = rest.filter((h) => !h.p).slice(0, 29);   // los favoritos ⭐ no caducan
@@ -2738,7 +2741,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
   // ---------- notas para ti: «Apunta comprar pan» ----------
-  let notes = store.get('notes', []);
+  let notes = store.get('notes', []); notes = (Array.isArray(notes) ? notes : []).filter((n) => n && typeof n.t === 'string');
   function addNote(v) { v = v.trim(); if (!v) return; notes = [{ t: v.charAt(0).toUpperCase() + v.slice(1), d: Date.now() }, ...notes].slice(0, 60); store.set('notes', notes); drawNotes(); }
   function drawNotes() {
     const ul = $('notes'); ul.textContent = ''; $('notesN').textContent = notes.length || '';
@@ -2908,7 +2911,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   function getWorker() {
     if (worker) return worker;
-    worker = new Worker('worker.js?v=2026.12.10-55', { type: 'module' });
+    worker = new Worker('worker.js?v=2026.12.10-56', { type: 'module' });
     worker.onerror = () => { if (busy && !recording) { busy = false; setMic('idle'); bar.style.display = 'none'; setStatus('El modelo del móvil ha fallado. Prueba otra vez o usa la nube.', true); } };
     worker.onmessage = ({ data }) => {
       if (model() === 'groq' && !offlinePrep && data.kind !== 'tr' && /progress|ready|status/.test(data.type)) { bar.style.display = 'none'; return; }
@@ -3147,7 +3150,9 @@ document.addEventListener('DOMContentLoaded', () => {
     try {
       const j = JSON.parse(await f.text()); if (j.app !== 'perezapp' || !j.data || typeof j.data !== 'object') throw 0;
       if (!confirm(t('¿Cargar la copia? Sustituye tus contactos, palabras y ajustes actuales.'))) return;
-      for (const [k, v] of Object.entries(j.data)) if (k.startsWith('dictado.') && !NO_BACKUP.has(k) && typeof v === 'string') localStorage.setItem(k, v);
+      const ent = Object.entries(j.data).filter(([k, v]) => k.startsWith('dictado.') && !NO_BACKUP.has(k) && typeof v === 'string' && v.length < 5e5);
+      for (const [, v] of ent) JSON.parse(v);   // primero se comprueba todo; si algo no vale, no se toca nada
+      for (const [k, v] of ent) localStorage.setItem(k, v);
       location.reload();
     } catch { toast(t('Ese archivo no es una copia de PerezApp.'), 3500); }
   };
