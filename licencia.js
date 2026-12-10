@@ -102,7 +102,9 @@
       if (hex(mine) !== hex(dev)) return { ok: false, reason: 'Esta clave es para otro móvil.' };
     }
     const expires = (flags & 2) && days ? new Date(EPOCH + (days + 1) * DAY) : null;
-    if (expires && Date.now() > expires.getTime()) return { ok: false, reason: 'La licencia caducó el {0}.', args: [new Date(expires - DAY).toLocaleDateString((root.I18N && root.I18N.locale()) || 'es-ES')], name };
+    // la fecha no puede ir hacia atrás: cuenta la más avanzada que ha visto este móvil (atrasar el reloj no alarga la licencia)
+    let seen = 0; try { seen = +localStorage.getItem('perezapp.seen') || 0; if (Date.now() > seen) localStorage.setItem('perezapp.seen', String(Date.now())); } catch {}
+    if (expires && Math.max(Date.now(), seen) > expires.getTime()) return { ok: false, reason: 'La licencia caducó el {0}.', args: [new Date(expires - DAY).toLocaleDateString((root.I18N && root.I18N.locale()) || 'es-ES')], name };
     return { ok: true, name, expires: expires ? new Date(expires - DAY) : null, device: !!(flags & 1), serial, key };
   }
 
@@ -139,7 +141,8 @@
     try {
       const res = await fetch(API_BASE + '/v1/license', { method: 'POST', headers: await headers(), signal: ctl.signal });
       const d = await res.json().catch(() => ({}));
-      if (res.ok && d.ok) { try { localStorage.setItem('perezapp.checked', String(Date.now())); } catch {} return { ok: true }; }
+      if (res.ok && d.ok) { try { localStorage.setItem('perezapp.checked', String(Date.now())); localStorage.setItem('perezapp.seen', String(Date.now()));   // el servidor manda: corrige un reloj que estuvo adelantado
+        } catch {} return { ok: true }; }
       if (res.status === 401 && d.error && d.error.code === 'license') {
         const why = d.error.reason;
         if (why === 'revoked') { const r = await verify(key); if (r.serial) markRevoked(r.serial); deactivate(); }

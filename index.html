@@ -866,7 +866,7 @@
       <button class="btn primary" id="licGo">Activar</button>
     </div>
     <a class="wpriv" href="privacidad.html" target="_blank" rel="noopener">Privacidad y condiciones</a>
-    <small class="wver">v2026.12.10-56</small>
+    <small class="wver">v2026.12.11-57</small>
   </div>
 </div>
 
@@ -1123,7 +1123,7 @@
       <p>⚠️ Con el vehículo en marcha no manipules el móvil: usa la voz o el botón del casco, o detente en un lugar seguro. Respeta siempre las normas de tráfico.</p>
       <p>Consejo: menú ⋮ de Chrome → «Añadir a pantalla de inicio».</p>
       <p><a href="privacidad.html" target="_blank" rel="noopener">Privacidad y condiciones de uso</a></p>
-      <p style="opacity:.6">PerezApp v2026.12.10-56</p>
+      <p style="opacity:.6">PerezApp v2026.12.11-57</p>
     </div>
   </div>
 </div>
@@ -1131,9 +1131,9 @@
 <div class="toast" id="toast"></div>
 <div class="snack" id="snack" role="status"><span id="snackMsg"></span><button id="snackBtn">Deshacer</button></div>
 
-<script src="i18n.js?v=2026.12.10-56" defer></script>
-<script src="licencia.js?v=2026.12.10-56" defer></script>
-<script src="format.js?v=2026.12.10-56" defer></script>
+<script src="i18n.js?v=2026.12.11-57" defer></script>
+<script src="licencia.js?v=2026.12.11-57" defer></script>
+<script src="format.js?v=2026.12.11-57" defer></script>
 <script>
 // se ejecuta cuando ya se han cargado i18n.js, licencia.js y format.js (defer): la pantalla se pinta antes
 document.addEventListener('DOMContentLoaded', () => {
@@ -2165,6 +2165,7 @@ document.addEventListener('DOMContentLoaded', () => {
     return null;
   }
   // devuelve el texto sin la orden y la orden («… Un abrazo. Enviar.» → «… Un abrazo.» + enviar)
+  const SENDBARE = /^(enviar|enviar mensaje|env[ií]a el mensaje|envia el missatge|send|send message|send the message|envoyer|envoie le message|invia|invia il messaggio|senden|abschicken|nachricht senden|envia a mensagem)$/;
   function splitCommand(raw) {
     if (!on('optVoiceCmd') || !raw) return { text: raw, cmd: null };
     const only = matchToOnly(raw);
@@ -2173,7 +2174,13 @@ document.addEventListener('DOMContentLoaded', () => {
     if (cl) { if (cl.f) callWho = cl.f; else callMiss = cl.miss; return { text: '', cmd: cl.f ? 'call' : 'nocontact' }; }
     const whole = matchCmd(raw); if (whole) { editPending = /^(fix|formal|warm|short|emoji|clearer|tr:)/.test(whole); return { text: '', cmd: whole }; }
     const m = /^([\s\S]*[.!?…])\s*([^.!?…]+)[.!?…]?\s*$/.exec(raw.trim());
-    if (m) { const c = matchCmd(m[2]); if (c) { editPending = /^(fix|formal|warm|short|emoji|clearer|tr:)/.test(c); return { text: m[1], cmd: c }; } }
+    if (m) {
+      // al final de un dictado, «envíalo» puede ir dirigido a la otra persona («Revisa el presupuesto. Envíalo.»): solo cuenta como orden
+      // «enviar» a secas, un contacto tuyo («envíaselo a Marta») o una app («envíalo por Telegram»)
+      const keep = [sendWho, sendSure, sendVia, sendMiss, sendAmb]; let c = matchCmd(m[2]);
+      if (c === 'send' && !SENDBARE.test(normCmd(m[2])) && !sendWho && !sendAmb && !sendVia && !(sendMiss && /^(?:env[ií]aselo|m[aá]ndaselo|send it to|envia-li|envoie-le|invialo|schick es)\b/.test(normCmd(m[2])))) { [sendWho, sendSure, sendVia, sendMiss, sendAmb] = keep; c = null; }
+      if (c) { editPending = /^(fix|formal|warm|short|emoji|clearer|tr:)/.test(c); return { text: m[1], cmd: c }; }
+    }
     return { text: raw, cmd: null };
   }
   let pendingSend = false;
@@ -2911,7 +2918,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   function getWorker() {
     if (worker) return worker;
-    worker = new Worker('worker.js?v=2026.12.10-56', { type: 'module' });
+    worker = new Worker('worker.js?v=2026.12.11-57', { type: 'module' });
     worker.onerror = () => { if (busy && !recording) { busy = false; setMic('idle'); bar.style.display = 'none'; setStatus('El modelo del móvil ha fallado. Prueba otra vez o usa la nube.', true); } };
     worker.onmessage = ({ data }) => {
       if (model() === 'groq' && !offlinePrep && data.kind !== 'tr' && /progress|ready|status/.test(data.type)) { bar.style.display = 'none'; return; }

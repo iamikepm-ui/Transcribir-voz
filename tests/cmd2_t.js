@@ -30,6 +30,13 @@ let fails = 0; const ok = (c, m) => { console.log((c ? '  ✓ ' : '  ✗ ') + m)
   ok(/Marta/.test(r.to) && !r.text.trim(), '«Para Marta» sigue eligiendo destinatario → ' + JSON.stringify(r));
   r = await say('Llama a Jordi.');
   ok(/^tel:\+?34600333444/.test(r.out), '«Llama a Jordi» sigue llamando → ' + JSON.stringify(r));
+  r = await say('Revisa el presupuesto. Envíalo.');
+  const op1 = await p.evaluate(() => window.__opened.length);
+  ok(/Envíalo/i.test(r.text) && !r.out, '«Revisa el presupuesto. Envíalo.» se escribe entero, no se envía → ' + JSON.stringify(r));
+  r = await say('Llego en diez minutos. Enviar.');
+  await p.waitForTimeout(2500);
+  const op2 = await p.evaluate(() => window.__opened.length), o2 = await p.evaluate(() => document.getElementById('outRoot').classList.contains('open'));
+  ok(!/Enviar/i.test(r.text) && (op2 > op1 || o2 || r.out), '«… Enviar.» a secas sigue siendo la orden de enviar → ' + JSON.stringify([r, op1, op2, o2]));
   if (errs.length) ok(false, 'errores: ' + errs.join(' | '));
   console.log(fails ? `\n${fails} FALLOS` : '\nTODO OK'); await b.close(); process.exit(fails ? 1 : 0);
 })();
