@@ -2,7 +2,7 @@
 // - Páginas y archivos de la app: primero la red (para tener siempre la última versión) y, si no hay o tarda más de 2,5 s, la copia guardada.
 // - Librerías de jsdelivr (motor de IA, versión fija): primero la copia guardada.
 // - Los modelos de Hugging Face los guarda el propio motor de IA (Transformers.js) en su caché.
-const SHELL = 'pz-shell-v6', CDN = 'pz-cdn-v1';
+const SHELL = 'pz-shell-v7', CDN = 'pz-cdn-v1';
 const FILES = ['./', 'index.html', 'i18n.js', 'licencia.js', 'format.js', 'worker.js', 'logo.svg', 'manifest.webmanifest',
   'pz-icon-192.png', 'pz-icon-512.png', 'pz-icon-maskable.png', 'pz-apple-touch-icon.png', 'privacidad.html'];
 
@@ -10,7 +10,7 @@ self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(SHELL).then((c) => c.addAll(FILES.map((f) => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', (e) => {
-  e.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => k.startsWith('pz-') && k !== SHELL && k !== CDN).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => k.startsWith('pz-') && ![SHELL, CDN, 'pz-share'].includes(k)).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
 });
 
 const timeout = (ms) => new Promise((_, no) => setTimeout(() => no(new Error('timeout')), ms));
