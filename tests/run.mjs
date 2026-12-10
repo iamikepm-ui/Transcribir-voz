@@ -10,7 +10,7 @@ const filter = process.argv[2] || '';
 const K = 'wr/keys2.json';
 const TESTS = [
   ['formato_t.js'], ['sendvoice.js'], ['sendvoice2.js'], ['lang_t.js'], ['share_t.js'], ['reply_t.js'], ['take.js'], ['noise_t.js'], ['diag_t.js'], ['mode.js'], ['pad_t.js'], ['echo_t.js'], ['upd_t.js'],
-  ['space.js', PORT, 'run'], ['design.js', K, PORT, 'run'], ['trial.js', K, PORT], ['live3.js', K, PORT], ['two.js', K, PORT], ['audit_t.js', K, PORT], ['max.js', K, 'voice/test-quiet.wav'], ['brand.js', K, PORT], ['extras_t.js'], ['hist_t.js'], ['news_t.js'], ['formats_t.js'], ['back_t.js', K, PORT], ['cmd2_t.js', K, PORT],
+  ['space.js', PORT, 'run'], ['design.js', K, PORT, 'run'], ['trial.js', K, PORT], ['live3.js', K, PORT], ['two.js', K, PORT], ['audit_t.js', K, PORT], ['max.js', K, 'voice/test-quiet.wav'], ['brand.js', K, PORT], ['extras_t.js'], ['hist_t.js'], ['news_t.js'], ['formats_t.js'], ['back_t.js', K, PORT], ['cmd2_t.js', K, PORT], ['fit_t.js', K, PORT], ['overflow_t.js', K, PORT],
   // ['emoji_t.js']  ← a veces el audio simulado cae en un hueco sin voz y el resultado sale vacío; se lanza a mano
 ];
 

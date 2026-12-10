@@ -2,7 +2,12 @@
 <html lang="es" data-theme="dark">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>
+  // iPhone: la app llega hasta los bordes (ella misma deja el hueco de la muesca y de la barra de abajo).
+  // Android: no. Ahí la barra de botones del sistema taparía la parte de abajo sin avisar, así que la app acaba justo encima.
+  if (/iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) document.querySelector('meta[name=viewport]').content += ', viewport-fit=cover';
+</script>
 <meta name="description" content="PerezApp: tú habla, que yo escribo. Dicta tus mensajes de WhatsApp sin faltas, en el coche o en la moto, con manos libres. En 7 idiomas.">
 <meta name="theme-color" content="#0b141a">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; worker-src 'self' blob: https://cdn.jsdelivr.net; connect-src 'self' blob: data: https://*.workers.dev https://api.groq.com https://cdn.jsdelivr.net https://huggingface.co https://*.huggingface.co https://*.hf.co; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'none'">
@@ -369,13 +374,14 @@
   .drive .dstatus:empty { min-height:0; }
   .drive .dact { display:flex; flex-direction:column; gap:10px; transition:opacity .2s; }
   .drive .dact.off { opacity:.3; pointer-events:none; }
-  .drive .drow { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; }
+  .drive .drow { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; }
   .dbtn { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; min-height:66px; padding:6px 2px; border-radius:18px; border:1px solid rgba(255,255,255,.14); background:rgba(255,255,255,.08); color:#fff; font:inherit; font-weight:700; font-size:13.5px; cursor:pointer; }
   .dbtn svg { width:26px; height:26px; }
   .dbtn:active { transform:scale(.94); background:rgba(255,255,255,.16); }
   .drive .dsend { padding:19px 10px; font-size:21px; gap:10px; border-radius:20px; }
   .drive .dsend svg { width:28px; height:28px; flex:none; }
-  .gloves .dbtn { min-height:78px; font-size:15px; } .gloves .dbtn svg { width:31px; height:31px; }
+  .gloves .dbtn { min-height:78px; font-size:clamp(11.5px,3.5vw,15px); letter-spacing:-.01em; }   /* palabras largas («Bearbeiten») caben en móviles estrechos */
+  .dbtn { min-width:0; } .gloves .dbtn svg { width:31px; height:31px; }
   .gloves .drive .dsend { padding:24px 10px; font-size:23px; } .gloves .drive .dsend svg { width:32px; height:32px; }
   /* el texto nunca se corta por arriba: se centra si cabe y, si no, se desplaza */
   .drive .dtext { display:flex; flex-direction:column; align-items:stretch; justify-content:flex-start; }
@@ -726,6 +732,13 @@
   .dest { gap:5px; } .dest a, .dest button { gap:1px; font-size:10.5px; } .gloves .dest a, .gloves .dest button { font-size:11.5px; }
   .dest .d { height:40px; border-radius:13px; } .dest .d svg { width:22px; height:22px; }
   .gloves .dest .d { height:42px; } .gloves .dest .d svg { width:25px; height:25px; }
+  /* ===== más sitio aún para el mensaje: márgenes justos y botones algo más bajos (siguen siendo grandes para el dedo) ===== */
+  .app { padding-top:calc(env(safe-area-inset-top) + 5px); padding-bottom:calc(max(env(safe-area-inset-bottom), var(--navpad, 0px)) + 5px); gap:5px; }
+  .app > header .round, .gloves .app > header .round { width:50px; height:50px; }
+  .mic-wrap { width:min(106px,14dvh); } .gloves .mic-wrap { width:min(108px,14dvh); }
+  .gloves .side .ico { width:58px; height:58px; }
+  .gloves .magic button { min-height:42px; padding:7px 15px; }
+  .magic { padding:2px 2px; }
   .empty-hint .dayrow .day { display:none !important; }   /* el saludo con la fecha sobraba: solo el selector de idioma */
   /* ===== acabado visual ===== */
   #google .d { color:#4285f4; }
@@ -866,7 +879,7 @@
       <button class="btn primary" id="licGo">Activar</button>
     </div>
     <a class="wpriv" href="privacidad.html" target="_blank" rel="noopener">Privacidad y condiciones</a>
-    <small class="wver">v2026.12.11-57</small>
+    <small class="wver">v2026.12.11-58</small>
   </div>
 </div>
 
@@ -1123,7 +1136,7 @@
       <p>⚠️ Con el vehículo en marcha no manipules el móvil: usa la voz o el botón del casco, o detente en un lugar seguro. Respeta siempre las normas de tráfico.</p>
       <p>Consejo: menú ⋮ de Chrome → «Añadir a pantalla de inicio».</p>
       <p><a href="privacidad.html" target="_blank" rel="noopener">Privacidad y condiciones de uso</a></p>
-      <p style="opacity:.6">PerezApp v2026.12.11-57</p>
+      <p style="opacity:.6">PerezApp v2026.12.11-58</p>
     </div>
   </div>
 </div>
@@ -1131,9 +1144,9 @@
 <div class="toast" id="toast"></div>
 <div class="snack" id="snack" role="status"><span id="snackMsg"></span><button id="snackBtn">Deshacer</button></div>
 
-<script src="i18n.js?v=2026.12.11-57" defer></script>
-<script src="licencia.js?v=2026.12.11-57" defer></script>
-<script src="format.js?v=2026.12.11-57" defer></script>
+<script src="i18n.js?v=2026.12.11-58" defer></script>
+<script src="licencia.js?v=2026.12.11-58" defer></script>
+<script src="format.js?v=2026.12.11-58" defer></script>
 <script>
 // se ejecuta cuando ya se han cargado i18n.js, licencia.js y format.js (defer): la pantalla se pinta antes
 document.addEventListener('DOMContentLoaded', () => {
@@ -1147,7 +1160,8 @@ document.addEventListener('DOMContentLoaded', () => {
   /* Android a pantalla completa: la barra de navegación del sistema puede tapar la parte de abajo sin avisar (safe-area 0).
      Si la app ocupa casi toda la pantalla, se deja hueco abajo para que no quede cortado */
   const navPad = () => { if (!/Android/i.test(navigator.userAgent)) return; const gap = innerWidth > innerHeight ? 99 : screen.height - innerHeight;
-    document.documentElement.style.setProperty('--navpad', Math.max(0, Math.min(48, 72 - gap)) + 'px'); };
+    // gap = lo que el sistema le quita a la app (barra de estado + barra de botones). Si solo falta la de estado (≤ 56), la de botones está encima de la app: hueco entero
+    document.documentElement.style.setProperty('--navpad', (gap <= 56 ? 48 : Math.max(0, Math.min(16, 72 - gap))) + 'px'); };
   navPad(); addEventListener('resize', navPad);
   const isAndroid = /Android/i.test(navigator.userAgent);
   const BASE = 'onnx-community/whisper-base', SMALL = 'onnx-community/whisper-small', TURBO = 'onnx-community/whisper-large-v3-turbo', COHERE = 'onnx-community/cohere-transcribe-03-2026-ONNX';
@@ -2918,7 +2932,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   function getWorker() {
     if (worker) return worker;
-    worker = new Worker('worker.js?v=2026.12.11-57', { type: 'module' });
+    worker = new Worker('worker.js?v=2026.12.11-58', { type: 'module' });
     worker.onerror = () => { if (busy && !recording) { busy = false; setMic('idle'); bar.style.display = 'none'; setStatus('El modelo del móvil ha fallado. Prueba otra vez o usa la nube.', true); } };
     worker.onmessage = ({ data }) => {
       if (model() === 'groq' && !offlinePrep && data.kind !== 'tr' && /progress|ready|status/.test(data.type)) { bar.style.display = 'none'; return; }
