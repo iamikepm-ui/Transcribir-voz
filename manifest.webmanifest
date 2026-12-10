@@ -99,5 +99,37 @@
         }
       ]
     }
+  },
+  "screenshots": [
+    {
+      "src": "capturas/dictar.webp",
+      "sizes": "824x1830",
+      "type": "image/webp",
+      "form_factor": "narrow",
+      "label": "Pulsa el micro y habla: tu mensaje sale bien escrito"
+    },
+    {
+      "src": "capturas/historial.webp",
+      "sizes": "780x1688",
+      "type": "image/webp",
+      "form_factor": "narrow",
+      "label": "Tus mensajes recientes, listos para reutilizar"
+    },
+    {
+      "src": "capturas/ajustes.webp",
+      "sizes": "390x844",
+      "type": "image/webp",
+      "form_factor": "narrow",
+      "label": "Ajustes: modo conducción, guantes y manos libres"
+    }
+  ],
+  "display_override": [
+    "standalone"
+  ],
+  "launch_handler": {
+    "client_mode": [
+      "navigate-existing",
+      "auto"
+    ]
   }
 }
