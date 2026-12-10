@@ -739,6 +739,27 @@
   .gloves .side .ico { width:58px; height:58px; }
   .gloves .magic button { min-height:42px; padding:7px 15px; }
   .magic { padding:2px 2px; }
+  /* ===== pregunta en pantalla («¿Lo envío?»): botones grandes por si hay ruido y no te oye ===== */
+  #askBar { position:fixed; left:12px; right:12px; top:calc(env(safe-area-inset-top) + 76px); z-index:60; max-width:536px; margin:0 auto; padding:14px; border-radius:22px;
+    background:color-mix(in srgb,var(--bg2) 94%,transparent); border:2px solid #ffb547; box-shadow:0 18px 50px rgba(0,0,0,.45); backdrop-filter:blur(10px); display:flex; flex-direction:column; gap:10px; animation:rise .25s ease both; }
+  #askBar[hidden] { display:none; }
+  #askQ { font-size:18px; font-weight:800; text-align:center; color:var(--txt); }
+  #askBtns { display:flex; flex-wrap:wrap; gap:8px; }
+  #askBtns button { flex:1 1 40%; min-height:58px; font-size:18px; font-weight:800; border-radius:16px; border:1px solid var(--line); background:var(--glass); color:var(--txt); font-family:inherit; padding:8px 10px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  #askBtns button.yes { background:linear-gradient(180deg,var(--a1),color-mix(in srgb,var(--a1) 70%,#000)); color:#04210f; border-color:transparent; }
+  #askBtns button.no { flex:1 1 100%; min-height:48px; font-size:16px; color:var(--mut); }
+  /* ===== modo conducción: respuestas rápidas con un toque cuando aún no hay mensaje ===== */
+  .drive .dact { position:relative; }
+  .drive .dact.off { opacity:1; pointer-events:auto; }
+  .drive .dact.off > .drow, .drive .dact.off > .dsend { visibility:hidden; }
+  .dphr { display:none; }
+  .drive .dact.off .dphr { display:flex; position:absolute; inset:0; flex-direction:column; gap:8px; overflow:auto; overscroll-behavior:contain; }
+  .dphr button { flex:0 0 auto; min-height:54px; padding:8px 14px; border-radius:16px; border:1px solid rgba(255,255,255,.16); background:rgba(255,255,255,.09); color:#fff; font:inherit; font-size:17px; font-weight:700; text-align:left; line-height:1.2; }
+  [data-theme="light"] .dphr button { background:#fff; border-color:rgba(0,0,0,.1); color:#0b141a; }
+  .driving #phRoot .scrim, .driving #phRoot .sheet { z-index:40; }
+  /* ===== primeros pasos ===== */
+  .tour li { display:flex; align-items:center; gap:10px; } .tour li > div { flex:1; min-width:0; } .tour li .btn { flex:0 0 auto; padding:12px 14px; }
+  .places { display:flex; gap:8px; flex-wrap:wrap; } .places .btn { flex:1 1 45%; }
   .empty-hint .dayrow .day { display:none !important; }   /* el saludo con la fecha sobraba: solo el selector de idioma */
   /* ===== acabado visual ===== */
   #google .d { color:#4285f4; }
@@ -879,7 +900,7 @@
       <button class="btn primary" id="licGo">Activar</button>
     </div>
     <a class="wpriv" href="privacidad.html" target="_blank" rel="noopener">Privacidad y condiciones</a>
-    <small class="wver">v2026.12.11-59</small>
+    <small class="wver">v2026.12.11-60</small>
   </div>
 </div>
 
@@ -944,9 +965,9 @@
     <ul class="vclist">
       <li><b>↩️ Botón «atrás»</b><small>Cierra la ventana abierta o sale del modo conducción, sin cerrar la app</small></li>
       <li><b>🌐 Castellano o Català con un toque</b><small>También por voz: «en catalán», «passa a castellà»</small></li>
-      <li><b>🎧 Audios de WhatsApp</b><small>Compártelos con PerezApp y te los escribe (en conducción, te los lee)</small></li>
-      <li><b>🗣️ «Para Marta» · «Respóndele que…»</b><small>Elige destinatario sin tocar la pantalla</small></li>
-      <li><b>🔁 Reintentar</b><small>Si una frase sale mal, la repite con otro modelo</small></li>
+      <li><b>👆 Botones grandes para responder</b><small>Cuando pregunta «¿Lo envío?», toca Sí, No o el nombre</small></li>
+      <li><b>🏠 «Llego a casa»</b><small>Guarda tu casa y el trabajo en Ajustes y calcula los minutos</small></li>
+      <li><b>👥 «Envíaselo a Marta y a Jordi»</b><small>El mismo mensaje a varias personas</small></li>
     </ul>
     <button class="btn primary" id="newsOk" style="width:100%;margin-top:14px">¡Entendido!</button>
   </div>
@@ -963,6 +984,8 @@
       <li><b>«Respóndele que…» · «Envíaselo al mismo» · «Otra vez a Marta»</b><small>A la última persona a la que escribiste</small></li>
       <li><b>«Para Marta» · «Mejor a Jordi»</b><small>Elegir o cambiar a quién va, antes o después de dictar</small></li>
       <li><b>«Envíaselo a Marta» · «Envíalo por Telegram» · «Envíalo por SMS»</b><small>Enviar a un contacto o por otra app</small></li>
+      <li><b>«Envíaselo a Marta y a Jordi»</b><small>El mismo mensaje a varias personas, una detrás de otra</small></li>
+      <li><b>«Llego a casa» · «Llego al trabajo»</b><small>Escribe en cuántos minutos llegas (guarda antes el sitio en Ajustes)</small></li>
       <li><b>«Llama a Marta»</b><small>Llamar a un contacto (por el manos libres)</small></li>
       <li><b>«Corrígelo» · «Más formal» · «Más corto» · «Añade emojis»</b><small>Retocar el mensaje con la IA</small></li>
       <li><b>«Tradúcelo al inglés»</b><small>Traducir a otro idioma</small></li>
@@ -987,6 +1010,23 @@
     <button class="btn ghost" id="outClose">Cerrar</button>
   </div>
 </div>
+
+<!-- Primeros pasos -->
+<div id="tourRoot">
+  <div class="scrim" id="tourScrim"></div>
+  <div class="sheet" role="dialog" aria-label="Primeros pasos">
+    <div class="grab"></div>
+    <h2><span>🚀 Primeros pasos</span> <button class="round" id="tourClose" aria-label="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></h2>
+    <ul class="vclist tour">
+      <li><div><b>1 · Añade a quién escribes</b><small>Con sus números, la app puede enviar por voz</small></div><button class="btn small primary" id="tourFavs">👤 Añadir</button></li>
+      <li><div><b>2 · Dicta con el nombre delante</b><small>Pulsa el micro y di: «Dile a Marta que llego en diez minutos»</small></div><button class="btn small primary" id="tourTry">🎤 Probar</button></li>
+      <li><div><b>3 · En el coche o la moto</b><small>Pantalla grande, te lee el mensaje y pregunta si lo envía</small></div><button class="btn small primary" id="tourDrive">🚗 Abrir</button></li>
+    </ul>
+    <button class="btn ghost" id="tourOk" style="width:100%;margin-top:14px">¡Entendido!</button>
+  </div>
+</div>
+
+<div id="askBar" hidden role="alertdialog" aria-labelledby="askQ"><div id="askQ" data-nobrand></div><div id="askBtns"></div></div>
 
 <!-- Historial -->
 <div id="histRoot">
@@ -1026,6 +1066,7 @@
       <button class="dbtn" id="dClear"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg><span>Borrar</span></button>
       <button class="dbtn" id="driveEdit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg><span>Editar</span></button>
     </div>
+    <div class="dphr" id="dPhr"></div>
     <a class="btn wa dsend" id="wa2" href="https://wa.me/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.4 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.5-3.9-4.7-4.1-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .5l-.3.5-.4.4c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.1 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.6-.1l2 .9c.3.1.5.2.5.3.1.2.1.7-.1 1.3Z"/></svg><span class="waLabel">WhatsApp</span></a>
   </div>
 </div>
@@ -1094,6 +1135,7 @@
     <div class="group">
       <div class="opt"><div class="lbl">Novedades<small>Lo último que se ha añadido</small></div><button class="btn small primary" id="newsOpen" style="padding:12px 16px">✨ Ver</button></div>
       <div class="opt"><div class="lbl">Qué puedo decir<small>Todas las órdenes de voz</small></div><button class="btn small primary" id="vcOpen" style="padding:12px 16px">🗣️ Ver</button></div>
+      <div class="opt"><div class="lbl">Primeros pasos<small>Lo básico en tres pasos</small></div><button class="btn small primary" id="tourOpen" style="padding:12px 16px">🚀 Ver</button></div>
       <label class="opt"><div class="lbl">Órdenes por voz<small>Di «enviar», «borrar todo», «deshacer», «léelo» o «para»</small></div><span class="switch"><input type="checkbox" id="optVoiceCmd"><span></span></span></label>
       <label class="opt"><div class="lbl">Preguntar «¿Lo envío?»<small>En modo conducción te lee el mensaje y respondes «sí», «no», «léelo» o «sigue»</small></div><span class="switch"><input type="checkbox" id="optAsk"><span></span></span></label>
       <label class="opt"><div class="lbl">Preguntar siempre<small>También fuera del modo conducción: al terminar de dictar te lee el mensaje y pregunta si lo envía</small></div><span class="switch"><input type="checkbox" id="optAskAlways"><span></span></span></label>
@@ -1114,6 +1156,7 @@
     <h3>WhatsApp</h3>
     <div class="group">
       <div class="opt col"><div class="lbl">Mis contactos<small>Uno por línea: «Marta: 600 000 000». El primero es el del botón de WhatsApp. Por voz: «envíaselo a Marta».</small><small>Con «/» le das otros nombres: «Jordi / Jefe: 611 111 111».</small></div><textarea id="optFavs" rows="3" placeholder="Marta: 600 000 000&#10;Jordi: +34 611 111 111" autocomplete="off" spellcheck="false"></textarea><button class="btn ghost small" id="pickContacts" hidden>📇 Añadir desde la agenda</button></div>
+      <div class="opt col"><div class="lbl">Mis sitios<small>Guarda dónde estás ahora como Casa o Trabajo. Luego di «llego a casa» y escribo cuánto te falta (aproximado)</small></div><div class="places"><button class="btn ghost small" id="placeHome"></button><button class="btn ghost small" id="placeWork"></button></div></div>
       <div class="opt col"><div class="lbl">Frases rápidas<small>Una por línea</small></div><textarea id="optPhrases" rows="5" autocomplete="off" aria-label="Frases rápidas"></textarea></div>
     </div>
 
@@ -1137,7 +1180,7 @@
       <p>⚠️ Con el vehículo en marcha no manipules el móvil: usa la voz o el botón del casco, o detente en un lugar seguro. Respeta siempre las normas de tráfico.</p>
       <p>Consejo: menú ⋮ de Chrome → «Añadir a pantalla de inicio».</p>
       <p><a href="privacidad.html" target="_blank" rel="noopener">Privacidad y condiciones de uso</a></p>
-      <p style="opacity:.6">PerezApp v2026.12.11-59</p>
+      <p style="opacity:.6">PerezApp v2026.12.11-60</p>
     </div>
   </div>
 </div>
@@ -1145,9 +1188,9 @@
 <div class="toast" id="toast"></div>
 <div class="snack" id="snack" role="status"><span id="snackMsg"></span><button id="snackBtn">Deshacer</button></div>
 
-<script src="i18n.js?v=2026.12.11-59" defer></script>
-<script src="licencia.js?v=2026.12.11-59" defer></script>
-<script src="format.js?v=2026.12.11-59" defer></script>
+<script src="i18n.js?v=2026.12.11-60" defer></script>
+<script src="licencia.js?v=2026.12.11-60" defer></script>
+<script src="format.js?v=2026.12.11-60" defer></script>
 <script>
 // se ejecuta cuando ya se han cargado i18n.js, licencia.js y format.js (defer): la pantalla se pinta antes
 document.addEventListener('DOMContentLoaded', () => {
@@ -1289,10 +1332,11 @@ document.addEventListener('DOMContentLoaded', () => {
   $('pickContacts').onclick = async () => {
     try {
       const cs = await navigator.contacts.select(['name', 'tel'], { multiple: true });
-      const lines = cs.filter((c) => c.tel && c.tel[0]).map((c) => ((c.name && c.name[0]) || 'Contacto').trim().split(/\s+/).slice(0, 2).join(' ') + ': ' + c.tel[0]);
-      if (!lines.length) return;
+      const have = new Set(favs().map((f) => f.t.replace(/\D/g, '').slice(-9)));   // sin repetir los que ya están
+      const lines = cs.filter((c) => c.tel && c.tel[0] && !have.has(String(c.tel[0]).replace(/\D/g, '').slice(-9))).map((c) => ((c.name && c.name[0]) || 'Contacto').trim().split(/\s+/).slice(0, 2).join(' ') + ': ' + c.tel[0]);
+      if (!lines.length) { if (cs.length) toast(t('Esos contactos ya estaban')); return; }
       const cur = store.get('favs', '').trim(); store.set('favs', (cur ? cur + '\n' : '') + lines.join('\n'));
-      $('optFavs').value = store.get('favs', ''); refresh(); toast(t('✓ {0} contactos añadidos', lines.length));
+      $('optFavs').value = store.get('favs', ''); pickSig = ''; refresh(); toast(t('✓ {0} contactos añadidos', lines.length));
     } catch {}
   };
 
@@ -2108,6 +2152,8 @@ document.addEventListener('DOMContentLoaded', () => {
     de: /^(?:sende|schick|schicke|senden)(?: es| sie)?\s+an\s+(.+)$/,
     pt: /^(?:envia(?:-o|-lhe)?|manda(?:-o)?|enviar)\s+(?:a|para|ao|à)\s+(.+)$/,
   };
+  // «llego a casa», «cuánto falta para el trabajo»: escribe cuánto te falta (aproximado) si guardaste ese sitio en Ajustes
+  const ETA = /^(?:llego|cu[aá]nto (?:me )?(?:falta|queda)|tiempo|arribo|quant (?:em )?falta|time|how long|eta) (?:a|al|para|para llegar a|para llegar al|hasta|fins a|to|a la)\s*(?:la |el |mi |el meu |la meva |my )?(casa|trabajo|curro|oficina|feina|home|work|maison)$/;
   const LOC = /^(mi ubicaci[oó]n|d[oó]nde estoy|(manda|env[ií]a|a[ñn]ade|pon) mi ubicaci[oó]n|la meva ubicaci[oó]|on s[oó]c|my location|send my location|where i am|ma position|ma localisation|la mia posizione|mein standort|meinen standort|a minha localiza[cç][aã]o|onde estou)$/;
   // sendWho: contacto elegido por voz; sendMiss: nombre que no está en tus contactos; sendAmb: varios posibles («Marta García» o «Marta López»)
   let sendSure = true, sendWho = null, sendVia = '', sendMiss = '', sendAmb = null, toPick = null, editPending = false, callWho = null, callMiss = '';
@@ -2164,6 +2210,10 @@ document.addEventListener('DOMContentLoaded', () => {
     const vm = VIA.exec(n0); if (vm) { via = CHAN(vm[1]); n0 = n0.slice(0, vm.index).trim(); }
     if (LASTREF.test(n0) && /^(?:env|m[aá]nd|send|invia|schick|manda|envoie)/.test(n0)) { sendWho = lastTo(); sendSure = true; sendVia = via; return 'send'; }
     const to = matchSendTo(n0);
+    if (to && / (?:y|i|e|and|et|und) /.test(to)) {   // «envíaselo a Marta y a Jordi»: a cada uno, uno detrás de otro
+      const each = to.split(/ (?:y|i|e|and|et|und) /).map((x) => { const r = findFavs(x, true); return r.length === 1 && favScore >= 75 ? r[0] : null; });
+      if (each.length <= 5 && each.every(Boolean) && new Set(each.map((f) => f.t)).size === each.length) { sendWho = each[0]; sendMore = each.slice(1); sendSure = true; sendVia = via; return 'send'; }
+    }
     if (to) {
       const r = findFavs(to);
       if (r.length === 1) { sendWho = r[0]; sendSure = favScore >= 75; sendVia = via; return 'send'; }
@@ -2175,6 +2225,7 @@ document.addEventListener('DOMContentLoaded', () => {
     { const lm = LANGSET.exec(n0); if (lm) return 'lang:' + (/^catal/.test(lm[1]) ? 'ca' : 'es'); }
     for (const l of [lang, ui(), ...Object.keys(EDIT)]) for (const [k, re] of Object.entries(EDIT[l] || {})) if (re.test(n0)) return k;
     if (LOC.test(normCmd(x))) return 'loc';
+    { const em = ETA.exec(normCmd(x)), ek = em && (/casa|home|maison/.test(em[1]) ? 'home' : 'work'); if (em && store.get('places', {})[ek]) return 'eta:' + ek; }   // solo si guardaste ese sitio; si no, es una frase normal
     const n = normCmd(x), order = [lang, ui(), ...Object.keys(CMDS_VOICE)];
     for (const l of order) for (const [k, re] of Object.entries(CMDS_VOICE[l] || {})) if (re.test(n)) return k;
     return null;
@@ -2193,12 +2244,12 @@ document.addEventListener('DOMContentLoaded', () => {
       // al final de un dictado, «envíalo» puede ir dirigido a la otra persona («Revisa el presupuesto. Envíalo.»): solo cuenta como orden
       // «enviar» a secas, un contacto tuyo («envíaselo a Marta») o una app («envíalo por Telegram»)
       const keep = [sendWho, sendSure, sendVia, sendMiss, sendAmb]; let c = matchCmd(m[2]);
-      if (c === 'send' && !SENDBARE.test(normCmd(m[2])) && !sendWho && !sendAmb && !sendVia && !(sendMiss && /^(?:env[ií]aselo|m[aá]ndaselo|send it to|envia-li|envoie-le|invialo|schick es)\b/.test(normCmd(m[2])))) { [sendWho, sendSure, sendVia, sendMiss, sendAmb] = keep; c = null; }
+      if (c === 'send' && !SENDBARE.test(normCmd(m[2])) && !sendWho && !sendAmb && !sendVia && !(sendMiss && /^(?:env[ií]aselo|m[aá]ndaselo|send it to|envia-li|envoie-le|invialo|schick es)\b/.test(normCmd(m[2])))) { [sendWho, sendSure, sendVia, sendMiss, sendAmb] = keep; sendMore = []; c = null; }
       if (c) { editPending = /^(fix|formal|warm|short|emoji|clearer|tr:)/.test(c); return { text: m[1], cmd: c }; }
     }
     return { text: raw, cmd: null };
   }
-  let pendingSend = false;
+  let pendingSend = false, sendMore = [], sendQueue = [];
   const SAY = { clear: 'Borrado', undo: 'Deshecho', send: 'Abriendo WhatsApp', empty: 'No hay nada que enviar' };
   const say = (k) => speak(t(SAY[k]), ui());
   function runCmd(cmd) {
@@ -2211,6 +2262,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (cmd === 'undo') { $('undo').click(); say('undo'); return; }
     if (cmd === 'read') { speak(text.value.trim()); }
     if (cmd === 'loc') { addLocation(); }
+    if (cmd && cmd.startsWith('eta:')) { if (recording) stop(); addEta(cmd.slice(4)); return; }
     if (['fix', 'formal', 'warm', 'short', 'emoji', 'clearer'].includes(cmd)) { editPending = false; const act = cmd === 'clearer' ? 'clear' : cmd; magic(act, $('magic').querySelector('[data-act=' + act + ']'), false); return; }
     if (cmd === 'retry') { retryTake(); return; }
     if (cmd && cmd.startsWith('lang:')) { const c = cmd.slice(5); if (recording) stop(); setDictLang(c); const nm = c === 'ca' ? 'Català' : 'Castellano'; beep(c === 'ca' ? 660 : 880); toast('🗣️ ' + nm); setStatus('🗣️ ' + nm); if (driving()) speak(nm, c); return; }
@@ -2246,8 +2298,9 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   function doSend() {
     pendingSend = false;
-    const f = sendWho || toWho, via = sendVia || 'wa', miss = sendMiss, amb = sendAmb, sure = !sendWho || sendSure;
-    sendWho = null; sendVia = ''; sendMiss = ''; sendAmb = null; sendSure = true;
+    const f = sendWho || toWho, via = sendVia || 'wa', miss = sendMiss, amb = sendAmb, sure = !sendWho || sendSure, more = sendWho ? sendMore : [];
+    sendWho = null; sendVia = ''; sendMiss = ''; sendAmb = null; sendSure = true; sendMore = [];
+    sendQueue = text.value.trim() && (via === 'wa' || via === 'sms') ? more.map((x) => [x, via === 'sms' ? 'sms:' + intlTel(x.t) + '?&body=' + encodeURIComponent(text.value.trim()) : waUrl(x.t), via]) : [];
     if (!text.value.trim()) { say('empty'); return; }
     if (f && !sure && SR) { confirmTo(f, via); return; }   // nombre oído a medias («Yordi»): «¿A Jordi?»
     // sin destinatario y con varios contactos: te pregunta a quién en vez de mandarlo al primero
@@ -2266,7 +2319,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const q = only ? t('¿{0}?', listOf(only.map((f) => f.n), 'disjunction'))
       : list.length <= 4 || again ? t('¿A quién se lo envío? ¿{0}?', listOf(list.slice(0, 5).map((f) => f.n), 'disjunction')) : t('¿A quién se lo envío?');
     $('drive').classList.add('asking'); setStatus('🗣️ ' + t('¿A quién? Di el nombre') + (toOnly ? '' : ' · ' + t('«elegir» para escogerlo en WhatsApp')));
-    speakSeq([[[prefix, q].filter(Boolean).join(' '), ui()]], () => listenOnce((alts) => handleWho(alts, only, via, toOnly), () => setStatus(t('Di «envíaselo a …» cuando quieras.'))));
+    const hw = (alts) => handleWho(alts, only, via, toOnly);
+    askUi(only ? t('¿A quién?') : t('¿A quién se lo envío?'), [...list.slice(0, 4).map((f) => ['👤 ' + f.n, f.n, 'yes']), ['✕ ' + t('No'), 'no', 'no']], hw);
+    speakSeq([[[prefix, q].filter(Boolean).join(' '), ui()]], () => listenOnce(hw, () => setStatus(t('Di «envíaselo a …» cuando quieras.'))));
   }
   function handleWho(alts, only, via, toOnly) {
     let k = null;
@@ -2289,7 +2344,7 @@ document.addEventListener('DOMContentLoaded', () => {
   function confirmTo(f, via) {
     const q = t('¿A {0}?', f.n);
     $('drive').classList.add('asking'); setStatus('🗣️ ' + q + ' · ' + t('«sí» o «no»'));
-    speakSeq([[q, ui()]], () => listenOnce((alts) => {
+    const hc = (alts) => {
       endAsk();
       for (const a of alts) {
         const other = matchSendTo(a), ro = other ? findFavs(other, true) : [];   // «envíaselo a Marta»: a Marta, no al que se preguntaba
@@ -2300,8 +2355,20 @@ document.addEventListener('DOMContentLoaded', () => {
         if (r.length === 1) { deliver(r[0], via); return; }
       }
       askWho('', null, via, true);
-    }, () => setStatus(t('Di «envíaselo a …» cuando quieras.'))));
+    };
+    askUi(q, YESNO(), hc);
+    speakSeq([[q, ui()]], () => listenOnce(hc, () => setStatus(t('Di «envíaselo a …» cuando quieras.'))));
   }
+  // varios destinatarios: al volver de WhatsApp, botón grande para el siguiente (el móvil pide un toque para abrir cada chat)
+  function nextInQueue() {
+    if (!sendQueue.length || document.hidden || recording || $('outRoot').classList.contains('open')) return;
+    const [f, url, via] = sendQueue.shift(); noteTo(f);
+    $('outHint').textContent = t('Ahora a {0}. Toca el botón:', f.n);
+    $('outGo').textContent = '💬 ' + t(via === 'sms' ? 'SMS a {0}' : 'WhatsApp a {0}', f.n); $('outGo').href = url;
+    if (/^https?:/.test(url)) $('outGo').target = '_blank'; else $('outGo').removeAttribute('target');
+    $('outRoot').classList.add('open'); speak(t('Ahora a {0}. Toca la pantalla.', f.n), ui());
+  }
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && sendQueue.length) setTimeout(nextInQueue, 700); });
   // abre la app con el mensaje; pick: sin número, para elegir el chat en WhatsApp
   function deliver(f, via, pick) {
     via = via || 'wa'; if (f && (via === 'wa' || via === 'sms')) noteTo(f);
@@ -2329,21 +2396,32 @@ document.addEventListener('DOMContentLoaded', () => {
     const n = normCmd(x);
     for (const l of [ui(), lang, ...Object.keys(ASK)]) for (const [k, re] of Object.entries(ASK[l] || {})) if (re.test(n)) return k;
     const keep = [sendWho, sendSure, sendVia, sendMiss, sendAmb], k = matchCmd(x);   // también valen «enviar», «borra todo», «deshacer», «léelo»…
-    [sendWho, sendSure, sendVia, sendMiss, sendAmb] = keep; return k;   // …pero sin cambiar a quién va: eso lo decide quien pregunta
+    [sendWho, sendSure, sendVia, sendMiss, sendAmb] = keep; sendMore = []; return k;   // …pero sin cambiar a quién va: eso lo decide quien pregunta
   }
   let asking = null, askTries = 0;
-  function endAsk() { $('drive').classList.remove('asking'); const a = asking; asking = null; if (a) { a.onend = null; try { a.abort(); } catch {} } }
+  // la misma pregunta, en pantalla: botones grandes que valen igual que contestar con la voz
+  let askCb = null;
+  function askUi(q, opts, cb) {
+    askCb = cb; $('askQ').textContent = q; const box = $('askBtns'); box.textContent = '';
+    for (const [label, val, cls] of opts) { const b = document.createElement('button'); b.textContent = label; if (cls) b.className = cls;
+      b.onclick = () => { const f = askCb; shush(); endAsk(); if (f) f([val]); }; box.append(b); }
+    $('askBar').hidden = false;
+  }
+  const YESNO = () => [['✓ ' + t('Sí'), 'sí', 'yes'], ['✕ ' + t('No'), 'no', 'no']];
+  new MutationObserver(() => { if (!$('drive').classList.contains('asking')) $('askBar').hidden = true; }).observe($('drive'), { attributes: true, attributeFilter: ['class'] });
+  function endAsk() { $('drive').classList.remove('asking'); askCb = null; const a = asking; asking = null; if (a) { a.onend = null; try { a.abort(); } catch {} } }
   function askToSend(again) {
     if (!(driving() || toWho || on('optAskAlways')) || !on('optAsk') || !SR || !text.value.trim()) return false;
     if (!again) askTries = 0;
     $('drive').classList.add('asking'); setStatus('🗣️ ¿Lo envío? Di «sí», «no», «léelo» o «sigue».');
     const fl = favsByUse(), one = toWho || (fl.length === 1 ? fl[0] : null);
     const q = one ? t('¿Se lo envío a {0}?', one.n) : fl.length > 1 ? (fl.length <= 4 ? t('¿A quién se lo envío? ¿{0}?', listOf(fl.map((f) => f.n), 'disjunction')) : t('¿A quién se lo envío?')) : t('¿Lo envío?');
+    askUi(q, !one && fl.length > 1 ? [...fl.slice(0, 4).map((f) => ['👤 ' + f.n, f.n, 'yes']), ['✕ ' + t('No'), 'no', 'no']] : YESNO(), handleAnswer);
     speakSeq([[text.value.trim(), lang], [q, ui()]], listenAnswer);
     return true;
   }
   // fuera del modo conducción: si tocas la pantalla mientras pregunta, se calla y te deja hacer
-  document.addEventListener('pointerdown', () => { if (!driving() && $('drive').classList.contains('asking')) { endAsk(); shush(); setStatus('Pulsa WhatsApp o di «enviar» cuando quieras.'); } }, true);
+  document.addEventListener('pointerdown', (e) => { if (!driving() && $('drive').classList.contains('asking') && !(e.target.closest && e.target.closest('#askBar'))) { endAsk(); shush(); setStatus('Pulsa WhatsApp o di «enviar» cuando quieras.'); } }, true);
   function listenAnswer() {
     if (!(driving() || toWho || on('optAskAlways')) || recording || !$('drive').classList.contains('asking')) return;
     listenOnce(handleAnswer, () => setStatus('Pulsa WhatsApp o di «enviar» cuando quieras.'));
@@ -2380,7 +2458,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (k === 'clear' || k === 'undo') { runCmd(k); return; }
     if (k === 'stop' || k === 'no') { speak(t('Vale, no lo envío.'), ui()); setStatus('Vale, no lo envío. Pulsa WhatsApp o di «enviar» cuando quieras.'); return; }
     if (whoQ && askTries < 2) { askTries++; askWho(t('No te he entendido.'), null, 'wa', true); return; }
-    if (++askTries < 2) { $('drive').classList.add('asking'); speakSeq([[t('No te he entendido. ¿Lo envío?'), ui()]], listenAnswer); return; }
+    if (++askTries < 2) { $('drive').classList.add('asking'); askUi(t('¿Lo envío?'), YESNO(), handleAnswer); speakSeq([[t('No te he entendido. ¿Lo envío?'), ui()]], listenAnswer); return; }
     speak(t('No te he entendido.'), ui()); setStatus('Pulsa WhatsApp o di «enviar» cuando quieras.');
   }
 
@@ -2661,6 +2739,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const phrases = () => { const v = store.get('phrases', '').split('\n').map((x) => x.trim()).filter(Boolean); return v.length ? v : (PHRASES[ui()] || PHRASES.es); };
   $('optPhrases').value = phrases().join('\n');
   $('optPhrases').oninput = () => store.set('phrases', $('optPhrases').value);
+  setTimeout(() => drawPlaces(), 0);
   function addLine(line) { const v = text.value.replace(/\s+$/, ''); setText(v ? v + '\n' + line : line); stamp(); }
   $('phBtn').onclick = () => {
     const list = $('phList'); list.textContent = '';
@@ -2696,6 +2775,43 @@ document.addEventListener('DOMContentLoaded', () => {
     }, () => setStatus('No se pudo obtener la ubicación: permite el acceso en el navegador.', true), { enableHighAccuracy: true, timeout: 12000, maximumAge: 60000 });
   }
   $('locBtn').onclick = addLocation;
+  // ---------- mis sitios: «llego a casa en unos 12 minutos» ----------
+  // Sin mapas ni servidores: distancia en línea recta × 1,35 (lo que suelen dar de más las calles) y tu velocidad de ahora (o 35 km/h si vas parado o despacio).
+  const places = () => store.get('places', {});
+  const PLACE = { home: ['🏠', 'Guardar aquí como Casa', 'Llego a casa en unos {0} minutos.', 'Estoy llegando a casa.', 'Casa guardada ✓ · cambiar'], work: ['💼', 'Guardar aquí como Trabajo', 'Llego al trabajo en unos {0} minutos.', 'Estoy llegando al trabajo.', 'Trabajo guardado ✓ · cambiar'] };
+  function drawPlaces() { const p = places(); for (const [k, id] of [['home', 'placeHome'], ['work', 'placeWork']]) $(id).textContent = PLACE[k][0] + ' ' + t(p[k] ? PLACE[k][4] : PLACE[k][1]); drawDrivePhrases(); }
+  function savePlace(k) {
+    if (!navigator.geolocation) { toast('Este móvil no da la ubicación'); return; }
+    toast('📍 Buscando tu ubicación…', 4000);
+    navigator.geolocation.getCurrentPosition((pos) => { const p = places(); p[k] = { a: +pos.coords.latitude.toFixed(5), o: +pos.coords.longitude.toFixed(5) }; store.set('places', p); drawPlaces(); toast('✓ ' + t('Sitio guardado'), 2500); },
+      () => toast('No se pudo obtener la ubicación: permite el acceso en el navegador.', 4000), { enableHighAccuracy: true, timeout: 12000, maximumAge: 30000 });
+  }
+  $('placeHome').onclick = () => savePlace('home'); $('placeWork').onclick = () => savePlace('work');
+  const etaMin = (from, to, speed) => {   // minutos (aprox.) entre dos puntos; speed en m/s
+    const R = 6371, rad = (x) => x * Math.PI / 180, dA = rad(to.a - from.a), dO = rad(to.o - from.o);
+    const h = Math.sin(dA / 2) ** 2 + Math.cos(rad(from.a)) * Math.cos(rad(to.a)) * Math.sin(dO / 2) ** 2, km = 2 * R * Math.asin(Math.sqrt(h)) * 1.35;
+    const kmh = speed >= 4 ? Math.min(120, speed * 3.6) : 35, m = km / kmh * 60;
+    return km < 0.2 ? 0 : m > 20 ? Math.round(m / 5) * 5 : Math.max(1, Math.round(m));
+  };
+  function addEta(k, then) {
+    const to = places()[k];
+    if (!to) { const m = t('Guarda antes ese sitio en Ajustes → Mis sitios.'); setStatus(m, true); if (driving()) speak(m, ui()); return; }
+    if (!navigator.geolocation) { toast('Este móvil no da la ubicación'); return; }
+    setStatus('📍 Buscando tu ubicación…');
+    navigator.geolocation.getCurrentPosition((pos) => {
+      const m = etaMin({ a: pos.coords.latitude, o: pos.coords.longitude }, to, pos.coords.speed || 0);
+      addLine(m ? t(PLACE[k][2], m) : t(PLACE[k][3])); setStatus('Listo ✓');
+      if (then) then(); else if (!askToSend() && driving()) speak(text.value.trim());
+    }, () => setStatus('No se pudo obtener la ubicación: permite el acceso en el navegador.', true), { enableHighAccuracy: true, timeout: 12000, maximumAge: 20000 });
+  }
+  // ---------- modo conducción: respuestas rápidas con un toque ----------
+  function drawDrivePhrases() {
+    const box = $('dPhr'); box.textContent = '';
+    const add = (label, fn) => { const b = document.createElement('button'); b.textContent = label; b.onclick = fn; box.append(b); };
+    const p = places();
+    for (const k of ['home', 'work']) if (p[k]) add(PLACE[k][0] + ' ' + t(k === 'home' ? 'Llego a casa en…' : 'Llego al trabajo en…'), () => { endAsk(); addEta(k); });
+    for (const f of phrases().slice(0, 6)) add('⚡ ' + f, () => { endAsk(); shush(); setText(f); stamp(); if (!askToSend()) speak(f); });
+  }
 
   // ---------- instalar la app (icono en la pantalla de inicio) ----------
   let installEvt = null;
@@ -2728,7 +2844,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // ---------- bienvenida ----------
   if (licensed && !store.get('welcomed', false) && !location.hash) { $('welcome').hidden = false; }
-  $('welcomeOk').onclick = () => { store.set('welcomed', true); $('welcome').hidden = true; };
+  $('welcomeOk').onclick = () => { store.set('welcomed', true); $('welcome').hidden = true; if (!store.get('tourSeen', false) && licensed) setTimeout(() => $('tourRoot').classList.add('open'), 500); };
+  // primeros pasos: contactos, dictar con el nombre delante y modo conducción
+  const closeTour = () => { $('tourRoot').classList.remove('open'); store.set('tourSeen', true); };
+  $('tourClose').onclick = $('tourScrim').onclick = $('tourOk').onclick = closeTour;
+  $('tourOpen').onclick = () => { $('sheetRoot').classList.remove('open'); $('tourRoot').classList.add('open'); };
+  $('tourFavs').onclick = () => { closeTour(); if (!$('pickContacts').hidden) { $('pickContacts').click(); return; } openSheet(true); setTimeout(() => { $('optFavs').scrollIntoView({ behavior: 'smooth', block: 'center' }); $('optFavs').focus(); }, 400); };
+  $('tourTry').onclick = () => { closeTour(); setTimeout(() => { if (!recording && !busy) start(); }, 350); };
+  $('tourDrive').onclick = () => { closeTour(); setTimeout(() => drive(true), 300); };
   licenseGate();
   // si la app ya está abierta y se pulsa el enlace de activación, se activa al momento
   addEventListener('hashchange', () => { if (/^#lic=/.test(location.hash)) { licensed = false; licenseGate(); } });
@@ -2831,7 +2954,7 @@ document.addEventListener('DOMContentLoaded', () => {
   };
 
   // ---------- modo conducción ----------
-  function drive(o) { if (!o) { endAsk(); shush(); } document.body.classList.toggle('driving', o); $('drive').setAttribute('aria-hidden', !o); keepAwake(); refresh(); if (o) document.documentElement.requestFullscreen?.().catch(() => {}); else if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); }
+  function drive(o) { if (!o) { endAsk(); shush(); } else drawDrivePhrases(); document.body.classList.toggle('driving', o); $('drive').setAttribute('aria-hidden', !o); keepAwake(); refresh(); if (o) document.documentElement.requestFullscreen?.().catch(() => {}); else if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); }
   $('driveBtn').onclick = () => drive(true); $('driveExit').onclick = () => { drive(false); if (geoWatch !== null) autoOff = Date.now(); };
   // modo conducción automático: con el GPS (solo con la app abierta) detecta que vas a más de 20 km/h
   let geoWatch = null, fastN = 0, autoOff = 0, lastFix = null;
@@ -2935,7 +3058,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   function getWorker() {
     if (worker) return worker;
-    worker = new Worker('worker.js?v=2026.12.11-59', { type: 'module' });
+    worker = new Worker('worker.js?v=2026.12.11-60', { type: 'module' });
     worker.onerror = () => { if (busy && !recording) { busy = false; setMic('idle'); bar.style.display = 'none'; setStatus('El modelo del móvil ha fallado. Prueba otra vez o usa la nube.', true); } };
     worker.onmessage = ({ data }) => {
       if (model() === 'groq' && !offlinePrep && data.kind !== 'tr' && /progress|ready|status/.test(data.type)) { bar.style.display = 'none'; return; }
@@ -3351,7 +3474,7 @@ document.addEventListener('DOMContentLoaded', () => {
       else { setStatus('Sin cobertura. Para dictar sin internet, en Ajustes pulsa «Descargar» en «Usar sin cobertura».', true); return; }
     }
     shush(); endAsk(); stopWake();
-    pendingSend = false; sendWho = null; sendVia = ''; sendMiss = ''; sendAmb = null; sendSure = true;   // un «envíalo» de antes no vale para lo que vas a dictar ahora
+    pendingSend = false; sendWho = null; sendVia = ''; sendMiss = ''; sendAmb = null; sendSure = true; sendMore = []; sendQueue = [];   // un «envíalo» de antes no vale para lo que vas a dictar ahora
     if (sentMark) freshAfterSend();
     insertAt = null;
     if (lastSel && Date.now() - lastSel.t < 20000 && text.value.trim() && (lastSel.s !== lastSel.e || lastSel.s < text.value.trimEnd().length)) insertAt = { s: lastSel.s, e: lastSel.e };
