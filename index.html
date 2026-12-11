@@ -554,6 +554,8 @@
   .topick .pk { display:inline-flex; align-items:center; gap:6px; padding:4px 12px 4px 4px; border-radius:999px; border:1px solid var(--line); background:var(--glass); color:var(--txt); font:inherit; font-size:13px; font-weight:700; cursor:pointer; min-width:0; transition:transform .12s, border-color .15s, background .15s; }
   .topick .pk span:last-child { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:88px; }
   .topick .pk:active { transform:scale(.95); }
+  .topick .pk.add { border-style:dashed; color:var(--mut); } .topick .pk.add .av { background:color-mix(in srgb,var(--a1) 30%,var(--panel)); color:var(--txt); font-weight:800; }
+  .topick .pk.add span:last-child { max-width:none; }
   .topick .pk.on { border-color:var(--a1); background:color-mix(in srgb,var(--a1) 24%,var(--panel)); }
   .gloves .topick .pk { min-height:46px; font-size:15px; } .gloves .av { width:32px; height:32px; font-size:13px; }
   @container (max-height:395px) { .topick { display:none; } }
@@ -575,7 +577,7 @@
   [data-theme="light"] .chat.idle .empty-hint { box-shadow:0 14px 34px rgba(0,0,0,.08), inset 0 1px 0 #fff; }
   .empty-hint .dayrow { margin:0 0 6px; flex-wrap:wrap; justify-content:center; }
   .empty-hint .dayrow .day { box-shadow:none; }
-  .hintwrite { margin-top:6px; min-height:46px; padding:8px 18px; border-radius:999px; border:1px dashed color-mix(in srgb,var(--a1) 55%,transparent); background:transparent; color:var(--txt); font:inherit; font-size:14.5px; font-weight:700; cursor:pointer; }
+  .hintwrite { margin-top:6px; min-height:46px; padding:8px 18px; border-radius:999px; border:1px solid color-mix(in srgb,var(--a1) 38%,var(--line)); background:color-mix(in srgb,var(--a1) 9%,var(--glass)); box-shadow:inset 0 1px 0 rgba(255,255,255,.06); color:var(--txt); font:inherit; font-size:14.5px; font-weight:700; cursor:pointer; }
   .gloves .hintwrite { min-height:54px; font-size:15.5px; }
   .hintwrite:active { transform:scale(.96); }
   /* con mensaje, solo el mensaje: fecha e idioma vuelven con la tarjeta vacía */
@@ -904,7 +906,7 @@
       <button class="btn primary" id="licGo">Activar</button>
     </div>
     <a class="wpriv" href="privacidad.html" target="_blank" rel="noopener">Privacidad y condiciones</a>
-    <small class="wver">v2026.12.11-62</small>
+    <small class="wver">v2026.12.11-63</small>
   </div>
 </div>
 
@@ -967,7 +969,7 @@
     <div class="grab"></div>
     <h2><span>✨ Novedades</span> <button class="round" id="newsClose" aria-label="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></h2>
     <ul class="vclist">
-      <li><b>↩️ Botón «atrás»</b><small>Cierra la ventana abierta o sale del modo conducción, sin cerrar la app</small></li>
+      <li><b>📥 Te lee los mensajes que recibes</b><small>Responde al momento: «Dile que llego en diez minutos»</small></li>
       <li><b>🌐 Castellano o Català con un toque</b><small>También por voz: «en catalán», «passa a castellà»</small></li>
       <li><b>👆 Botones grandes para responder</b><small>Cuando pregunta «¿Lo envío?», toca Sí, No o el nombre</small></li>
       <li><b>🏠 «Llego a casa»</b><small>Guarda tu casa y el trabajo en Ajustes y calcula los minutos</small></li>
@@ -1185,7 +1187,7 @@
       <p>⚠️ Con el vehículo en marcha no manipules el móvil: usa la voz o el botón del casco, o detente en un lugar seguro. Respeta siempre las normas de tráfico.</p>
       <p>Consejo: menú ⋮ de Chrome → «Añadir a pantalla de inicio».</p>
       <p><a href="privacidad.html" target="_blank" rel="noopener">Privacidad y condiciones de uso</a></p>
-      <p style="opacity:.6">PerezApp v2026.12.11-62</p>
+      <p style="opacity:.6">PerezApp v2026.12.11-63</p>
     </div>
   </div>
 </div>
@@ -1193,9 +1195,9 @@
 <div class="toast" id="toast"></div>
 <div class="snack" id="snack" role="status"><span id="snackMsg"></span><button id="snackBtn">Deshacer</button></div>
 
-<script src="i18n.js?v=2026.12.11-62" defer></script>
-<script src="licencia.js?v=2026.12.11-62" defer></script>
-<script src="format.js?v=2026.12.11-62" defer></script>
+<script src="i18n.js?v=2026.12.11-63" defer></script>
+<script src="licencia.js?v=2026.12.11-63" defer></script>
+<script src="format.js?v=2026.12.11-63" defer></script>
 <script>
 // se ejecuta cuando ya se han cargado i18n.js, licencia.js y format.js (defer): la pantalla se pinta antes
 document.addEventListener('DOMContentLoaded', () => {
@@ -1519,7 +1521,11 @@ document.addEventListener('DOMContentLoaded', () => {
       b.onclick = () => { if (recording || busy) return; if (toWho && toWho.t === f.t) { toWho = null; toHold = false; } else { toWho = f; toHold = true; beep(740); } refresh(); };
       box.append(b);
     }
-    box.hidden = !list.length;
+    if (!list.length) {   // sin contactos: un acceso directo para añadirlos
+      const b = document.createElement('button'), av = document.createElement('span'), nm = document.createElement('span');
+      b.className = 'pk add'; av.className = 'av'; av.textContent = '+'; nm.textContent = t('Añadir contacto'); b.append(av, nm); b.onclick = () => $('tourFavs').click(); box.append(b);
+    }
+    box.hidden = false;
   }
   const waUrl = (to) => { const tel = to !== undefined ? to : toWho ? toWho.t : ((favs()[0] || {}).t || ''); return 'https://wa.me/' + intlNum(tel) + '?text=' + encodeURIComponent(text.value.trim()); };
   function autosize() { text.style.height = 'auto'; text.style.height = (text.scrollHeight + 1) + 'px'; text.scrollTop = 0; const sc = $('scroll'); sc.scrollTop = sc.scrollHeight; }
@@ -3065,7 +3071,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   function getWorker() {
     if (worker) return worker;
-    worker = new Worker('worker.js?v=2026.12.11-62', { type: 'module' });
+    worker = new Worker('worker.js?v=2026.12.11-63', { type: 'module' });
     worker.onerror = () => { if (busy && !recording) { busy = false; setMic('idle'); bar.style.display = 'none'; setStatus('El modelo del móvil ha fallado. Prueba otra vez o usa la nube.', true); } };
     worker.onmessage = ({ data }) => {
       if (model() === 'groq' && !offlinePrep && data.kind !== 'tr' && /progress|ready|status/.test(data.type)) { bar.style.display = 'none'; return; }
@@ -3170,7 +3176,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (!heard) { setStatus('No se ha oído nada en ese audio.', true); return; }
       detectFrom(heard); saveHist(); setText(heard); setStatus('Listo ✓'); stamp();
       const det = (DictadoFormat.detectLang(heard) || lang);
-      if (driving()) { speakSeq([[heard, det], [t('¿Quieres responder?'), ui()]], replyListen); }   // manos libres: te lo lee y pregunta si respondes
+      if (driving() || (on('optAsk') && SR && det === ui())) readIn(heard, det);   // te lo lee y pregunta si respondes
       else {
         if (on('optReadBack')) speak(heard, det);
         if (det !== ui() && hasKey() && navigator.onLine) snack('Está en otro idioma', '🌐 Traducir', () => translateTo(det, ui()), 14000);
@@ -3336,20 +3342,34 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   // responder a un audio recibido: el audio queda en el historial y se empieza a dictar la respuesta
   function replyTo() { if (recording || busy) return; if (text.value.trim()) saveHist(); setText(''); toWho = null; refresh(); start(); }
-  let replyAny = false;   // mensaje recibido por «Compartir»: pregunta aunque no estés en modo conducción
+  let replyAny = false, lastIn = null;   // replyAny: pregunta aunque no estés en modo conducción · lastIn: lo último recibido, para «otra vez»
+  function readIn(txt, l) { lastIn = { txt, l }; replyAny = true; speakSeq([[txt.slice(0, 600), l], [t('¿Respondes?'), ui()]], replyListen); }
   function replyListen() {
     if (!(driving() || replyAny) || recording) { replyAny = false; return; }
     replyAny = false;
-    $('drive').classList.add('asking'); setStatus('🗣️ ' + t('¿Respondes? Di «sí» o «no»'));
-    askUi(t('¿Quieres responder?'), YESNO(), replyAns);
+    $('drive').classList.add('asking'); setStatus('🗣️ ' + t('Di «sí», «no», «otra vez» o directamente tu respuesta'));
+    askUi(t('¿Quieres responder?'), [['↩️ ' + t('Responder'), 'sí', 'yes'], ['🔁 ' + t('Otra vez'), 'otra vez', ''], ['✕ ' + t('No'), 'no', 'no']], replyAns);
     listenOnce(replyAns, () => setStatus('Pulsa el micro cuando quieras responder.'));
   }
+  // «dile que llego en diez minutos»: la respuesta va directa, sin pasar por «sí» y volver a dictar
+  const REPLYPRE = /^(?:s[ií],?\s+)?(?:resp[oó]ndele|responde|cont[eé]stale|contesta|dile|dígale|respon-li|respon|contesta-li|digues-li|reply|answer|tell (?:him|her|them)|r[eé]ponds(?:-lui)?|dis-lui|rispondi(?:gli)?|digli|antworte|sag (?:ihm|ihr)|responde-lhe|diz-lhe)\s*:?\s+(?:que\s+|that\s+|qu'\s*|dass\s+|che\s+)?(.{2,})$/i;
+  function replyWith(s) {
+    s = s.trim().replace(/^\p{Ll}/u, (c) => c.toUpperCase()); if (!/[.!?…]$/.test(s)) s += '.';
+    if (text.value.trim()) saveHist(); setText(on('optFormat') ? DictadoFormat.formatMessage(s, lang) : s); toWho = null; refresh(); stamp();
+    if (!askToSend()) setStatus('Respuesta lista. Pulsa WhatsApp o di «enviar».');
+  }
+  const AGAIN = /^(?:otra vez|repite(?:lo)?|rep[ií]temelo|l[eé]e(?:lo|melo)? (?:otra vez|de nuevo)|una altra vegada|again|repeat|encore|r[eé]p[eè]te|ancora|ripeti|nochmal|wiederhol\w*|outra vez|repete)$/;
   function replyAns(alts) {
-    {
-      endAsk();
-      for (const a of alts) { const n = normCmd(a), k = matchAsk(a); if (k === 'yes' || k === 'send' || /^(?:responde|responder|contesta|contestar|respon|reply|answer|r[eé]ponds|rispondi|antworte)/.test(n)) { replyTo(); return; } if (k === 'no' || k === 'stop') { setStatus('Vale.'); return; } }
-      setStatus('Vale. Pulsa el micro cuando quieras responder.');
-    }
+    endAsk();
+    const n0 = normCmd(alts[0] || '');
+    if (AGAIN.test(n0) && lastIn) { readIn(lastIn.txt, lastIn.l); return; }
+    for (const a of alts) { const m = REPLYPRE.exec(a.trim()); if (m && (m[1].match(/\S+/g) || []).length >= 2) { replyWith(m[1]); return; } }
+    for (const a of alts) { const n = normCmd(a), k = matchAsk(a);
+      if (k === 'yes' || k === 'send' || /^(?:responde|responder|contesta|contestar|respon|reply|answer|r[eé]ponds|rispondi|antworte)$/.test(n)) { replyTo(); return; }
+      if (k === 'no' || k === 'stop') { setStatus('Vale.'); return; }
+      if ((k === 'again' || k === 'read') && lastIn) { readIn(lastIn.txt, lastIn.l); return; } }
+    if ((alts[0] || '').trim().split(/\s+/).length >= 3) { replyWith(alts[0]); return; }   // ha dicho la respuesta sin más
+    setStatus('Vale. Pulsa el micro cuando quieras responder.');
   }
   async function takeShared() {
     if (!/(?:^|[?&])shared=1/.test(location.search)) return;
@@ -3363,7 +3383,7 @@ document.addEventListener('DOMContentLoaded', () => {
       else if (blob) importAudio(blob);
       else if (txt) {   // mensaje recibido: te lo lee y pregunta si respondes, todo por voz
         setText(txt); toast('📥 ' + t('Texto recibido'), 2500);
-        if (licensed && SR && on('optAsk')) { replyAny = true; speakSeq([[txt.slice(0, 600), DictadoFormat.detectLang(txt) || lang], [t('¿Quieres responder?'), ui()]], replyListen); }
+        if (licensed && SR && on('optAsk')) readIn(txt, DictadoFormat.detectLang(txt) || lang);
       }
     } catch {}
   }

@@ -15,11 +15,14 @@ const K = JSON.parse(fs.readFileSync('wr/keys2.json')); const devRaw = K.device.
     await p.goto('http://127.0.0.1:8770/?shared=1'); await p.waitForTimeout(3800);
     return { b, p };
   }
-  // 1. no conducción, mismo idioma → snack Responder
+  // 1. no conducción, mismo idioma → te lo lee y pregunta con botones
   let { b, p } = await run('es', 'Hola, ¿vienes a cenar esta noche con nosotros?', false);
-  let st = await p.evaluate(() => ({ snack: document.getElementById('snackMsg').textContent, btn: document.getElementById('snackBtn').textContent, shown: document.getElementById('snack').classList.contains('show'), text: document.getElementById('text').value }));
-  ok('mismo idioma → «Responder»', st.shown && /Responder|Reply/i.test(st.btn), st);
-  await p.evaluate(() => document.getElementById('snackBtn').click()); await p.waitForTimeout(600);
+  let st = await p.evaluate(() => ({ sp: window.__sp.slice(), bar: !document.getElementById('askBar').hidden, btns: [...document.querySelectorAll('#askBtns button')].map((x) => x.textContent), text: document.getElementById('text').value }));
+  ok('mismo idioma → lo lee y pregunta: Responder · Otra vez · No', st.sp.some((x) => /cenar/.test(x)) && st.bar && /Responder/.test(st.btns.join()) && /Otra vez/.test(st.btns.join()), st);
+  await p.click('#askBtns button:has-text("Otra vez")'); await p.waitForTimeout(800);
+  st = await p.evaluate(() => ({ n: window.__sp.filter((x) => /cenar/.test(x)).length, bar: !document.getElementById('askBar').hidden }));
+  ok('«Otra vez» lo vuelve a leer y vuelve a preguntar', st.n === 2 && st.bar, st);
+  await p.click('#askBtns button.yes'); await p.waitForTimeout(800);
   st = await p.evaluate(() => ({ text: document.getElementById('text').value, rec: !!document.querySelector('.chat.rec') }));
   ok('Responder limpia la burbuja y empieza a grabar', st.text === '' && st.rec, st); ok('sin errores', !p.errs.length, p.errs); await b.close();
   // 2. idioma distinto → snack Traducir
@@ -29,7 +32,7 @@ const K = JSON.parse(fs.readFileSync('wr/keys2.json')); const devRaw = K.device.
   // 3. conducción: lo lee y pregunta; «sí» → graba
   ({ b, p } = await run('drive', 'Hola, ¿vienes a cenar esta noche con nosotros?', true));
   st = await p.evaluate(() => ({ sp: window.__sp.slice(), asking: document.getElementById('drive').classList.contains('asking'), srs: window.__srs.length, text: document.getElementById('text').value }));
-  ok('conducción: lee el audio y pregunta si respondes', st.sp.some((x) => /cenar/.test(x)) && st.sp.some((x) => /responder/.test(x)) && st.asking, st);
+  ok('conducción: lee el audio y pregunta si respondes', st.sp.some((x) => /cenar/.test(x)) && st.sp.some((x) => /respond/i.test(x)) && st.asking, st);
   await p.evaluate(() => { const sr = window.__srs.at(-1); const res = [{ transcript: 'sí' }]; res.isFinal = true; sr.onresult({ results: [res] }); sr.onend && sr.onend(); }); await p.waitForTimeout(800);
   st = await p.evaluate(() => ({ text: document.getElementById('text').value, rec: !!document.querySelector('.rec') }));
   ok('«sí» → bubble vacía y grabando', st.text === '' && st.rec, st); ok('sin errores', !p.errs.length, p.errs); await b.close();
@@ -37,4 +40,12 @@ const K = JSON.parse(fs.readFileSync('wr/keys2.json')); const devRaw = K.device.
   await p.evaluate(() => { const sr = window.__srs.at(-1); const res = [{ transcript: 'no' }]; res.isFinal = true; sr.onresult({ results: [res] }); sr.onend && sr.onend(); }); await p.waitForTimeout(600);
   st = await p.evaluate(() => ({ text: document.getElementById('text').value, rec: !!document.querySelector('.rec') }));
   ok('«no» → deja el audio escrito y no graba', /cenar/.test(st.text) && !st.rec, st); await b.close();
+  // 4. respuesta directa: «dile que…» o la respuesta sin más, sin pasar por «sí»
+  for (const [said, want] of [['Dile que llego en diez minutos', 'Llego en diez minutos.'], ['vale nos vemos a las nueve', 'Vale, nos vemos a las nueve.']]) {
+    ({ b, p } = await run('direct', 'Hola, ¿vienes a cenar esta noche con nosotros?', true));
+    await p.evaluate((t) => { const sr = window.__srs.at(-1); const res = [{ transcript: t }]; res.isFinal = true; sr.onresult({ results: [res] }); sr.onend && sr.onend(); }, said); await p.waitForTimeout(900);
+    st = await p.evaluate(() => ({ text: document.getElementById('text').value, rec: !!document.querySelector('.chat.rec'), sp: window.__sp.slice(-2), asking: document.getElementById('drive').classList.contains('asking'), hist: localStorage.getItem('dictado.hist') || '' }));
+    ok(`«${said}» → respuesta escrita al momento y pregunta si la envía`, st.text.replace(/\s+$/, '') === want.replace(/,/, st.text.includes(',') ? ',' : '') .replace(/\s+$/, '') && !st.rec && st.asking && /cenar/.test(st.hist), st);
+    ok('sin errores', !p.errs.length, p.errs); await b.close();
+  }
   console.log(bad ? bad + ' FALLOS' : 'TODO OK'); })();
