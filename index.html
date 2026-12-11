@@ -911,7 +911,7 @@
       <button class="btn primary" id="licGo">Activar</button>
     </div>
     <a class="wpriv" href="privacidad.html" target="_blank" rel="noopener">Privacidad y condiciones</a>
-    <small class="wver">v2026.12.11-64</small>
+    <small class="wver">v2026.12.11-65</small>
   </div>
 </div>
 
@@ -1192,7 +1192,7 @@
       <p>⚠️ Con el vehículo en marcha no manipules el móvil: usa la voz o el botón del casco, o detente en un lugar seguro. Respeta siempre las normas de tráfico.</p>
       <p>Consejo: menú ⋮ de Chrome → «Añadir a pantalla de inicio».</p>
       <p><a href="privacidad.html" target="_blank" rel="noopener">Privacidad y condiciones de uso</a></p>
-      <p style="opacity:.6">PerezApp v2026.12.11-64</p>
+      <p style="opacity:.6">PerezApp v2026.12.11-65</p>
     </div>
   </div>
 </div>
@@ -1200,9 +1200,9 @@
 <div class="toast" id="toast"></div>
 <div class="snack" id="snack" role="status"><span id="snackMsg"></span><button id="snackBtn">Deshacer</button></div>
 
-<script src="i18n.js?v=2026.12.11-64" defer></script>
-<script src="licencia.js?v=2026.12.11-64" defer></script>
-<script src="format.js?v=2026.12.11-64" defer></script>
+<script src="i18n.js?v=2026.12.11-65" defer></script>
+<script src="licencia.js?v=2026.12.11-65" defer></script>
+<script src="format.js?v=2026.12.11-65" defer></script>
 <script>
 // se ejecuta cuando ya se han cargado i18n.js, licencia.js y format.js (defer): la pantalla se pinta antes
 document.addEventListener('DOMContentLoaded', () => {
@@ -1570,7 +1570,7 @@ document.addEventListener('DOMContentLoaded', () => {
     snack('✓ ' + t('Listo para el siguiente mensaje'), 'Recuperar', () => { setText(prev.v, false); toWho = prev.who; refresh(); }, 6000);
     return true;
   }
-  document.addEventListener('visibilitychange', () => { if (document.hidden) hiddenAt = Date.now(); else { if (sentMark && Date.now() - hiddenAt > 1200) freshAfterSend(); if (trial) { if (!trialLeft()) endTrial(); else paintTrial(); } } });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) hiddenAt = Date.now(); else { if (sentMark && Date.now() - hiddenAt > 1200) freshAfterSend(); if (trial) { if (!trialLeft()) endTrial(); else { paintTrial(); trialSync(); } } } });
   // estadísticas: mensajes enviados y palabras dictadas
   function bumpStat(k, n) { const st = store.get('stats', { m: 0, w: 0 }); st[k] = (st[k] || 0) + n; store.set('stats', st); paintStats(); }
   function paintStats() {
@@ -2573,21 +2573,38 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // ---------- prueba gratis (por móvil, una sola vez; no usa el servidor) ----------
   const TRIAL_DAYS = (LIC && LIC.TRIAL_DAYS) || 0, DAY = 86400000;
-  const ck = () => { const m = /(?:^|; )pzt=(\d+)/.exec(document.cookie); return m ? +m[1] : 0; };
+  const ck = () => /(?:^|; )pzt=(\d+)(?:_(\d+))?(?:_(\d+))?/.exec(document.cookie);
   function trialData() {
     let d = null; try { d = JSON.parse(localStorage.getItem('perezapp.trial') || 'null'); } catch {}
-    const c = ck(); if (!d && c) d = { start: c, seen: c };   // si se borró solo una parte de los datos
+    const c = ck(); if (!d && c) { d = { start: +c[1], seen: +c[1] }; if (c[2]) d.el = +c[2]; if (c[3]) d.ss = +c[3]; }   // si se borró solo una parte de los datos
     return d;
   }
   function trialSave(d) {
     try { localStorage.setItem('perezapp.trial', JSON.stringify(d)); } catch {}
-    try { document.cookie = 'pzt=' + d.start + '; max-age=63072000; path=' + location.pathname.replace(/[^/]*$/, '') + '; samesite=strict' + (location.protocol === 'https:' ? '; secure' : ''); } catch {}
+    try { document.cookie = 'pzt=' + d.start + (d.el !== undefined ? '_' + Math.round(d.el) + (d.ss ? '_' + d.ss : '') : '') + '; max-age=63072000; path=' + location.pathname.replace(/[^/]*$/, '') + '; samesite=strict' + (location.protocol === 'https:' ? '; secure' : ''); } catch {}
   }
-  // días que quedan (el reloj del móvil no puede ir hacia atrás: se usa la fecha más alta vista)
+  /* días que quedan. Se cuenta el tiempo que pasa (el), no la fecha del móvil: atrasar o adelantar el reloj no regala días.
+     Con conexión, la hora del servidor web (ss = inicio según el servidor) corrige lo que se haya escapado */
   function trialLeft() {
     const d = trialData(); if (!d || d.used) return 0;
-    const now = Math.max(Date.now(), d.seen || 0); if (now > (d.seen || 0)) { d.seen = now; trialSave(d); }
-    return Math.max(0, Math.ceil((d.start + TRIAL_DAYS * DAY - now) / DAY));
+    const now = Date.now();
+    if (d.el === undefined) { d.el = Math.max(0, Math.max(now, d.seen || 0) - d.start); d.last = now; trialSave(d); }
+    const dt = now - (d.last || now);
+    if (dt) { if (dt > 0) d.el += dt; d.last = now; d.seen = Math.max(d.seen || 0, now); trialSave(d); }   // hacia atrás: no cuenta, pero tampoco devuelve tiempo
+    return Math.max(0, Math.ceil((TRIAL_DAYS * DAY - d.el) / DAY));
+  }
+  let trialSyncing = false;
+  async function trialSync() {
+    if (trialSyncing || !navigator.onLine) return; const d0 = trialData(); if (!d0 || d0.used) return;
+    trialSyncing = true;
+    try {
+      const r = await fetch('./manifest.webmanifest?check=' + Date.now(), { method: 'HEAD', cache: 'no-store' }), sv = Date.parse(r.headers.get('date') || '');
+      if (!sv) return;
+      trialLeft(); const d = trialData(); if (!d || d.used) return;
+      if (!d.ss) d.ss = sv - d.el; else if (sv - d.ss > d.el) d.el = sv - d.ss;
+      trialSave(d);
+      if (trial) { if (!trialLeft()) endTrial(); else paintTrial(); }
+    } catch {} finally { trialSyncing = false; }
   }
   const canTrial = () => TRIAL_DAYS > 0 && !trialData();
   function paintTrial() {
@@ -2608,7 +2625,7 @@ document.addEventListener('DOMContentLoaded', () => {
   function trialSession(first) {
     trial = true; licensed = true; $('lock').hidden = true;
     if (SR) { if (engine !== 'live') setEngine('live'); } else if (engine === 'live') setEngine('whisper');
-    showMagic(); paintTrial();
+    showMagic(); paintTrial(); trialSync();
     if (first) { toast('🎁 ' + t('Prueba gratis activada: tienes {0} días', TRIAL_DAYS), 4000); confetti($('mic')); }
     else {
       const n = trialLeft(), today = new Date().toDateString();
@@ -2631,7 +2648,7 @@ document.addEventListener('DOMContentLoaded', () => {
   $('lockBack').onclick = () => { $('lock').hidden = true; };
   $('trialGo').onclick = () => {
     if (!canTrial()) { $('trialBox').hidden = true; return; }
-    const now = Date.now(); trialSave({ start: now, seen: now }); trialSession(true);
+    const now = Date.now(); trialSave({ start: now, seen: now, el: 0, last: now }); trialSession(true);
   };
   async function showLock(reason, tab, keepTrial) {
     if (!keepTrial) { licensed = false; trial = false; $('trialChip').hidden = true; }
@@ -3076,7 +3093,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   function getWorker() {
     if (worker) return worker;
-    worker = new Worker('worker.js?v=2026.12.11-64', { type: 'module' });
+    worker = new Worker('worker.js?v=2026.12.11-65', { type: 'module' });
     worker.onerror = () => { if (busy && !recording) { busy = false; setMic('idle'); bar.style.display = 'none'; setStatus('El modelo del móvil ha fallado. Prueba otra vez o usa la nube.', true); } };
     worker.onmessage = ({ data }) => {
       if (model() === 'groq' && !offlinePrep && data.kind !== 'tr' && /progress|ready|status/.test(data.type)) { bar.style.display = 'none'; return; }
