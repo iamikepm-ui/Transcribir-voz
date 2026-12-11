@@ -49,6 +49,10 @@ let fails = 0; const ok = (c, m) => { console.log((c ? '  ✓ ' : '  ✗ ') + m)
   console.log('3) Conducción: respuestas rápidas y «llego a casa»');
   p = await mk({ favs: 'Marta: 600 111 222', places: { home: { a: 41.45, o: 2.25 } } });
   await p.click('#driveBtn'); await p.waitForTimeout(600);
+  for (const [w, h] of [[412, 818], [360, 740], [393, 760]]) { await p.evaluate(() => document.fullscreenElement && document.exitFullscreen()); await p.waitForTimeout(200); await p.setViewportSize({ width: w, height: h }); await p.waitForTimeout(300);
+    const g = await p.evaluate(() => { const d = document.getElementById('dtext'); return [d.scrollHeight, d.clientHeight, d.querySelectorAll('.dguide li').length]; });
+    ok(g[2] === 3 && g[0] <= g[1] + 1, `la guía de tres pasos se lee entera sin bajar (${w}×${h}) → ` + JSON.stringify(g)); }
+  await p.setViewportSize({ width: 412, height: 818 }); await p.waitForTimeout(300);
   const chips = await p.evaluate(() => [...document.querySelectorAll('#dPhr button')].filter((x) => x.offsetWidth).map((x) => x.textContent));
   ok(chips.length >= 3 && /casa/i.test(chips[0]), 'hay respuestas rápidas y «Llego a casa en…» → ' + JSON.stringify(chips.slice(0, 4)));
   await p.click('#dPhr button >> nth=1'); await p.waitForTimeout(1500); s = await st(p);

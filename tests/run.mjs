@@ -51,7 +51,7 @@ for (const [file, ...args] of TESTS) {
   });
   const out = r.out, ok = r.status === 0 && /TODO OK/.test(out) && !/FAIL|✗|FALLOS/.test(out);
   console.log((ok ? '✓ ' : '✗ ') + file.padEnd(16) + ((Date.now() - t1) / 1000).toFixed(0).padStart(4) + ' s');
-  if (!ok) { failed++; console.log(out.split('\n').filter((l) => /FAIL|✗|Error|FALLOS/.test(l)).slice(0, 8).map((l) => '    ' + l.slice(0, 220)).join('\n') || out.slice(-600)); }
+  if (!ok) { failed++; console.log(out.split('\n').filter((l) => /FAIL|✗|Error|FALLOS/.test(l)).slice(0, 8).map((l) => '    ' + l.slice(0, 220)).join('\n') + (process.env.PZ_DEBUG ? out.slice(-1500) : '') || out.slice(-600)); }
 }
 server.close();
 console.log(`\n${failed ? '✗ ' + failed + ' con fallos' : '✓ Todo correcto'} · ${ran} pruebas · ${((Date.now() - t0) / 60000).toFixed(1)} min`);
