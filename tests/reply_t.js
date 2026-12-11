@@ -40,6 +40,14 @@ const K = JSON.parse(fs.readFileSync('wr/keys2.json')); const devRaw = K.device.
   await p.evaluate(() => { const sr = window.__srs.at(-1); const res = [{ transcript: 'no' }]; res.isFinal = true; sr.onresult({ results: [res] }); sr.onend && sr.onend(); }); await p.waitForTimeout(600);
   st = await p.evaluate(() => ({ text: document.getElementById('text').value, rec: !!document.querySelector('.rec') }));
   ok('«no» → deja el audio escrito y no graba', /cenar/.test(st.text) && !st.rec, st); await b.close();
+  // 3b. respuestas rápidas en la pregunta, y el aviso «Te escucho…»
+  ({ b, p } = await run('qr', 'Hola, ¿vienes a cenar esta noche con nosotros?', true));
+  st = await p.evaluate(() => ({ qr: [...document.querySelectorAll('#askBtns button.qr')].map((x) => x.textContent), listen: document.getElementById('askBar').classList.contains('listen'), l: getComputedStyle(document.getElementById('askQ'), '::after').content }));
+  ok('ofrece dos respuestas rápidas y muestra «Te escucho…»', st.qr.length === 2 && st.listen && /escucho/.test(st.l), st);
+  await p.click('#askBtns button.qr >> nth=0'); await p.waitForTimeout(900);
+  st = await p.evaluate(() => ({ text: document.getElementById('text').value, asking: document.getElementById('drive').classList.contains('asking'), q: document.getElementById('askQ').textContent }));
+  ok('un toque en la respuesta rápida la escribe y pregunta si la envía', /^Estoy conduciendo, te llamo en cuanto pueda\.\s*$/.test(st.text) && st.asking && /env/i.test(st.q), st);
+  ok('sin errores', !p.errs.length, p.errs); await b.close();
   // 4. respuesta directa: «dile que…» o la respuesta sin más, sin pasar por «sí»
   for (const [said, want] of [['Dile que llego en diez minutos', 'Llego en diez minutos.'], ['vale nos vemos a las nueve', 'Vale, nos vemos a las nueve.']]) {
     ({ b, p } = await run('direct', 'Hola, ¿vienes a cenar esta noche con nosotros?', true));

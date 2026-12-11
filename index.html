@@ -749,6 +749,11 @@
   #askBtns { display:flex; flex-wrap:wrap; gap:8px; }
   #askBtns button { flex:1 1 40%; min-height:58px; font-size:18px; font-weight:800; border-radius:16px; border:1px solid var(--line); background:var(--glass); color:var(--txt); font-family:inherit; padding:8px 10px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   #askBtns button.yes { background:linear-gradient(180deg,var(--a1),color-mix(in srgb,var(--a1) 70%,#000)); color:#04210f; border-color:transparent; }
+  #askBtns button.qr { flex:1 1 100%; min-height:50px; font-size:16px; font-weight:700; white-space:normal; line-height:1.2; text-align:left; padding:8px 14px; }
+  #askQ::after { content:attr(data-l); display:none; margin-top:4px; font-size:13.5px; font-weight:700; color:var(--a1); }
+  #askBar.listen #askQ::after { display:block; animation:askblink 1.2s ease-in-out infinite; }
+  @keyframes askblink { 50% { opacity:.35; } }
+  @media (prefers-reduced-motion: reduce) { #askBar.listen #askQ::after { animation:none; } }
   #askBtns button.no { flex:1 1 100%; min-height:48px; font-size:16px; color:var(--mut); }
   /* ===== modo conducción: respuestas rápidas con un toque cuando aún no hay mensaje ===== */
   .drive .dact { position:relative; }
@@ -906,7 +911,7 @@
       <button class="btn primary" id="licGo">Activar</button>
     </div>
     <a class="wpriv" href="privacidad.html" target="_blank" rel="noopener">Privacidad y condiciones</a>
-    <small class="wver">v2026.12.11-63</small>
+    <small class="wver">v2026.12.11-64</small>
   </div>
 </div>
 
@@ -1187,7 +1192,7 @@
       <p>⚠️ Con el vehículo en marcha no manipules el móvil: usa la voz o el botón del casco, o detente en un lugar seguro. Respeta siempre las normas de tráfico.</p>
       <p>Consejo: menú ⋮ de Chrome → «Añadir a pantalla de inicio».</p>
       <p><a href="privacidad.html" target="_blank" rel="noopener">Privacidad y condiciones de uso</a></p>
-      <p style="opacity:.6">PerezApp v2026.12.11-63</p>
+      <p style="opacity:.6">PerezApp v2026.12.11-64</p>
     </div>
   </div>
 </div>
@@ -1195,9 +1200,9 @@
 <div class="toast" id="toast"></div>
 <div class="snack" id="snack" role="status"><span id="snackMsg"></span><button id="snackBtn">Deshacer</button></div>
 
-<script src="i18n.js?v=2026.12.11-63" defer></script>
-<script src="licencia.js?v=2026.12.11-63" defer></script>
-<script src="format.js?v=2026.12.11-63" defer></script>
+<script src="i18n.js?v=2026.12.11-64" defer></script>
+<script src="licencia.js?v=2026.12.11-64" defer></script>
+<script src="format.js?v=2026.12.11-64" defer></script>
 <script>
 // se ejecuta cuando ya se han cargado i18n.js, licencia.js y format.js (defer): la pantalla se pinta antes
 document.addEventListener('DOMContentLoaded', () => {
@@ -1512,7 +1517,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // destinatarios habituales en la pantalla de inicio: un toque y el mensaje ya va para esa persona
   let pickSig = '';
   function paintPick() {
-    const box = $('toPick'), list = favsByUse().slice(0, 3), sig = list.map((f) => f.t + f.n).join('|') + '#' + (toWho ? toWho.t : '');
+    const box = $('toPick'), list = favsByUse().slice(0, 3), sig = list.map((f) => f.t + f.n).join('|') + '#' + (toWho ? toWho.t : '') + ui();
     if (sig === pickSig) return; pickSig = sig; box.textContent = '';
     for (const f of list) {
       const b = document.createElement('button'), av = document.createElement('span'), nm = document.createElement('span');
@@ -2448,8 +2453,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const to = setTimeout(() => { try { r.stop(); } catch {} }, 7000);
     r.onresult = (e) => { got = true; const res = e.results[0]; got1([...Array(res.length)].map((_, i) => res[i].transcript)); };
     r.onerror = () => {};
-    r.onend = () => { clearTimeout(to); if (asking === r) asking = null; if (!got) { $('drive').classList.remove('asking'); none && none(); } };
-    try { r.start(); if (navigator.vibrate) navigator.vibrate(30); } catch { $('drive').classList.remove('asking'); }
+    r.onend = () => { clearTimeout(to); $('askBar').classList.remove('listen'); if (asking === r) asking = null; if (!got) { $('drive').classList.remove('asking'); none && none(); } };
+    try { r.start(); $('askQ').dataset.l = '🎙️ ' + t('Te escucho…'); $('askBar').classList.add('listen'); if (navigator.vibrate) navigator.vibrate(30); } catch { $('drive').classList.remove('asking'); }
   }
   function handleAnswer(alts) {
     const fl = favs(), whoQ = !toWho && fl.length > 1;   // la pregunta era «¿A quién se lo envío?»
@@ -3071,7 +3076,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   function getWorker() {
     if (worker) return worker;
-    worker = new Worker('worker.js?v=2026.12.11-63', { type: 'module' });
+    worker = new Worker('worker.js?v=2026.12.11-64', { type: 'module' });
     worker.onerror = () => { if (busy && !recording) { busy = false; setMic('idle'); bar.style.display = 'none'; setStatus('El modelo del móvil ha fallado. Prueba otra vez o usa la nube.', true); } };
     worker.onmessage = ({ data }) => {
       if (model() === 'groq' && !offlinePrep && data.kind !== 'tr' && /progress|ready|status/.test(data.type)) { bar.style.display = 'none'; return; }
@@ -3348,7 +3353,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!(driving() || replyAny) || recording) { replyAny = false; return; }
     replyAny = false;
     $('drive').classList.add('asking'); setStatus('🗣️ ' + t('Di «sí», «no», «otra vez» o directamente tu respuesta'));
-    askUi(t('¿Quieres responder?'), [['↩️ ' + t('Responder'), 'sí', 'yes'], ['🔁 ' + t('Otra vez'), 'otra vez', ''], ['✕ ' + t('No'), 'no', 'no']], replyAns);
+    askUi(t('¿Quieres responder?'), [['↩️ ' + t('Responder'), 'sí', 'yes'], ['🔁 ' + t('Otra vez'), 'otra vez', ''], ...phrases().slice(0, 2).map((f) => ['⚡ ' + f, '\u0001' + f, 'qr']), ['✕ ' + t('No'), 'no', 'no']], replyAns);
     listenOnce(replyAns, () => setStatus('Pulsa el micro cuando quieras responder.'));
   }
   // «dile que llego en diez minutos»: la respuesta va directa, sin pasar por «sí» y volver a dictar
@@ -3361,6 +3366,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const AGAIN = /^(?:otra vez|repite(?:lo)?|rep[ií]temelo|l[eé]e(?:lo|melo)? (?:otra vez|de nuevo)|una altra vegada|again|repeat|encore|r[eé]p[eè]te|ancora|ripeti|nochmal|wiederhol\w*|outra vez|repete)$/;
   function replyAns(alts) {
     endAsk();
+    if ((alts[0] || '')[0] === '\u0001') { replyWith(alts[0].slice(1)); return; }   // respuesta rápida tocada
     const n0 = normCmd(alts[0] || '');
     if (AGAIN.test(n0) && lastIn) { readIn(lastIn.txt, lastIn.l); return; }
     for (const a of alts) { const m = REPLYPRE.exec(a.trim()); if (m && (m[1].match(/\S+/g) || []).length >= 2) { replyWith(m[1]); return; } }
