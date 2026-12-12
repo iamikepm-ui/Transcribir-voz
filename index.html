@@ -911,7 +911,7 @@
       <button class="btn primary" id="licGo">Activar</button>
     </div>
     <a class="wpriv" href="privacidad.html" target="_blank" rel="noopener">Privacidad y condiciones</a>
-    <small class="wver">v2026.12.11-65</small>
+    <small class="wver">v2026.12.12-66</small>
   </div>
 </div>
 
@@ -1192,7 +1192,7 @@
       <p>⚠️ Con el vehículo en marcha no manipules el móvil: usa la voz o el botón del casco, o detente en un lugar seguro. Respeta siempre las normas de tráfico.</p>
       <p>Consejo: menú ⋮ de Chrome → «Añadir a pantalla de inicio».</p>
       <p><a href="privacidad.html" target="_blank" rel="noopener">Privacidad y condiciones de uso</a></p>
-      <p style="opacity:.6">PerezApp v2026.12.11-65</p>
+      <p style="opacity:.6">PerezApp v2026.12.12-66</p>
     </div>
   </div>
 </div>
@@ -1200,9 +1200,9 @@
 <div class="toast" id="toast"></div>
 <div class="snack" id="snack" role="status"><span id="snackMsg"></span><button id="snackBtn">Deshacer</button></div>
 
-<script src="i18n.js?v=2026.12.11-65" defer></script>
-<script src="licencia.js?v=2026.12.11-65" defer></script>
-<script src="format.js?v=2026.12.11-65" defer></script>
+<script src="i18n.js?v=2026.12.12-66" defer></script>
+<script src="licencia.js?v=2026.12.12-66" defer></script>
+<script src="format.js?v=2026.12.12-66" defer></script>
 <script>
 // se ejecuta cuando ya se han cargado i18n.js, licencia.js y format.js (defer): la pantalla se pinta antes
 document.addEventListener('DOMContentLoaded', () => {
@@ -3093,7 +3093,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   function getWorker() {
     if (worker) return worker;
-    worker = new Worker('worker.js?v=2026.12.11-65', { type: 'module' });
+    worker = new Worker('worker.js?v=2026.12.12-66', { type: 'module' });
     worker.onerror = () => { if (busy && !recording) { busy = false; setMic('idle'); bar.style.display = 'none'; setStatus('El modelo del móvil ha fallado. Prueba otra vez o usa la nube.', true); } };
     worker.onmessage = ({ data }) => {
       if (model() === 'groq' && !offlinePrep && data.kind !== 'tr' && /progress|ready|status/.test(data.type)) { bar.style.display = 'none'; return; }
@@ -3146,6 +3146,8 @@ document.addEventListener('DOMContentLoaded', () => {
     Promise.resolve(cloudTranscribe(blob, mime, it.tries)).finally(() => setTimeout(flushAudio, 800));
   }
   addEventListener('online', () => setTimeout(flushAudio, 1500));
+  addEventListener('offline', () => toast('Sin cobertura. Se usará el modo del móvil si lo tienes preparado.', 3500));
+  addEventListener('online', () => toast('Cobertura recuperada.', 1800));
   setInterval(flushAudio, 15000);   // por si el móvil no avisa al recuperar la señal
   // al abrir la app: recupera lo que quedó guardado sin cobertura (de hasta 7 días)
   setTimeout(async () => {
