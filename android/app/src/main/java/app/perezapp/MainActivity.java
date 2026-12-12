@@ -7,15 +7,55 @@ import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Bundle;
 import android.provider.Settings;
+import android.speech.RecognitionListener;
+import android.speech.RecognizerIntent;
+import android.speech.SpeechRecognizer;
+import java.util.ArrayList;
+import org.json.JSONArray;
 import android.webkit.*;
 
 /** Envuelve la PWA de PerezApp y le da un puente para pedir el envío automático en WhatsApp. */
 public class MainActivity extends Activity {
     static final String URL = "https://iamikepm-ui.github.io/Transcribir-voz/";
     private WebView web;
+    private SpeechRecognizer sr;
+
+    private void js(String code) { runOnUiThread(() -> web.evaluateJavascript(code, null)); }
+
+    /** Reconocimiento de voz de Android para las preguntas («¿lo envío?», «¿a quién?»). */
+    private void listen(String lang) {
+        runOnUiThread(() -> {
+            if (!SpeechRecognizer.isRecognitionAvailable(this)) { js("window.__pzSR&&__pzSR.end('service-not-allowed')"); return; }
+            if (sr != null) sr.destroy();
+            sr = SpeechRecognizer.createSpeechRecognizer(this);
+            sr.setRecognitionListener(new RecognitionListener() {
+                public void onResults(Bundle r) {
+                    ArrayList<String> a = r.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);
+                    if (a != null && !a.isEmpty()) js("window.__pzSR&&__pzSR.res(" + new JSONArray(a) + ")");
+                    js("window.__pzSR&&__pzSR.end()");
+                }
+                public void onError(int e) { js("window.__pzSR&&__pzSR.end(" + (e == SpeechRecognizer.ERROR_NO_MATCH || e == SpeechRecognizer.ERROR_SPEECH_TIMEOUT ? "'no-speech'" : "'audio-capture'") + ")"); }
+                public void onReadyForSpeech(Bundle b) {}
+                public void onBeginningOfSpeech() {}
+                public void onRmsChanged(float v) {}
+                public void onBufferReceived(byte[] b) {}
+                public void onEndOfSpeech() {}
+                public void onPartialResults(Bundle b) {}
+                public void onEvent(int t, Bundle b) {}
+            });
+            Intent i = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
+                .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+                .putExtra(RecognizerIntent.EXTRA_LANGUAGE, lang)
+                .putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 4)
+                .putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, false);
+            sr.startListening(i);
+        });
+    }
 
     public class Bridge {
         @JavascriptInterface public void armSend() { if (SendService.connected) Arm.on(); }
+        @JavascriptInterface public void srStart(String lang) { listen(lang); }
+        @JavascriptInterface public void srStop() { runOnUiThread(() -> { if (sr != null) sr.stopListening(); }); }
         @JavascriptInterface public boolean canAutoSend() { return SendService.connected; }
         @JavascriptInterface public void openAccessibility() {
             startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));

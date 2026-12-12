@@ -911,7 +911,7 @@
       <button class="btn primary" id="licGo">Activar</button>
     </div>
     <a class="wpriv" href="privacidad.html" target="_blank" rel="noopener">Privacidad y condiciones</a>
-    <small class="wver">v2026.12.12-69</small>
+    <small class="wver">v2026.12.12-70</small>
   </div>
 </div>
 
@@ -1192,7 +1192,7 @@
       <p>⚠️ Con el vehículo en marcha no manipules el móvil: usa la voz o el botón del casco, o detente en un lugar seguro. Respeta siempre las normas de tráfico.</p>
       <p>Consejo: menú ⋮ de Chrome → «Añadir a pantalla de inicio».</p>
       <p><a href="privacidad.html" target="_blank" rel="noopener">Privacidad y condiciones de uso</a></p>
-      <p style="opacity:.6">PerezApp v2026.12.12-69</p>
+      <p style="opacity:.6">PerezApp v2026.12.12-70</p>
     </div>
   </div>
 </div>
@@ -1200,9 +1200,9 @@
 <div class="toast" id="toast"></div>
 <div class="snack" id="snack" role="status"><span id="snackMsg"></span><button id="snackBtn">Deshacer</button></div>
 
-<script src="i18n.js?v=2026.12.12-69" defer></script>
-<script src="licencia.js?v=2026.12.12-69" defer></script>
-<script src="format.js?v=2026.12.12-69" defer></script>
+<script src="i18n.js?v=2026.12.12-70" defer></script>
+<script src="licencia.js?v=2026.12.12-70" defer></script>
+<script src="format.js?v=2026.12.12-70" defer></script>
 <script>
 // se ejecuta cuando ya se han cargado i18n.js, licencia.js y format.js (defer): la pantalla se pinta antes
 document.addEventListener('DOMContentLoaded', () => {
@@ -1212,6 +1212,15 @@ document.addEventListener('DOMContentLoaded', () => {
   const store = { get(k, d) { try { const v = localStorage.getItem('dictado.' + k); return v === null ? d : JSON.parse(v); } catch { return d; } },
                   set(k, v) { try { localStorage.setItem('dictado.' + k, JSON.stringify(v)); } catch {} } };
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  // app Android: el WebView no trae reconocimiento de voz; el de Android responde a las preguntas («¿lo envío?», «¿a quién?»)
+  const SRQ = SR || (window.PerezNative && PerezNative.srStart ? (() => {
+    let cur = null;
+    window.__pzSR = {
+      res(a) { const c = cur; if (!c) return; const r = a.map((x) => ({ transcript: x, confidence: 1 })); r.isFinal = true; r.item = (i) => r[i]; try { c.onresult && c.onresult({ resultIndex: 0, results: [r] }); } catch {} },
+      end(err) { const c = cur; cur = null; if (!c) return; try { if (err && c.onerror) c.onerror({ error: err }); } catch {} try { c.onend && c.onend(); } catch {} }
+    };
+    return class { start() { cur = this; PerezNative.srStart(this.lang || 'es-ES'); } stop() { try { PerezNative.srStop(); } catch {} } abort() { this.stop(); } };
+  })() : null);
   const isMobile = /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent);
   /* Android a pantalla completa: la barra de navegación del sistema puede tapar la parte de abajo sin avisar (safe-area 0).
      Si la app ocupa casi toda la pantalla, se deja hueco abajo para que no quede cortado */
@@ -1645,7 +1654,7 @@ document.addEventListener('DOMContentLoaded', () => {
       d.append(m); const L = (v + live).length; d.style.setProperty('--dfs', L < 60 ? '34px' : L < 120 ? '29px' : L < 200 ? '25px' : L < 320 ? '22px' : '19px'); }
     else {
       d.textContent = ''; const ol = document.createElement('ol'); ol.className = 'dguide';
-      for (const g of ['Toca el botón y di tu mensaje', 'Cuando dejes de hablar, te lo leo en voz alta', on('optAsk') && SR ? 'Di «sí» y se abre WhatsApp para enviarlo' : 'Pulsa WhatsApp para enviarlo']) { const li = document.createElement('li'); li.textContent = t(g); ol.append(li); }
+      for (const g of ['Toca el botón y di tu mensaje', 'Cuando dejes de hablar, te lo leo en voz alta', on('optAsk') && SRQ ? 'Di «sí» y se abre WhatsApp para enviarlo' : 'Pulsa WhatsApp para enviarlo']) { const li = document.createElement('li'); li.textContent = t(g); ol.append(li); }
       d.append(ol);
     }
     requestAnimationFrame(fitDrive);
@@ -2324,11 +2333,11 @@ document.addEventListener('DOMContentLoaded', () => {
     sendWho = null; sendVia = ''; sendMiss = ''; sendAmb = null; sendSure = true; sendMore = [];
     sendQueue = text.value.trim() && (via === 'wa' || via === 'sms') ? more.map((x) => [x, via === 'sms' ? 'sms:' + intlTel(x.t) + '?&body=' + encodeURIComponent(text.value.trim()) : waUrl(x.t), via]) : [];
     if (!text.value.trim()) { say('empty'); return; }
-    if (f && !sure && SR) { confirmTo(f, via); return; }   // nombre oído a medias («Yordi»): «¿A Jordi?»
+    if (f && !sure && SRQ) { confirmTo(f, via); return; }   // nombre oído a medias («Yordi»): «¿A Jordi?»
     // sin destinatario y con varios contactos: te pregunta a quién en vez de mandarlo al primero
     if (!f && (via === 'wa' || via === 'sms')) {
       const n = favs().length;
-      if ((miss || amb || n > 1) && n && SR) { askWho(miss ? t('No encuentro a {0} en tus contactos.', miss) : '', amb, via); return; }
+      if ((miss || amb || n > 1) && n && SRQ) { askWho(miss ? t('No encuentro a {0} en tus contactos.', miss) : '', amb, via); return; }
       if (miss) { const m = t('No encuentro a {0} en tus contactos.', miss) + ' ' + t('Elígelo en {0}.', via === 'sms' ? 'SMS' : 'WhatsApp'); speak(m, ui()); setStatus(m, true); return void setTimeout(() => deliver(null, via, true), 2600); }
     }
     deliver(f, via);
@@ -2433,7 +2442,7 @@ document.addEventListener('DOMContentLoaded', () => {
   new MutationObserver(() => { if (!$('drive').classList.contains('asking')) $('askBar').hidden = true; }).observe($('drive'), { attributes: true, attributeFilter: ['class'] });
   function endAsk() { $('drive').classList.remove('asking'); askCb = null; const a = asking; asking = null; if (a) { a.onend = null; try { a.abort(); } catch {} } }
   function askToSend(again) {
-    if (!(driving() || toWho || on('optAskAlways')) || !on('optAsk') || !SR || !text.value.trim()) return false;
+    if (!(driving() || toWho || on('optAskAlways')) || !on('optAsk') || !SRQ || !text.value.trim()) return false;
     if (!again) askTries = 0;
     $('drive').classList.add('asking'); setStatus('🗣️ ¿Lo envío? Di «sí», «no», «léelo» o «sigue».');
     const fl = favsByUse(), one = toWho || (fl.length === 1 ? fl[0] : null);
@@ -2450,8 +2459,8 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   // escucha una respuesta corta (hasta 4 versiones de lo oído); none() si no dices nada
   function listenOnce(got1, none) {
-    if (!SR || recording) { $('drive').classList.remove('asking'); none && none(); return; }
-    stopWake(); const r = new SR(); asking = r;
+    if (!SRQ || recording) { $('drive').classList.remove('asking'); none && none(); return; }
+    stopWake(); const r = new SRQ(); asking = r;
     r.lang = (LANGS[ui()] || LANGS[lang]).sr; r.interimResults = false; r.continuous = false; r.maxAlternatives = 4;
     let got = false;
     const to = setTimeout(() => { try { r.stop(); } catch {} }, 7000);
@@ -3097,7 +3106,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   function getWorker() {
     if (worker) return worker;
-    worker = new Worker('worker.js?v=2026.12.12-69', { type: 'module' });
+    worker = new Worker('worker.js?v=2026.12.12-70', { type: 'module' });
     worker.onerror = () => { if (busy && !recording) { busy = false; setMic('idle'); bar.style.display = 'none'; setStatus('El modelo del móvil ha fallado. Prueba otra vez o usa la nube.', true); } };
     worker.onmessage = ({ data }) => {
       if (model() === 'groq' && !offlinePrep && data.kind !== 'tr' && /progress|ready|status/.test(data.type)) { bar.style.display = 'none'; return; }
@@ -3204,7 +3213,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (!heard) { setStatus('No se ha oído nada en ese audio.', true); return; }
       detectFrom(heard); saveHist(); setText(heard); setStatus('Listo ✓'); stamp();
       const det = (DictadoFormat.detectLang(heard) || lang);
-      if (driving() || (on('optAsk') && SR && det === ui())) readIn(heard, det);   // te lo lee y pregunta si respondes
+      if (driving() || (on('optAsk') && SRQ && det === ui())) readIn(heard, det);   // te lo lee y pregunta si respondes
       else {
         if (on('optReadBack')) speak(heard, det);
         if (det !== ui() && hasKey() && navigator.onLine) snack('Está en otro idioma', '🌐 Traducir', () => translateTo(det, ui()), 14000);
@@ -3412,7 +3421,7 @@ document.addEventListener('DOMContentLoaded', () => {
       else if (blob) importAudio(blob);
       else if (txt) {   // mensaje recibido: te lo lee y pregunta si respondes, todo por voz
         setText(txt); toast('📥 ' + t('Texto recibido'), 2500);
-        if (licensed && SR && on('optAsk')) readIn(txt, DictadoFormat.detectLang(txt) || lang);
+        if (licensed && SRQ && on('optAsk')) readIn(txt, DictadoFormat.detectLang(txt) || lang);
       }
     } catch {}
   }
