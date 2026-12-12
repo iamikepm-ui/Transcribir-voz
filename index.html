@@ -911,7 +911,7 @@
       <button class="btn primary" id="licGo">Activar</button>
     </div>
     <a class="wpriv" href="privacidad.html" target="_blank" rel="noopener">Privacidad y condiciones</a>
-    <small class="wver">v2026.12.12-66</small>
+    <small class="wver">v2026.12.12-67</small>
   </div>
 </div>
 
@@ -1192,7 +1192,7 @@
       <p>⚠️ Con el vehículo en marcha no manipules el móvil: usa la voz o el botón del casco, o detente en un lugar seguro. Respeta siempre las normas de tráfico.</p>
       <p>Consejo: menú ⋮ de Chrome → «Añadir a pantalla de inicio».</p>
       <p><a href="privacidad.html" target="_blank" rel="noopener">Privacidad y condiciones de uso</a></p>
-      <p style="opacity:.6">PerezApp v2026.12.12-66</p>
+      <p style="opacity:.6">PerezApp v2026.12.12-67</p>
     </div>
   </div>
 </div>
@@ -1200,9 +1200,9 @@
 <div class="toast" id="toast"></div>
 <div class="snack" id="snack" role="status"><span id="snackMsg"></span><button id="snackBtn">Deshacer</button></div>
 
-<script src="i18n.js?v=2026.12.12-66" defer></script>
-<script src="licencia.js?v=2026.12.12-66" defer></script>
-<script src="format.js?v=2026.12.12-66" defer></script>
+<script src="i18n.js?v=2026.12.12-67" defer></script>
+<script src="licencia.js?v=2026.12.12-67" defer></script>
+<script src="format.js?v=2026.12.12-67" defer></script>
 <script>
 // se ejecuta cuando ya se han cargado i18n.js, licencia.js y format.js (defer): la pantalla se pinta antes
 document.addEventListener('DOMContentLoaded', () => {
@@ -2289,7 +2289,9 @@ document.addEventListener('DOMContentLoaded', () => {
     if (cmd && cmd.startsWith('tr:')) { editPending = false; const tgt = cmd.slice(3), src = DictadoFormat.detectLang(text.value) || lang; if (text.value.trim() && tgt !== src) translateTo(src, tgt); return; }
   }
   // abre WhatsApp, Telegram, SMS, correo o una llamada. Si a los 2 s seguimos aquí (el navegador lo bloqueó por no haber toque), botón grande
+  let autoSendUntil = 0;   // «enviar» pedido por voz o con el botón: la versión Android pulsa el envío de WhatsApp sola
   function openOut(url, label, nav) {
+    try { if (window.PerezNative && PerezNative.armSend && /^https:\/\/wa\.me\//.test(url) && Date.now() < autoSendUntil) { autoSendUntil = 0; PerezNative.armSend(); } } catch {}
     let left = false; const hid = () => { if (document.hidden) left = true; };
     document.addEventListener('visibilitychange', hid);
     try { if (nav) location.href = url; else { const w = window.open(url, '_blank'); if (!w) location.href = url; } } catch {}
@@ -2316,6 +2318,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   function doSend() {
     pendingSend = false;
+    autoSendUntil = Date.now() + 30000;
     const f = sendWho || toWho, via = sendVia || 'wa', miss = sendMiss, amb = sendAmb, sure = !sendWho || sendSure, more = sendWho ? sendMore : [];
     sendWho = null; sendVia = ''; sendMiss = ''; sendAmb = null; sendSure = true; sendMore = [];
     sendQueue = text.value.trim() && (via === 'wa' || via === 'sms') ? more.map((x) => [x, via === 'sms' ? 'sms:' + intlTel(x.t) + '?&body=' + encodeURIComponent(text.value.trim()) : waUrl(x.t), via]) : [];
@@ -3093,7 +3096,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   function getWorker() {
     if (worker) return worker;
-    worker = new Worker('worker.js?v=2026.12.12-66', { type: 'module' });
+    worker = new Worker('worker.js?v=2026.12.12-67', { type: 'module' });
     worker.onerror = () => { if (busy && !recording) { busy = false; setMic('idle'); bar.style.display = 'none'; setStatus('El modelo del móvil ha fallado. Prueba otra vez o usa la nube.', true); } };
     worker.onmessage = ({ data }) => {
       if (model() === 'groq' && !offlinePrep && data.kind !== 'tr' && /progress|ready|status/.test(data.type)) { bar.style.display = 'none'; return; }
