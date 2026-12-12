@@ -10,6 +10,9 @@ import android.provider.Settings;
 import android.speech.RecognitionListener;
 import android.speech.RecognizerIntent;
 import android.speech.SpeechRecognizer;
+import android.speech.tts.TextToSpeech;
+import android.speech.tts.UtteranceProgressListener;
+import java.util.Locale;
 import java.util.ArrayList;
 import org.json.JSONArray;
 import android.webkit.*;
@@ -19,6 +22,17 @@ public class MainActivity extends Activity {
     static final String URL = "https://iamikepm-ui.github.io/Transcribir-voz/";
     private WebView web;
     private SpeechRecognizer sr;
+    private TextToSpeech tts;
+    private boolean ttsOk = false;
+
+    private void initTts() {
+        tts = new TextToSpeech(this, st -> ttsOk = st == TextToSpeech.SUCCESS);
+        tts.setOnUtteranceProgressListener(new UtteranceProgressListener() {
+            public void onStart(String id) {}
+            public void onDone(String id) { js("window.__pzTTS&&__pzTTS.end('" + id + "')"); }
+            public void onError(String id) { js("window.__pzTTS&&__pzTTS.end('" + id + "')"); }
+        });
+    }
 
     private void js(String code) { runOnUiThread(() -> web.evaluateJavascript(code, null)); }
 
@@ -54,6 +68,15 @@ public class MainActivity extends Activity {
 
     public class Bridge {
         @JavascriptInterface public void armSend() { if (SendService.connected) Arm.on(); }
+        @JavascriptInterface public void ttsSpeak(String text, String lang, String id) {
+            runOnUiThread(() -> {
+                if (!ttsOk) { js("window.__pzTTS&&__pzTTS.end('" + id + "')"); return; }
+                tts.setLanguage(Locale.forLanguageTag(lang));
+                tts.setSpeechRate(1.05f);
+                tts.speak(text, TextToSpeech.QUEUE_ADD, null, id);
+            });
+        }
+        @JavascriptInterface public void ttsStop() { runOnUiThread(() -> { if (tts != null) tts.stop(); }); }
         @JavascriptInterface public void srStart(String lang) { listen(lang); }
         @JavascriptInterface public void srStop() { runOnUiThread(() -> { if (sr != null) sr.stopListening(); }); }
         @JavascriptInterface public boolean canAutoSend() { return SendService.connected; }
@@ -65,6 +88,7 @@ public class MainActivity extends Activity {
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
         requestPermissions(new String[] { Manifest.permission.RECORD_AUDIO, Manifest.permission.ACCESS_FINE_LOCATION }, 1);
+        initTts();
         web = new WebView(this);
         setContentView(web);
         WebSettings s = web.getSettings();
