@@ -68,6 +68,14 @@ let fails = 0; const ok = (c, m) => { console.log((c ? '  ✓ ' : '  ✗ ') + m)
   p = await mk(); reply = 'Llego a casa.'; await dictate(p); s = await st(p);
   ok(s.text.trim() === 'Llego a casa.', 'sin sitio guardado, «Llego a casa.» es un mensaje normal → ' + JSON.stringify(s.text)); await p.ctx.close();
 
+  console.log('3b) Atajos propios');
+  for (const [say, why] of [['Mi dirección.', 'solo el atajo'], ['Pon mi dirección.', 'con «pon»']]) {
+    p = await mk({ snips: 'Mi dirección: Calle Mayor 5, 3º B, Barcelona' }); reply = say; await dictate(p); await p.waitForTimeout(1500); s = await st(p);
+    ok(s.text.trim() === 'Calle Mayor 5, 3º B, Barcelona', `atajo «${say}» (${why}) escribe la frase → ` + JSON.stringify(s.text)); await p.ctx.close();
+  }
+  p = await mk({ snips: 'Mi dirección: Calle Mayor 5' }); reply = 'Mi dirección es otra.'; await dictate(p); s = await st(p);
+  ok(/otra/.test(s.text) && !/Mayor/.test(s.text), 'una frase que solo contiene el atajo no lo dispara → ' + JSON.stringify(s.text)); await p.ctx.close();
+
   console.log('4) Primeros pasos');
   p = await mk(); await p.click('#setBtn'); await p.waitForTimeout(500); await p.evaluate(() => document.getElementById('tourOpen').click()); await p.waitForTimeout(600);
   ok(await p.evaluate(() => document.getElementById('tourRoot').classList.contains('open') && !document.getElementById('sheetRoot').classList.contains('open')), 'se abre desde Ajustes');

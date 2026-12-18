@@ -915,7 +915,7 @@
       <button class="btn primary" id="licGo">Activar</button>
     </div>
     <a class="wpriv" href="privacidad.html" target="_blank" rel="noopener">Privacidad y condiciones</a>
-    <small class="wver">v2026.12.18-74</small>
+    <small class="wver">v2026.12.18-75</small>
   </div>
 </div>
 
@@ -1134,6 +1134,7 @@
       <label class="opt"><div class="lbl">Aceleración gráfica (GPU)<small>Más rápida, pero en algunos móviles cierra Chrome</small></div><span class="switch"><input type="checkbox" id="optGpu"><span></span></span></label>
       <div class="opt groq"><div class="lbl">Clave de Groq<small>Se guarda solo en este móvil</small></div><input type="password" id="optGroqKey" placeholder="gsk_…" autocomplete="off"></div>
       <div class="opt groq"><a class="btn small glass" style="flex:1;font-size:14px;padding:11px 6px" href="https://console.groq.com/keys" target="_blank" rel="noopener">🔑 Conseguir clave gratis</a><button class="btn small primary" style="flex:1;font-size:14px;padding:11px 6px" id="pasteKey">📋 Pegar clave</button></div>
+      <div class="opt col"><div class="lbl">Mis atajos<small>Una frase que dices y se escribe entera. Uno por línea: «Mi dirección: Calle Mayor 5, Barcelona». Luego di «mi dirección» o «pon mi dirección»</small></div><textarea id="optSnips" rows="3" placeholder="Mi dirección: Calle Mayor 5, Barcelona&#10;Mi correo: nombre@correo.com" autocomplete="off" spellcheck="false"></textarea></div>
       <div class="opt"><div class="lbl">Mis palabras<small>Nombres y lugares que debe escribir bien</small></div><input type="text" id="optVocab" placeholder="Vilafranca, Jordi, Barça" autocomplete="off"></div>
       <label class="opt"><div class="lbl">Corregir con IA al terminar<small>Ortografía, tildes y palabras mal oídas (con clave de Groq)</small></div><span class="switch"><input type="checkbox" id="optAiFix"><span></span></span></label>
       <div class="opt" style="display:none"><div class="lbl">Modo de dictado<small>Preciso: el mejor resultado. Rápido: ves el texto mientras hablas</small></div>
@@ -1197,7 +1198,7 @@
       <p>⚠️ Con el vehículo en marcha no manipules el móvil: usa la voz o el botón del casco, o detente en un lugar seguro. Respeta siempre las normas de tráfico.</p>
       <p>Consejo: menú ⋮ de Chrome → «Añadir a pantalla de inicio».</p>
       <p><a href="privacidad.html" target="_blank" rel="noopener">Privacidad y condiciones de uso</a></p>
-      <p style="opacity:.6">PerezApp v2026.12.18-74</p>
+      <p style="opacity:.6">PerezApp v2026.12.18-75</p>
     </div>
   </div>
 </div>
@@ -1205,9 +1206,9 @@
 <div class="toast" id="toast"></div>
 <div class="snack" id="snack" role="status"><span id="snackMsg"></span><button id="snackBtn">Deshacer</button></div>
 
-<script src="i18n.js?v=2026.12.18-74" defer></script>
-<script src="licencia.js?v=2026.12.18-74" defer></script>
-<script src="format.js?v=2026.12.18-74" defer></script>
+<script src="i18n.js?v=2026.12.18-75" defer></script>
+<script src="licencia.js?v=2026.12.18-75" defer></script>
+<script src="format.js?v=2026.12.18-75" defer></script>
 <script>
 // se ejecuta cuando ya se han cargado i18n.js, licencia.js y format.js (defer): la pantalla se pinta antes
 document.addEventListener('DOMContentLoaded', () => {
@@ -1411,6 +1412,7 @@ document.addEventListener('DOMContentLoaded', () => {
       setTimeout(() => toast('✓ Clave de Groq guardada. ¡Listo para dictar!', 5000), 1100);
     }
   }
+  $('optSnips').value = store.get('snips', ''); $('optSnips').oninput = () => store.set('snips', $('optSnips').value);
   $('optVocab').value = store.get('vocab', '');
   $('optVocab').oninput = () => store.set('vocab', $('optVocab').value.trim());
   $('optGroqKey').value = store.get('groqKey', '');
@@ -2268,8 +2270,16 @@ document.addEventListener('DOMContentLoaded', () => {
     fr: /^(franc[eé]s|franc[eè]s|french|fran[cç]ais|francese|franz[oö]sisch(e)?|franc[eê]s)$/, it: /^(italiano|itali[aà]|italian|italien|italienisch(e)?)$/, de: /^(alem[aá]n|alemany|german|allemand|tedesco|deutsch(e)?|alem[aã]o)$/, pt: /^(portugu[eé]s|portugu[eè]s|portuguese|portugais|portoghese|portugiesisch(e)?|portugu[eê]s)$/ };
   function matchSendTo(x) { const n = normCmd(x); { const m = /^(?:otra vez|de nuevo|tambi[eé]n|un altre cop|tamb[eé]|again|also)\s+(?:a|al|para|per a|to)\s+(.+)$/.exec(n); if (m) return m[1]; } for (const l of [lang, ui(), ...Object.keys(SENDTO)]) { const m = SENDTO[l] && SENDTO[l].exec(n); if (m) return m[1]; } return null; }
   const normCmd = (x) => x.toLowerCase().replace(/[¿¡.,!?;:"«»]/g, '').replace(/\s+/g, ' ').trim();
+  // atajos propios: «mi dirección» (o «pon mi dirección») escribe la frase guardada entera
+  const snips = () => String(store.get('snips', '') || '').split('\n').map((l) => { const i = l.indexOf(':'); return i > 0 ? { k: normCmd(l.slice(0, i)), n: l.slice(0, i).trim(), t: l.slice(i + 1).trim() } : null; }).filter((x) => x && x.k && x.t);
+  function matchSnip(x) {
+    const n = normCmd(x), c = [n, n.replace(/^(?:pon|escribe|inserta|pega|mete|write|insert|put)\s+/, '')], l = snips();
+    for (let i = 0; i < l.length; i++) if (c.includes(l[i].k)) return 'snip:' + i;
+    return null;
+  }
   function matchCmd(x) {
     let n0 = normCmd(x), via = '';
+    { const sn = matchSnip(x); if (sn) return sn; }
     const vm = VIA.exec(n0); if (vm) { via = CHAN(vm[1]); n0 = n0.slice(0, vm.index).trim(); }
     if (LASTREF.test(n0) && /^(?:env|m[aá]nd|send|invia|schick|manda|envoie)/.test(n0)) { sendWho = lastTo(); sendSure = true; sendVia = via; return 'send'; }
     const to = matchSendTo(n0);
@@ -2324,6 +2334,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (cmd === 'clear') { if (text.value) { saveHist(); setText(''); } say('clear'); toast('🗑️ ' + t('Borrado')); return; }
     if (cmd === 'undo') { $('undo').click(); say('undo'); return; }
     if (cmd === 'read') { speak(text.value.trim()); }
+    if (cmd && cmd.startsWith('snip:')) { const sp = snips()[+cmd.slice(5)]; if (recording) stop(); if (sp) setTimeout(() => { const v = text.value.trim(); setText(v ? v + ' ' + sp.t : sp.t); toast('✓ ' + sp.n); }, 350); return; }
     if (cmd === 'loc') { addLocation(); }
     if (cmd && cmd.startsWith('eta:')) { if (recording) stop(); addEta(cmd.slice(4)); return; }
     if (['fix', 'formal', 'warm', 'short', 'emoji', 'clearer'].includes(cmd)) { editPending = false; const act = cmd === 'clearer' ? 'clear' : cmd; magic(act, $('magic').querySelector('[data-act=' + act + ']'), false); return; }
@@ -3141,7 +3152,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   function getWorker() {
     if (worker) return worker;
-    worker = new Worker('worker.js?v=2026.12.18-74', { type: 'module' });
+    worker = new Worker('worker.js?v=2026.12.18-75', { type: 'module' });
     worker.onerror = () => { if (busy && !recording) { busy = false; setMic('idle'); bar.style.display = 'none'; setStatus('El modelo del móvil ha fallado. Prueba otra vez o usa la nube.', true); } };
     worker.onmessage = ({ data }) => {
       if (model() === 'groq' && !offlinePrep && data.kind !== 'tr' && /progress|ready|status/.test(data.type)) { bar.style.display = 'none'; return; }
