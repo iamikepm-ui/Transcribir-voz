@@ -688,6 +688,9 @@
     .chat.idle .empty-hint > span { max-width:300px; }
   }
   /* poco alto: primero se quita la explicación y después el logo */
+  .chat.idle .empty-hint.tight { grid-template-columns:48px minmax(0,1fr); column-gap:12px; grid-template-areas:"day day" "logo title" "row row" "trial trial"; row-gap:10px; padding:10px 12px; }
+  .chat.idle .empty-hint.tight > span { display:none; } .chat.idle .empty-hint.tight > b { align-self:center; } .chat.idle .empty-hint.tight > img { width:48px; }
+  .chat.idle .empty-hint.tight2 > .topick { display:none; }
   @container chatbox (max-height: 340px) {
     .chat.idle .empty-hint { grid-template-areas:"day day" "logo title" "row row" "trial trial"; row-gap:10px; padding:10px 12px; }
     .chat.idle .empty-hint > span { display:none; }
@@ -911,7 +914,7 @@
       <button class="btn primary" id="licGo">Activar</button>
     </div>
     <a class="wpriv" href="privacidad.html" target="_blank" rel="noopener">Privacidad y condiciones</a>
-    <small class="wver">v2026.12.12-72</small>
+    <small class="wver">v2026.12.18-73</small>
   </div>
 </div>
 
@@ -1193,7 +1196,7 @@
       <p>⚠️ Con el vehículo en marcha no manipules el móvil: usa la voz o el botón del casco, o detente en un lugar seguro. Respeta siempre las normas de tráfico.</p>
       <p>Consejo: menú ⋮ de Chrome → «Añadir a pantalla de inicio».</p>
       <p><a href="privacidad.html" target="_blank" rel="noopener">Privacidad y condiciones de uso</a></p>
-      <p style="opacity:.6">PerezApp v2026.12.12-72</p>
+      <p style="opacity:.6">PerezApp v2026.12.18-73</p>
     </div>
   </div>
 </div>
@@ -1201,9 +1204,9 @@
 <div class="toast" id="toast"></div>
 <div class="snack" id="snack" role="status"><span id="snackMsg"></span><button id="snackBtn">Deshacer</button></div>
 
-<script src="i18n.js?v=2026.12.12-72" defer></script>
-<script src="licencia.js?v=2026.12.12-72" defer></script>
-<script src="format.js?v=2026.12.12-72" defer></script>
+<script src="i18n.js?v=2026.12.18-73" defer></script>
+<script src="licencia.js?v=2026.12.18-73" defer></script>
+<script src="format.js?v=2026.12.18-73" defer></script>
 <script>
 // se ejecuta cuando ya se han cargado i18n.js, licencia.js y format.js (defer): la pantalla se pinta antes
 document.addEventListener('DOMContentLoaded', () => {
@@ -1541,6 +1544,14 @@ document.addEventListener('DOMContentLoaded', () => {
   function paintTo() { $('toChip').hidden = !toWho; if (toWho) { $('toName').textContent = t('Para: {0}', toWho.n); paintAv($('toAv'), toWho.n); } paintPick(); }
   // destinatarios habituales en la pantalla de inicio: un toque y el mensaje ya va para esa persona
   let pickSig = '';
+  // si la tarjeta de inicio no cabe (prueba gratis + contactos en un móvil bajito), se compacta antes de cortar nada
+  function fitHint() {
+    const h = $('hint'); if (!h || !h.offsetHeight) return; h.classList.remove('tight', 'tight2');
+    const over = () => h.scrollHeight > h.clientHeight + 1;
+    if (over()) { h.classList.add('tight'); if (over()) h.classList.add('tight2'); }
+  }
+  if (window.ResizeObserver) new ResizeObserver(() => fitHint()).observe($('chat'));
+  new MutationObserver(() => requestAnimationFrame(fitHint)).observe($('hint'), { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden'] });
   function paintPick() {
     const box = $('toPick'), list = favsByUse().slice(0, 3), sig = list.map((f) => f.t + f.n).join('|') + '#' + (toWho ? toWho.t : '') + ui();
     if (sig === pickSig) return; pickSig = sig; box.textContent = '';
@@ -3129,7 +3140,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   function getWorker() {
     if (worker) return worker;
-    worker = new Worker('worker.js?v=2026.12.12-72', { type: 'module' });
+    worker = new Worker('worker.js?v=2026.12.18-73', { type: 'module' });
     worker.onerror = () => { if (busy && !recording) { busy = false; setMic('idle'); bar.style.display = 'none'; setStatus('El modelo del móvil ha fallado. Prueba otra vez o usa la nube.', true); } };
     worker.onmessage = ({ data }) => {
       if (model() === 'groq' && !offlinePrep && data.kind !== 'tr' && /progress|ready|status/.test(data.type)) { bar.style.display = 'none'; return; }
