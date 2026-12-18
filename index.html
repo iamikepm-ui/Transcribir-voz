@@ -204,7 +204,7 @@
   .switch span::after { content:''; position:absolute; top:3px; left:3px; width:24px; height:24px; border-radius:50%; background:#fff; box-shadow:0 2px 6px rgba(0,0,0,.3); transition:.25s cubic-bezier(.3,1.4,.5,1); }
   .switch input:checked + span { background:linear-gradient(135deg,var(--a1),var(--a2)); }
   .switch input:checked + span::after { transform:translateX(20px); }
-  .swatches { display:flex; gap:9px; }
+  .swatches { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:9px; min-width:0; }
   .swatches button { width:30px; height:30px; border-radius:50%; border:2px solid transparent; outline:2px solid transparent; }
   .swatches button[aria-pressed="true"] { outline-color:var(--txt); border-color:var(--bg2); }
   input[type=range] { width:46%; accent-color:var(--a1); }
@@ -344,7 +344,7 @@
   .dest .d { height:52px; max-width:76px; border-radius:15px; }
   .dest .d svg { width:25px; height:25px; }
   .hist li .chip, .devbox .chip { min-height:46px; padding:0 14px; font-size:15px; }
-  .swatches button { width:40px; height:40px; }
+  .swatches button { width:40px; height:40px; } @media (max-width:420px) { .swatches { gap:6px; } .swatches button { width:34px; height:34px; } }
   .switch { width:58px; height:34px; } .switch span::after { width:28px; height:28px; } .switch input:checked + span::after { transform:translateX(24px); }
   .drive .round { width:60px; height:60px; } .drive .round svg { width:28px; height:28px; }
   @media (max-height:700px) { .side .ico { width:58px; height:58px; } .mic-wrap { width:124px; } .dest .d { height:48px; } .app { gap:6px; } }
@@ -915,7 +915,7 @@
       <button class="btn primary" id="licGo">Activar</button>
     </div>
     <a class="wpriv" href="privacidad.html" target="_blank" rel="noopener">Privacidad y condiciones</a>
-    <small class="wver">v2026.12.18-75</small>
+    <small class="wver">v2026.12.18-76</small>
   </div>
 </div>
 
@@ -1120,7 +1120,7 @@
 
     <h3>Dictado</h3>
     <div class="group">
-      <div class="opt"><div class="lbl">Idioma de la app</div><select id="optUiLang"><option value="auto">Automático (el del móvil)</option></select></div>
+      <div class="opt col"><div class="lbl">Idioma de la app</div><select id="optUiLang" style="width:100%;max-width:none;margin-top:8px"><option value="auto">Automático (el del móvil)</option></select></div>
       <div class="opt"><div class="lbl">Idioma al dictar<small>Automático: la nube detecta el idioma. Si siempre usas el mismo, fíjalo y acertará más</small></div><select id="optDictLang"><option value="auto">Automático</option></select></div>
       <div class="opt"><div class="lbl">Modelo de IA<small>Para el modo Preciso</small></div>
         <select id="optModel">
@@ -1198,7 +1198,7 @@
       <p>⚠️ Con el vehículo en marcha no manipules el móvil: usa la voz o el botón del casco, o detente en un lugar seguro. Respeta siempre las normas de tráfico.</p>
       <p>Consejo: menú ⋮ de Chrome → «Añadir a pantalla de inicio».</p>
       <p><a href="privacidad.html" target="_blank" rel="noopener">Privacidad y condiciones de uso</a></p>
-      <p style="opacity:.6">PerezApp v2026.12.18-75</p>
+      <p style="opacity:.6">PerezApp v2026.12.18-76</p>
     </div>
   </div>
 </div>
@@ -1206,9 +1206,9 @@
 <div class="toast" id="toast"></div>
 <div class="snack" id="snack" role="status"><span id="snackMsg"></span><button id="snackBtn">Deshacer</button></div>
 
-<script src="i18n.js?v=2026.12.18-75" defer></script>
-<script src="licencia.js?v=2026.12.18-75" defer></script>
-<script src="format.js?v=2026.12.18-75" defer></script>
+<script src="i18n.js?v=2026.12.18-76" defer></script>
+<script src="licencia.js?v=2026.12.18-76" defer></script>
+<script src="format.js?v=2026.12.18-76" defer></script>
 <script>
 // se ejecuta cuando ya se han cargado i18n.js, licencia.js y format.js (defer): la pantalla se pinta antes
 document.addEventListener('DOMContentLoaded', () => {
@@ -3152,7 +3152,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   function getWorker() {
     if (worker) return worker;
-    worker = new Worker('worker.js?v=2026.12.18-75', { type: 'module' });
+    worker = new Worker('worker.js?v=2026.12.18-76', { type: 'module' });
     worker.onerror = () => { if (busy && !recording) { busy = false; setMic('idle'); bar.style.display = 'none'; setStatus('El modelo del móvil ha fallado. Prueba otra vez o usa la nube.', true); } };
     worker.onmessage = ({ data }) => {
       if (model() === 'groq' && !offlinePrep && data.kind !== 'tr' && /progress|ready|status/.test(data.type)) { bar.style.display = 'none'; return; }
