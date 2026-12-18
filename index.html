@@ -915,7 +915,7 @@
       <button class="btn primary" id="licGo">Activar</button>
     </div>
     <a class="wpriv" href="privacidad.html" target="_blank" rel="noopener">Privacidad y condiciones</a>
-    <small class="wver">v2026.12.18-76</small>
+    <small class="wver">v2026.12.18-77</small>
   </div>
 </div>
 
@@ -1180,6 +1180,7 @@
     <h3>Datos</h3>
     <div class="group">
       <div class="opt" id="licRow" hidden><div class="lbl">Licencia<small id="licInfo"></small></div><a class="danger" id="licRenew" href="https://wa.me/" target="_blank" rel="noopener" style="color:var(--a1);text-decoration:none">Renovar</a></div>
+      <div class="opt col" id="autoRow" hidden><div class="lbl">Enviar sin tocar la pantalla<small id="autoInfo"></small></div><button class="btn ghost small" id="autoBtn" style="margin-top:8px">⚙️ Abrir accesibilidad</button></div>
       <div class="opt col"><div class="lbl">Pasar mis datos a otra app<small>Para la app Android: copia aquí tu licencia, tu clave y tus contactos. Pégalos allí y pulsa Aplicar. Es solo para ti: no lo compartas</small></div><div style="display:flex;gap:8px;margin-top:8px"><button class="btn ghost small" id="xferCopy">📤 Copiar mis datos</button><button class="btn ghost small" id="xferApply">📥 Aplicar</button></div><textarea id="xferBox" rows="2" placeholder="Pega aquí los datos" autocomplete="off" spellcheck="false" style="margin-top:8px"></textarea></div>
       <div class="opt col"><div class="lbl">Copia de seguridad<small>Guarda contactos, palabras, ajustes e historial en un archivo (sin claves). Útil para cambiar de móvil</small></div><div style="display:flex;gap:8px;margin-top:8px"><button class="btn ghost small" id="bkSave">Guardar copia</button><button class="btn ghost small" id="bkLoad">Cargar copia</button></div><input type="file" id="bkFile" accept=".json,application/json" hidden></div>
       <div class="opt col"><div class="lbl">Diagnóstico<small>Para ver por qué falla la voz en tu móvil. No incluye tus textos, contactos ni claves</small></div><pre id="diagOut" hidden style="white-space:pre-wrap;word-break:break-word;font:12px/1.45 ui-monospace,monospace;margin:8px 0;padding:10px;border-radius:12px;background:var(--glass);border:1px solid var(--line);user-select:text"></pre><div style="display:flex;gap:8px"><button class="btn ghost small" id="diagBtn">Ver diagnóstico</button><button class="btn ghost small" id="diagCopy" hidden>Copiar</button></div></div>
@@ -1198,7 +1199,7 @@
       <p>⚠️ Con el vehículo en marcha no manipules el móvil: usa la voz o el botón del casco, o detente en un lugar seguro. Respeta siempre las normas de tráfico.</p>
       <p>Consejo: menú ⋮ de Chrome → «Añadir a pantalla de inicio».</p>
       <p><a href="privacidad.html" target="_blank" rel="noopener">Privacidad y condiciones de uso</a></p>
-      <p style="opacity:.6">PerezApp v2026.12.18-76</p>
+      <p style="opacity:.6">PerezApp v2026.12.18-77</p>
     </div>
   </div>
 </div>
@@ -1206,9 +1207,9 @@
 <div class="toast" id="toast"></div>
 <div class="snack" id="snack" role="status"><span id="snackMsg"></span><button id="snackBtn">Deshacer</button></div>
 
-<script src="i18n.js?v=2026.12.18-76" defer></script>
-<script src="licencia.js?v=2026.12.18-76" defer></script>
-<script src="format.js?v=2026.12.18-76" defer></script>
+<script src="i18n.js?v=2026.12.18-77" defer></script>
+<script src="licencia.js?v=2026.12.18-77" defer></script>
+<script src="format.js?v=2026.12.18-77" defer></script>
 <script>
 // se ejecuta cuando ya se han cargado i18n.js, licencia.js y format.js (defer): la pantalla se pinta antes
 document.addEventListener('DOMContentLoaded', () => {
@@ -2347,7 +2348,12 @@ document.addEventListener('DOMContentLoaded', () => {
   // abre WhatsApp, Telegram, SMS, correo o una llamada. Si a los 2 s seguimos aquí (el navegador lo bloqueó por no haber toque), botón grande
   let autoSendUntil = 0;   // «enviar» pedido por voz o con el botón: la versión Android pulsa el envío de WhatsApp sola
   function openOut(url, label, nav) {
-    try { if (window.PerezNative && PerezNative.armSend && /^https:\/\/wa\.me\//.test(url) && Date.now() < autoSendUntil) { autoSendUntil = 0; PerezNative.armSend(); } } catch {}
+    try {
+      if (window.PerezNative && PerezNative.armSend && /^https:\/\/wa\.me\//.test(url) && Date.now() < autoSendUntil) {
+        autoSendUntil = 0;
+        if (PerezNative.canAutoSend()) PerezNative.armSend(); else toast('Para enviar sin tocar, activa «PerezApp: enviar por voz» en Ajustes', 4500);
+      }
+    } catch {}
     let left = false; const hid = () => { if (document.hidden) left = true; };
     document.addEventListener('visibilitychange', hid);
     try { if (nav) location.href = url; else { const w = window.open(url, '_blank'); if (!w) location.href = url; } } catch {}
@@ -3033,7 +3039,16 @@ document.addEventListener('DOMContentLoaded', () => {
   refresh();
 
   // ---------- ajustes: abrir y cerrar ----------
-  const openSheet = (o) => { $('sheetRoot').classList.toggle('open', o); if (o) storageInfo(); };
+  // app Android: ¿está activado el permiso que pulsa «Enviar» en WhatsApp?
+  const NAT = window.PerezNative && PerezNative.canAutoSend ? PerezNative : null;
+  function paintAuto() {
+    if (!NAT) return; let on_ = false; try { on_ = !!NAT.canAutoSend(); } catch {}
+    $('autoRow').hidden = false; $('autoBtn').hidden = on_;
+    $('autoInfo').textContent = t(on_ ? '✓ Activado: al decir «sí» se envía solo' : 'Desactivado. Actívalo en Accesibilidad → «PerezApp: enviar por voz»');
+  }
+  $('autoBtn').onclick = () => { try { NAT.openAccessibility(); } catch {} };
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) paintAuto(); });
+  const openSheet = (o) => { $('sheetRoot').classList.toggle('open', o); if (o) { storageInfo(); paintAuto(); } };
   $('histBtn').onclick = () => $('histRoot').classList.add('open');
   $('histClose').onclick = $('histScrim').onclick = () => $('histRoot').classList.remove('open');
   $('setBtn').onclick = () => openSheet(true); $('setClose').onclick = $('scrim').onclick = () => openSheet(false);
@@ -3152,7 +3167,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   function getWorker() {
     if (worker) return worker;
-    worker = new Worker('worker.js?v=2026.12.18-76', { type: 'module' });
+    worker = new Worker('worker.js?v=2026.12.18-77', { type: 'module' });
     worker.onerror = () => { if (busy && !recording) { busy = false; setMic('idle'); bar.style.display = 'none'; setStatus('El modelo del móvil ha fallado. Prueba otra vez o usa la nube.', true); } };
     worker.onmessage = ({ data }) => {
       if (model() === 'groq' && !offlinePrep && data.kind !== 'tr' && /progress|ready|status/.test(data.type)) { bar.style.display = 'none'; return; }

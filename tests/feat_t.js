@@ -76,6 +76,15 @@ let fails = 0; const ok = (c, m) => { console.log((c ? '  ✓ ' : '  ✗ ') + m)
   p = await mk({ snips: 'Mi dirección: Calle Mayor 5' }); reply = 'Mi dirección es otra.'; await dictate(p); s = await st(p);
   ok(/otra/.test(s.text) && !/Mayor/.test(s.text), 'una frase que solo contiene el atajo no lo dispara → ' + JSON.stringify(s.text)); await p.ctx.close();
 
+  console.log('3c) App Android: aviso del envío sin tocar');
+  for (const on of [false, true]) {
+    p = await mk(); await p.addInitScript((on) => { window.__armed = 0; window.PerezNative = { canAutoSend: () => on, armSend: () => { window.__armed++; }, openAccessibility: () => { window.__acc = 1; } }; }, on);
+    await p.reload(); await p.waitForTimeout(1500); await p.click('#setBtn'); await p.waitForTimeout(600);
+    const r = await p.evaluate(() => ({ vis: !document.getElementById('autoRow').hidden, btn: !document.getElementById('autoBtn').hidden, info: document.getElementById('autoInfo').textContent }));
+    ok(r.vis && r.btn === !on && (on ? /Activado/.test(r.info) : /Desactivado/.test(r.info)), `Ajustes muestra el estado del envío sin tocar (${on ? 'activado' : 'desactivado'}) → ` + JSON.stringify(r));
+    await p.ctx.close();
+  }
+
   console.log('4) Primeros pasos');
   p = await mk(); await p.click('#setBtn'); await p.waitForTimeout(500); await p.evaluate(() => document.getElementById('tourOpen').click()); await p.waitForTimeout(600);
   ok(await p.evaluate(() => document.getElementById('tourRoot').classList.contains('open') && !document.getElementById('sheetRoot').classList.contains('open')), 'se abre desde Ajustes');
