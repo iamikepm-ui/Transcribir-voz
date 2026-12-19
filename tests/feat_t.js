@@ -92,6 +92,9 @@ let fails = 0; const ok = (c, m) => { console.log((c ? '  ✓ ' : '  ✗ ') + m)
   { const sh = await p.evaluate(() => window.__shared); ok(sh.length === 2 && /"app":"perezapp"/.test(sh[1]), 'la copia de seguridad se manda por el menú de compartir (el WebView no descarga) → ' + sh.length); }
   await p.ctx.close();
 
+  p = await mk({ snips: 'Fecha de hoy: Hoy es {fecha}, son las {hora}.' }); reply = 'Fecha de hoy.'; await dictate(p); await p.waitForTimeout(1500); s = await st(p);
+  ok(/^Hoy es \d{1,2} de [a-záéíóú]+ de 20\d\d, son las \d{1,2}:\d\d\.$/.test(s.text.trim()), 'el atajo sustituye {fecha} y {hora} → ' + JSON.stringify(s.text)); await p.ctx.close();
+
   console.log('4) Primeros pasos');
   p = await mk(); await p.click('#setBtn'); await p.waitForTimeout(500); await p.evaluate(() => document.getElementById('tourOpen').click()); await p.waitForTimeout(600);
   ok(await p.evaluate(() => document.getElementById('tourRoot').classList.contains('open') && !document.getElementById('sheetRoot').classList.contains('open')), 'se abre desde Ajustes');
