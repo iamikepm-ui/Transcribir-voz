@@ -95,6 +95,11 @@ let fails = 0; const ok = (c, m) => { console.log((c ? '  ✓ ' : '  ✗ ') + m)
   p = await mk({ snips: 'Fecha de hoy: Hoy es {fecha}, son las {hora}.' }); reply = 'Fecha de hoy.'; await dictate(p); await p.waitForTimeout(1500); s = await st(p);
   ok(/^Hoy es \d{1,2} de [a-záéíóú]+ de 20\d\d, son las \d{1,2}:\d\d\.$/.test(s.text.trim()), 'el atajo sustituye {fecha} y {hora} → ' + JSON.stringify(s.text)); await p.ctx.close();
 
+  p = await mk(); await p.addInitScript(() => { window.__awake = []; window.PerezNative = { keepScreenOn: (v) => window.__awake.push(v) }; });
+  await p.reload(); await p.waitForTimeout(1500); await p.click('#driveBtn'); await p.waitForTimeout(800);
+  { const a2 = await p.evaluate(() => window.__awake); ok(a2.includes(true), 'en la app Android, el modo conducción mantiene la pantalla encendida → ' + JSON.stringify(a2)); }
+  await p.ctx.close();
+
   console.log('4) Primeros pasos');
   p = await mk(); await p.click('#setBtn'); await p.waitForTimeout(500); await p.evaluate(() => document.getElementById('tourOpen').click()); await p.waitForTimeout(600);
   ok(await p.evaluate(() => document.getElementById('tourRoot').classList.contains('open') && !document.getElementById('sheetRoot').classList.contains('open')), 'se abre desde Ajustes');
