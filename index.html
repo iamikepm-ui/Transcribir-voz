@@ -915,7 +915,7 @@
       <button class="btn primary" id="licGo">Activar</button>
     </div>
     <a class="wpriv" href="privacidad.html" target="_blank" rel="noopener">Privacidad y condiciones</a>
-    <small class="wver">v2026.12.18-77</small>
+    <small class="wver">v2026.12.19-78</small>
   </div>
 </div>
 
@@ -1199,7 +1199,7 @@
       <p>⚠️ Con el vehículo en marcha no manipules el móvil: usa la voz o el botón del casco, o detente en un lugar seguro. Respeta siempre las normas de tráfico.</p>
       <p>Consejo: menú ⋮ de Chrome → «Añadir a pantalla de inicio».</p>
       <p><a href="privacidad.html" target="_blank" rel="noopener">Privacidad y condiciones de uso</a></p>
-      <p style="opacity:.6">PerezApp v2026.12.18-77</p>
+      <p style="opacity:.6">PerezApp v2026.12.19-78</p>
     </div>
   </div>
 </div>
@@ -1207,9 +1207,9 @@
 <div class="toast" id="toast"></div>
 <div class="snack" id="snack" role="status"><span id="snackMsg"></span><button id="snackBtn">Deshacer</button></div>
 
-<script src="i18n.js?v=2026.12.18-77" defer></script>
-<script src="licencia.js?v=2026.12.18-77" defer></script>
-<script src="format.js?v=2026.12.18-77" defer></script>
+<script src="i18n.js?v=2026.12.19-78" defer></script>
+<script src="licencia.js?v=2026.12.19-78" defer></script>
+<script src="format.js?v=2026.12.19-78" defer></script>
 <script>
 // se ejecuta cuando ya se han cargado i18n.js, licencia.js y format.js (defer): la pantalla se pinta antes
 document.addEventListener('DOMContentLoaded', () => {
@@ -1219,6 +1219,8 @@ document.addEventListener('DOMContentLoaded', () => {
   const store = { get(k, d) { try { const v = localStorage.getItem('dictado.' + k); return v === null ? d : JSON.parse(v); } catch { return d; } },
                   set(k, v) { try { localStorage.setItem('dictado.' + k, JSON.stringify(v)); } catch {} } };
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  // app Android: el WebView no trae «Compartir»; lo hace el móvil por el puente nativo
+  if (!navigator.share && window.PerezNative && PerezNative.share) navigator.share = (d) => { PerezNative.share([d.text, d.url].filter(Boolean).join('\n')); return Promise.resolve(); };
   // app Android: el WebView no trae reconocimiento de voz; el de Android responde a las preguntas («¿lo envío?», «¿a quién?»)
   const SRQ = SR || (window.PerezNative && PerezNative.srStart ? (() => {
     let cur = null;
@@ -3167,7 +3169,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   function getWorker() {
     if (worker) return worker;
-    worker = new Worker('worker.js?v=2026.12.18-77', { type: 'module' });
+    worker = new Worker('worker.js?v=2026.12.19-78', { type: 'module' });
     worker.onerror = () => { if (busy && !recording) { busy = false; setMic('idle'); bar.style.display = 'none'; setStatus('El modelo del móvil ha fallado. Prueba otra vez o usa la nube.', true); } };
     worker.onmessage = ({ data }) => {
       if (model() === 'groq' && !offlinePrep && data.kind !== 'tr' && /progress|ready|status/.test(data.type)) { bar.style.display = 'none'; return; }
@@ -3398,6 +3400,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const NO_BACKUP = new Set(['dictado.groqKey', 'dictado.loading', 'dictado.offlineModel']);
   $('bkSave').onclick = () => {
     const data = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k.startsWith('dictado.') && !NO_BACKUP.has(k)) data[k] = localStorage.getItem(k); }
+    if (window.PerezNative && PerezNative.share) { PerezNative.share(JSON.stringify({ app: 'perezapp', v: 1, date: new Date().toISOString(), data })); return; }   // WebView: no descarga archivos; se manda a Drive, correo…
     const blob = new Blob([JSON.stringify({ app: 'perezapp', v: 1, date: new Date().toISOString(), data })], { type: 'application/json' }), a = document.createElement('a');
     a.href = URL.createObjectURL(blob); a.download = 'perezapp-copia-' + new Date().toISOString().slice(0, 10) + '.json'; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
     toast('✓ ' + t('Copia guardada'), 2600);

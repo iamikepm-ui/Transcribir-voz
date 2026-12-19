@@ -5,6 +5,7 @@ import android.app.Activity;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
 import android.provider.Settings;
 import android.speech.RecognitionListener;
@@ -22,6 +23,7 @@ public class MainActivity extends Activity {
     static final String URL = "https://iamikepm-ui.github.io/Transcribir-voz/";
     private WebView web;
     private SpeechRecognizer sr;
+    private ValueCallback<Uri[]> fileCb;
     private TextToSpeech tts;
     private boolean ttsOk = false;
 
@@ -77,6 +79,9 @@ public class MainActivity extends Activity {
             });
         }
         @JavascriptInterface public void ttsStop() { runOnUiThread(() -> { if (tts != null) tts.stop(); }); }
+        @JavascriptInterface public void share(String text) {
+            runOnUiThread(() -> startActivity(Intent.createChooser(new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text), "PerezApp")));
+        }
         @JavascriptInterface public void srStart(String lang) { listen(lang); }
         @JavascriptInterface public void srStop() { runOnUiThread(() -> { if (sr != null) sr.stopListening(); }); }
         @JavascriptInterface public boolean canAutoSend() { return SendService.connected; }
@@ -95,6 +100,12 @@ public class MainActivity extends Activity {
         s.setJavaScriptEnabled(true); s.setDomStorageEnabled(true); s.setMediaPlaybackRequiresUserGesture(false);
         web.addJavascriptInterface(new Bridge(), "PerezNative");
         web.setWebChromeClient(new WebChromeClient() {
+            @Override public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> cb, FileChooserParams p) {
+                if (fileCb != null) fileCb.onReceiveValue(null);
+                fileCb = cb;
+                try { startActivityForResult(p.createIntent(), 77); } catch (Exception e) { fileCb = null; return false; }
+                return true;
+            }
             @Override public void onPermissionRequest(PermissionRequest r) {
                 runOnUiThread(() -> r.grant(r.getResources()));
             }
@@ -115,6 +126,11 @@ public class MainActivity extends Activity {
         if (i != null && Intent.ACTION_SEND.equals(i.getAction()) && i.getStringExtra(Intent.EXTRA_TEXT) != null)
             return URL + "?text=" + Uri.encode(i.getStringExtra(Intent.EXTRA_TEXT));
         return URL;
+    }
+
+    @Override protected void onActivityResult(int req, int res, Intent data) {
+        super.onActivityResult(req, res, data);
+        if (req == 77 && fileCb != null) { fileCb.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(res, data)); fileCb = null; }
     }
 
     @Override protected void onNewIntent(Intent i) { super.onNewIntent(i); if (Intent.ACTION_SEND.equals(i.getAction())) web.loadUrl(handle(i)); }

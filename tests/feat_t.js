@@ -85,6 +85,13 @@ let fails = 0; const ok = (c, m) => { console.log((c ? '  ✓ ' : '  ✗ ') + m)
     await p.ctx.close();
   }
 
+  p = await mk(); await p.addInitScript(() => { window.__shared = []; window.PerezNative = { share: (t) => window.__shared.push(t), canAutoSend: () => true }; });
+  await p.reload(); await p.waitForTimeout(1500); await p.click('#setBtn'); await p.waitForTimeout(500); await p.evaluate(() => document.getElementById('shareApp').click()); await p.waitForTimeout(600);
+  { const sh = await p.evaluate(() => window.__shared); ok(sh.length === 1 && /PerezApp/.test(sh[0]) && /https?:\/\//.test(sh[0]), 'en la app Android, «Compartir» usa el menú del móvil → ' + JSON.stringify(sh).slice(0, 120)); }
+  await p.evaluate(() => document.getElementById('bkSave').click()); await p.waitForTimeout(400);
+  { const sh = await p.evaluate(() => window.__shared); ok(sh.length === 2 && /"app":"perezapp"/.test(sh[1]), 'la copia de seguridad se manda por el menú de compartir (el WebView no descarga) → ' + sh.length); }
+  await p.ctx.close();
+
   console.log('4) Primeros pasos');
   p = await mk(); await p.click('#setBtn'); await p.waitForTimeout(500); await p.evaluate(() => document.getElementById('tourOpen').click()); await p.waitForTimeout(600);
   ok(await p.evaluate(() => document.getElementById('tourRoot').classList.contains('open') && !document.getElementById('sheetRoot').classList.contains('open')), 'se abre desde Ajustes');
