@@ -7,7 +7,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? '  ✓ ' : '  ✗ ') + m)
   for (const [name, favs, engine] of [['un contacto, Preciso', 'Marta: 600 111 222', 'ai'], ['dos contactos, Preciso', 'Marta: 600 111 222\nJordi: 600 333 444', 'ai'], ['sin contactos, Preciso', '', 'ai'], ['pantalla normal, «Preguntar siempre»', 'Marta: 600 111 222', 'normal'], ['pantalla normal, opción apagada', 'Marta: 600 111 222', 'off']]) {
     const ctx = await b.newContext({ locale: 'es-ES', viewport: { width: 412, height: 818 }, serviceWorkers: 'block', permissions: ['microphone'] });
     await ctx.addInitScript(([l, d, favs, mode]) => {
-      localStorage.setItem('dictado.welcomed', 'true'); localStorage.setItem('dictado.newsSeen', '"2026-12"'); localStorage.setItem('perezapp.license', l); localStorage.setItem('perezapp.device', d);
+      localStorage.setItem('dictado.welcomed', 'true'); localStorage.setItem('dictado.newsSeen', '"2026-12b"'); localStorage.setItem('perezapp.license', l); localStorage.setItem('perezapp.device', d);
       localStorage.setItem('dictado.groqKey', JSON.stringify('gsk_PRUEBA_ABCDEFGHIJKLMNOPQRSTUV')); localStorage.setItem('dictado.model', JSON.stringify('groq'));
       localStorage.setItem('dictado.favs', JSON.stringify(favs)); localStorage.setItem('dictado.optAskAlways', JSON.stringify(mode !== 'off' && mode !== 'ai'));
       window.__srs = []; window.__spoken = []; window.__opened = []; window.open = (u) => { window.__opened.push(u); return {}; };

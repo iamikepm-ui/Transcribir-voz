@@ -12,7 +12,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? '  ✓ ' : '  ✗ ') + m)
     [360, 700, 740, 48], [384, 760, 832, 0]];
   for (const [w, h, sh, pad] of cases) for (const text of ['', 'Hola Marta, llego en diez minutos. ¿Quieres que pase a por pan?']) {
     const ctx = await b.newContext({ locale: 'es-ES', viewport: { width: w, height: h }, serviceWorkers: 'block', ...(sh ? { userAgent: AND } : {}) });
-    await ctx.addInitScript(([l, d, sh]) => { localStorage.setItem('dictado.welcomed', 'true'); localStorage.setItem('dictado.newsSeen', '"2026-12"'); localStorage.setItem('perezapp.license', l); localStorage.setItem('perezapp.device', d);
+    await ctx.addInitScript(([l, d, sh]) => { localStorage.setItem('dictado.welcomed', 'true'); localStorage.setItem('dictado.newsSeen', '"2026-12b"'); localStorage.setItem('perezapp.license', l); localStorage.setItem('perezapp.device', d);
       if (sh) Object.defineProperty(screen, 'height', { get: () => sh }); }, [K.good, dev, sh]);
     const p = await ctx.newPage(); const errs = []; p.on('pageerror', (e) => errs.push(e.message));
     await p.goto(`http://127.0.0.1:${PORT}/`); await p.waitForTimeout(1600);

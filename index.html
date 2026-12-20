@@ -915,7 +915,7 @@
       <button class="btn primary" id="licGo">Activar</button>
     </div>
     <a class="wpriv" href="privacidad.html" target="_blank" rel="noopener">Privacidad y condiciones</a>
-    <small class="wver">v2026.12.19-81</small>
+    <small class="wver">v2026.12.20-82</small>
   </div>
 </div>
 
@@ -979,10 +979,10 @@
     <h2><span>✨ Novedades</span> <button class="round" id="newsClose" aria-label="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></h2>
     <ul class="vclist">
       <li><b>📥 Te lee los mensajes que recibes</b><small>Responde al momento: «Dile que llego en diez minutos»</small></li>
-      <li><b>🌐 Castellano o Català con un toque</b><small>También por voz: «en catalán», «passa a castellà»</small></li>
+      <li><b>🧩 Tus frases con un atajo</b><small>Di «mi dirección» y se escribe entera. Con {fecha} y {hora}</small></li>
       <li><b>👆 Botones grandes para responder</b><small>Cuando pregunta «¿Lo envío?», toca Sí, No o el nombre</small></li>
       <li><b>🏠 «Llego a casa»</b><small>Guarda tu casa y el trabajo en Ajustes y calcula los minutos</small></li>
-      <li><b>👥 «Envíaselo a Marta y a Jordi»</b><small>El mismo mensaje a varias personas</small></li>
+      <li><b>📲 App Android: envía sin tocar</b><small>Di «sí» y WhatsApp lo manda solo. Se activa en Ajustes</small></li>
     </ul>
     <button class="btn primary" id="newsOk" style="width:100%;margin-top:14px">¡Entendido!</button>
   </div>
@@ -1199,7 +1199,7 @@
       <p>⚠️ Con el vehículo en marcha no manipules el móvil: usa la voz o el botón del casco, o detente en un lugar seguro. Respeta siempre las normas de tráfico.</p>
       <p>Consejo: menú ⋮ de Chrome → «Añadir a pantalla de inicio».</p>
       <p><a href="privacidad.html" target="_blank" rel="noopener">Privacidad y condiciones de uso</a></p>
-      <p style="opacity:.6">PerezApp v2026.12.19-81</p>
+      <p style="opacity:.6">PerezApp v2026.12.20-82</p>
     </div>
   </div>
 </div>
@@ -1207,9 +1207,9 @@
 <div class="toast" id="toast"></div>
 <div class="snack" id="snack" role="status"><span id="snackMsg"></span><button id="snackBtn">Deshacer</button></div>
 
-<script src="i18n.js?v=2026.12.19-81" defer></script>
-<script src="licencia.js?v=2026.12.19-81" defer></script>
-<script src="format.js?v=2026.12.19-81" defer></script>
+<script src="i18n.js?v=2026.12.20-82" defer></script>
+<script src="licencia.js?v=2026.12.20-82" defer></script>
+<script src="format.js?v=2026.12.20-82" defer></script>
 <script>
 // se ejecuta cuando ya se han cargado i18n.js, licencia.js y format.js (defer): la pantalla se pinta antes
 document.addEventListener('DOMContentLoaded', () => {
@@ -2853,7 +2853,7 @@ document.addEventListener('DOMContentLoaded', () => {
   $('hintVoice').onclick = $('vcOpen').onclick = () => { $('sheetRoot').classList.remove('open'); $('vcRoot').classList.add('open'); };
   $('vcClose').onclick = $('vcScrim').onclick = () => $('vcRoot').classList.remove('open');
   // novedades: una sola vez por actualización grande (quien instala por primera vez no las ve: ya es todo nuevo)
-  const NEWS_ID = '2026-12';
+  const NEWS_ID = '2026-12b';
   const closeNews = () => { $('newsRoot').classList.remove('open'); store.set('newsSeen', NEWS_ID); };
   $('newsClose').onclick = $('newsScrim').onclick = $('newsOk').onclick = closeNews;
   $('newsOpen').onclick = () => { $('sheetRoot').classList.remove('open'); $('newsRoot').classList.add('open'); };
@@ -3170,7 +3170,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   function getWorker() {
     if (worker) return worker;
-    worker = new Worker('worker.js?v=2026.12.19-81', { type: 'module' });
+    worker = new Worker('worker.js?v=2026.12.20-82', { type: 'module' });
     worker.onerror = () => { if (busy && !recording) { busy = false; setMic('idle'); bar.style.display = 'none'; setStatus('El modelo del móvil ha fallado. Prueba otra vez o usa la nube.', true); } };
     worker.onmessage = ({ data }) => {
       if (model() === 'groq' && !offlinePrep && data.kind !== 'tr' && /progress|ready|status/.test(data.type)) { bar.style.display = 'none'; return; }

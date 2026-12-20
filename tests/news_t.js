@@ -11,10 +11,10 @@ const K = JSON.parse(fs.readFileSync('wr/keys2.json')); const devRaw = K.device.
   ok('quien ya usaba la app ve las novedades', await open(p), 0); await p.screenshot({ path: 'out/x-news.png' });
   const li = await p.evaluate(() => document.querySelectorAll('#newsRoot li').length); ok('con 5 novedades', li === 5, li);
   await p.evaluate(() => document.getElementById('newsOk').click()); await p.waitForTimeout(400);
-  ok('«¡Entendido!» las cierra y lo recuerda', !(await open(p)) && (await p.evaluate(() => localStorage.getItem('dictado.newsSeen'))) === '"2026-12"', await open(p));
+  ok('«¡Entendido!» las cierra y lo recuerda', !(await open(p)) && (await p.evaluate(() => localStorage.getItem('dictado.newsSeen'))) === '"2026-12b"', await open(p));
   await p.reload(); await p.waitForTimeout(5500); ok('tras recargar no vuelven a salir', !(await open(p)), 0);
   await p.evaluate(() => document.getElementById('setBtn').click()); await p.waitForTimeout(500); await p.evaluate(() => document.getElementById('newsOpen').click()); await p.waitForTimeout(500);
   ok('desde Ajustes se pueden volver a abrir', await open(p), 0); ok('sin errores', !p.errs.length, p.errs); await p.context().close();
   p = await mk(false); await p.waitForTimeout(5500);
-  ok('quien instala por primera vez no las ve (y no se acumulan)', !(await open(p)) && (await p.evaluate(() => localStorage.getItem('dictado.newsSeen'))) === '"2026-12"', 0); await p.context().close();
+  ok('quien instala por primera vez no las ve (y no se acumulan)', !(await open(p)) && (await p.evaluate(() => localStorage.getItem('dictado.newsSeen'))) === '"2026-12b"', 0); await p.context().close();
   console.log(bad ? bad + ' FALLOS' : 'TODO OK'); await b.close(); })();
