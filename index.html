@@ -504,11 +504,8 @@
   @media (prefers-reduced-motion: reduce) { .seg .thumb::after { animation:none !important; } }
   .app > .bar2 { display:none; }
 
-  /* ===== carrusel sin fin de acciones ===== */
+  /* ===== fila de acciones ===== */
   .magic { -webkit-mask:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent); mask:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent); scroll-behavior:auto; touch-action:pan-x; padding:6px 2px; }
-  .magic.carousel button { transition:opacity .2s, filter .2s; will-change:transform; }
-  .magic.carousel button.mid { box-shadow:0 8px 22px color-mix(in srgb,var(--a1) 38%,transparent); }
-  .magic.carousel button.mid::before { opacity:1; }
 
   /* idioma del mensaje */
   .dayrow { align-self:center; display:flex; align-items:center; justify-content:center; flex-direction:column; gap:7px; width:100%; max-width:100%; box-sizing:border-box; }   /* el saludo arriba y el selector de idioma debajo */
@@ -805,9 +802,10 @@
   /* retoques */
   .magic button { display:inline-flex; align-items:center; gap:7px; background:var(--s1); border:1px solid var(--line); backdrop-filter:none; font-weight:650; }
   .magic button::before { display:none; } .magic button .ic { color:var(--acc); } .magic .lead .ic { color:inherit; }
-  .magic.carousel button.mid { box-shadow:none; background:var(--tint); border-color:transparent; }
   #status[data-st="ok"] { color:var(--acc); } [data-theme="light"] #status[data-st="rec"], [data-theme="light"] #status.err { color:#c4233f; } [data-theme="light"] #status[data-st="busy"], [data-theme="light"] .wcard2 b { color:#8f5600; }
 
+  .magic { --l:0px; --r:0px; overscroll-behavior-x:contain; -webkit-mask:linear-gradient(90deg,transparent,#000 var(--l),#000 calc(100% - var(--r)),transparent); mask:linear-gradient(90deg,transparent,#000 var(--l),#000 calc(100% - var(--r)),transparent); }
+  .magic.more-l { --l:36px; } .magic.more-r { --r:36px; }
   /* mandos: el micro manda */
   .dock { background:var(--s1); box-shadow:none; backdrop-filter:none; border-radius:28px; }
   [data-theme="light"] .dock { box-shadow:0 1px 2px rgba(17,27,33,.06); }
@@ -1039,7 +1037,7 @@
       <button class="btn primary" id="licGo">Activar</button>
     </div>
     <a class="wpriv" href="privacidad.html" target="_blank" rel="noopener">Privacidad y condiciones</a>
-    <small class="wver">v2026.12.22-83</small>
+    <small class="wver">v2026.12.22-84</small>
   </div>
 </div>
 
@@ -1328,7 +1326,7 @@
       <p>⚠️ Con el vehículo en marcha no manipules el móvil: usa la voz o el botón del casco, o detente en un lugar seguro. Respeta siempre las normas de tráfico.</p>
       <p>Consejo: menú ⋮ de Chrome → «Añadir a pantalla de inicio».</p>
       <p><a href="privacidad.html" target="_blank" rel="noopener">Privacidad y condiciones de uso</a></p>
-      <p style="opacity:.6">PerezApp v2026.12.22-83</p>
+      <p style="opacity:.6">PerezApp v2026.12.22-84</p>
     </div>
   </div>
 </div>
@@ -1336,9 +1334,9 @@
 <div class="toast" id="toast"></div>
 <div class="snack" id="snack" role="status"><span id="snackMsg"></span><button id="snackBtn">Deshacer</button></div>
 
-<script src="i18n.js?v=2026.12.22-83" defer></script>
-<script src="licencia.js?v=2026.12.22-83" defer></script>
-<script src="format.js?v=2026.12.22-83" defer></script>
+<script src="i18n.js?v=2026.12.22-84" defer></script>
+<script src="licencia.js?v=2026.12.22-84" defer></script>
+<script src="format.js?v=2026.12.22-84" defer></script>
 <script>
 // se ejecuta cuando ya se han cargado i18n.js, licencia.js y format.js (defer): la pantalla se pinta antes
 document.addEventListener('DOMContentLoaded', () => {
@@ -2232,59 +2230,11 @@ document.addEventListener('DOMContentLoaded', () => {
   showMagic();
 
   document.addEventListener('pointerdown', (e) => { if (navigator.vibrate && on('optBeep') && e.target.closest('button, a') && !e.target.closest('.mic')) navigator.vibrate(8); }, { passive: true });
-  // ---------- carrusel sin fin: avanza solo, se para al tocarlo y el del centro destaca ----------
-  (function carousel() {
-    const row = $('magic'), orig = [...row.children];
-    if (orig.length < 3) return;
-    row.classList.add('carousel');
-    let clones = [];
-    function build() {            // copia de los botones para que la vuelta no tenga final
-      clones.forEach((c) => c.remove()); clones = [];
-      for (const b of orig) {
-        const c = b.cloneNode(true); c.removeAttribute('id'); c.querySelectorAll('[id]').forEach((x) => x.removeAttribute('id'));
-        c.setAttribute('aria-hidden', 'true'); c.tabIndex = -1; c.onclick = (e) => { e.preventDefault(); b.click(); };
-        c.style.display = getComputedStyle(b).display === 'none' ? 'none' : '';
-        row.append(c); clones.push(c);
-      }
-    }
-    build();
-    let syncT = 0;
-    const mo = new MutationObserver(() => { clearTimeout(syncT); syncT = setTimeout(build, 60); });
-    for (const b of orig) mo.observe(b, { subtree: true, characterData: true, childList: true, attributes: true, attributeFilter: ['hidden'] });
-    const half = () => { const i = orig.findIndex((b) => b.offsetWidth > 0); return i < 0 || !clones[i] ? 0 : clones[i].offsetLeft - orig[i].offsetLeft; };
-    let paused = 0, last = performance.now(), pos = 0;
-    const hold = (ms) => { paused = performance.now() + ms; };
-    row.addEventListener('pointerdown', () => hold(4000), { passive: true });
-    row.addEventListener('touchstart', () => hold(4000), { passive: true });
-    row.addEventListener('wheel', () => hold(4000), { passive: true });
-    row.addEventListener('scroll', () => { if (performance.now() < paused) pos = row.scrollLeft; }, { passive: true });
-    let fN = 0;
-    function frame(now) {
-      if ((++fN & 1) || document.hidden || document.body.classList.contains('driving') || !row.offsetWidth) { requestAnimationFrame(frame); return; }   // 30 imágenes/s y parado cuando no se ve
-      const dt = Math.min(96, now - last); last = now;
-      clones.forEach((c, i) => { const want = orig[i].style.display === 'none' ? 'none' : ''; if (c.style.display !== want) c.style.display = want; });
-      const h = half();
-      if (h > 0) {
-        if (!reduce && now > paused && !document.hidden) { pos += dt * 0.028; row.scrollLeft = pos; }
-        if (row.scrollLeft >= h) { row.scrollLeft -= h; pos = row.scrollLeft; }
-        else if (row.scrollLeft <= 0 && now < paused) { row.scrollLeft += h; pos = row.scrollLeft; }
-        // efecto escaparate: el del centro grande y nítido, los de los bordes más pequeños
-        const box = row.getBoundingClientRect(), cx = box.left + box.width / 2;
-        let best = null, bd = 1e9;
-        for (const b of row.children) {
-          if (b.style.display === 'none' || !b.offsetWidth) continue;
-          const r = b.getBoundingClientRect(), d = Math.abs(r.left + r.width / 2 - cx) / (box.width / 2);
-          if (d > 1.4) continue;
-          const sc = 'scale(' + (1.06 - Math.min(d, 1) * 0.16).toFixed(2) + ')', op = (1 - Math.min(d, 1) * 0.35).toFixed(2);
-          if (b._sc !== sc) { b._sc = sc; b.style.transform = sc; }   // solo si cambia: menos trabajo para el móvil
-          if (b._op !== op) { b._op = op; b.style.opacity = op; }
-          if (d < bd) { bd = d; best = b; }
-        }
-        for (const b of row.children) if (b.classList.contains('mid') !== (b === best)) b.classList.toggle('mid', b === best);
-      }
-      requestAnimationFrame(frame);
-    }
-    requestAnimationFrame(frame);
+  // ---------- fila de retoques: quieta, se desliza con el dedo; el borde se difumina solo por donde quedan más ----------
+  (() => {
+    const row = $('magic'), mark = () => { row.classList.toggle('more-l', row.scrollLeft > 4); row.classList.toggle('more-r', row.scrollLeft + row.clientWidth < row.scrollWidth - 4); };
+    row.addEventListener('scroll', mark, { passive: true }); new ResizeObserver(mark).observe(row);
+    new MutationObserver(mark).observe(row, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['style'] }); mark();
   })();
 
   async function afterDictation(lastChunk) {
@@ -3300,7 +3250,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   function getWorker() {
     if (worker) return worker;
-    worker = new Worker('worker.js?v=2026.12.22-83', { type: 'module' });
+    worker = new Worker('worker.js?v=2026.12.22-84', { type: 'module' });
     worker.onerror = () => { if (busy && !recording) { busy = false; setMic('idle'); bar.style.display = 'none'; setStatus('El modelo del móvil ha fallado. Prueba otra vez o usa la nube.', true); } };
     worker.onmessage = ({ data }) => {
       if (model() === 'groq' && !offlinePrep && data.kind !== 'tr' && /progress|ready|status/.test(data.type)) { bar.style.display = 'none'; return; }
