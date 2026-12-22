@@ -626,6 +626,10 @@
     "No hay nada que enviar": ["No hi ha res per enviar", "Nothing to send", "Rien à envoyer", "Niente da inviare", "Nichts zu senden", "Não há nada para enviar"],
   };
 
+  // «✨ Corregir» también vale como «Corregir» (cuando el icono va aparte): se quita el emoji de la clave y de cada traducción
+  const EMO = /^(?:\p{Extended_Pictographic}\uFE0F?\s+)/u;
+  for (const k of Object.keys(T)) { const b = k.replace(EMO, ''); if (b !== k && !T[b]) T[b] = T[k].map((v) => v.replace(EMO, '')); }
+
   const LOCALES = { es: 'es-ES', ca: 'ca-ES', en: 'en-GB', fr: 'fr-FR', it: 'it-IT', de: 'de-DE', pt: 'pt-PT' };
   let ui = 'es';
   function pickUi(pref) {

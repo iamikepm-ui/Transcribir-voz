@@ -9,13 +9,15 @@
   if (/iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) document.querySelector('meta[name=viewport]').content += ', viewport-fit=cover';
 </script>
 <meta name="description" content="PerezApp: tú habla, que yo escribo. Dicta tus mensajes de WhatsApp sin faltas, en el coche o en la moto, con manos libres. En 7 idiomas.">
-<meta name="theme-color" content="#0b141a">
+<meta name="theme-color" content="#0b1216">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; worker-src 'self' blob: https://cdn.jsdelivr.net; connect-src 'self' blob: data: https://*.workers.dev https://api.groq.com https://cdn.jsdelivr.net https://huggingface.co https://*.huggingface.co https://*.hf.co; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'none'">
 <title>PerezApp</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="pz-icon-192.png">
 <link rel="apple-touch-icon" href="pz-apple-touch-icon.png">
+<link rel="preload" href="pz-figtree.woff2" as="font" type="font/woff2" crossorigin>
 <style>
+  @font-face { font-family:Figtree; src:url(pz-figtree.woff2) format('woff2'); font-weight:300 900; font-display:swap; }   /* letra propia (licencia OFL), incluida en la app: se ve igual en todos los móviles y sin cobertura */
   :root {
     --a1:#25d366; --a2:#00a884;                       /* acento (se cambia en Ajustes) */
     --bg:#0b141a; --bg2:#111b21; --panel:rgba(17,27,33,.72); --glass:rgba(255,255,255,.06); --glass2:rgba(255,255,255,.1);
@@ -32,22 +34,14 @@
     --chat:#efeae2; --doodle:rgba(17,27,33,.05); --shadow:0 12px 32px rgba(17,27,33,.12);
   }
   * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
-  html, body { margin:0; height:100%; background:var(--bg); color:var(--txt); font:16px/1.4 ui-rounded,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; overflow:hidden; transition:background .4s,color .4s; }
+  html, body { margin:0; height:100%; background:var(--bg); color:var(--txt); font:16px/1.4 Figtree,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; overflow:hidden; transition:background .4s,color .4s; }
   button, input, select, textarea { font:inherit; color:inherit; }
   button { cursor:pointer; }
   a { color:inherit; }
   svg { display:block; }
 
   /* fondo */
-  .aurora { position:fixed; inset:-20%; z-index:-2; overflow:hidden; filter:blur(80px); opacity:.35; pointer-events:none; }
-  [data-theme="light"] .aurora { opacity:.25; }
-  .aurora i { position:absolute; width:55vmax; height:55vmax; border-radius:50%; animation:float 24s ease-in-out infinite alternate; }
-  .aurora i:nth-child(1) { background:var(--a1); top:-25%; left:-15%; }
-  .aurora i:nth-child(2) { background:var(--a2); bottom:-30%; right:-25%; animation-duration:30s; animation-delay:-8s; }
-  .aurora i:nth-child(3) { background:#34b7f1; top:35%; left:40%; opacity:.4; animation-duration:36s; animation-delay:-14s; }
-  @keyframes float { 0%{transform:translate(0,0) scale(1)} 50%{transform:translate(6vmax,5vmax) scale(1.12)} 100%{transform:translate(-5vmax,8vmax) scale(.95)} }
-  #stars, #fx { position:fixed; inset:0; width:100%; height:100%; pointer-events:none; }
-  #stars { z-index:-1; opacity:.6; }
+  #fx { position:fixed; inset:0; width:100%; height:100%; pointer-events:none; }
   #fx { z-index:50; }
   @property --ang { syntax:'<angle>'; inherits:false; initial-value:0deg; }
   @keyframes turn { to { --ang:360deg; } }
@@ -91,10 +85,9 @@
   .scroll::-webkit-scrollbar { display:none; }
   .day { align-self:center; font-size:12px; font-weight:700; color:var(--soft); background:var(--panel); backdrop-filter:blur(10px); padding:5px 12px; border-radius:9px; box-shadow:0 1px 2px rgba(0,0,0,.15); white-space:nowrap; }
   .empty-hint { margin:auto; text-align:center; color:var(--mut); display:flex; flex-direction:column; align-items:center; gap:10px; padding:10px 20px; transition:opacity .3s; }
-  .empty-hint img { width:74px; height:74px; border-radius:22px; filter:drop-shadow(0 10px 24px color-mix(in srgb,var(--a1) 35%,transparent)); animation:bob 3.5s ease-in-out infinite; }
+  .empty-hint img { width:74px; height:74px; border-radius:22px; filter:drop-shadow(0 10px 24px color-mix(in srgb,var(--a1) 35%,transparent)); }
   .empty-hint b { color:var(--txt); font-size:17px; }
   .empty-hint span { font-size:13.5px; max-width:250px; }
-  @keyframes bob { 50% { transform:translateY(-6px) rotate(-3deg); } }
   .chat.has-text .empty-hint { display:none; }
 
   .bubble { position:relative; align-self:flex-end; width:fit-content; min-width:62%; max-width:92%; background:var(--bubble); color:var(--bubbleTxt); border-radius:16px 4px 16px 16px; padding:8px 10px 5px 12px; box-shadow:0 2px 6px rgba(0,0,0,.18); animation:pop-in .35s cubic-bezier(.2,1.2,.4,1) both; }
@@ -150,8 +143,6 @@
   .side:active .ico { transform:scale(.92); }
   #copy .ico { background:var(--glass); border:1px solid var(--line); backdrop-filter:blur(12px); color:var(--txt); }
   #wa .ico { background:linear-gradient(145deg,#4be88a,#1fae5b); color:#fff; box-shadow:0 10px 26px rgba(37,211,102,.4); }
-  #wa .ico::after { content:''; position:absolute; top:0; bottom:0; width:40%; left:-60%; background:linear-gradient(100deg,transparent,rgba(255,255,255,.5),transparent); transform:skewX(-20deg); animation:shine 5s ease-in-out infinite; }
-  @keyframes shine { 0%,70% { transform:translateX(0) skewX(-20deg); } 100% { transform:translateX(475%) skewX(-20deg); } }
   .waLabel { max-width:96px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .micbox { display:flex; flex-direction:column; align-items:center; }
   .mic-wrap { position:relative; width:136px; aspect-ratio:1; display:grid; place-items:center; }
@@ -321,7 +312,7 @@
   #reqMsg.ok { color:var(--a1); }
   .toast { position:fixed; left:50%; top:calc(env(safe-area-inset-top) + 12px); transform:translate(-50%,-24px); z-index:40; max-width:calc(100% - 32px); text-align:center; background:var(--ok); color:#03301d; font-weight:800; padding:11px 20px; border-radius:18px; line-height:1.35; opacity:0; transition:.3s cubic-bezier(.3,1.3,.5,1); pointer-events:none; box-shadow:0 12px 30px rgba(0,0,0,.35); }
   .toast.show { opacity:1; transform:translate(-50%,0); }
-  @media (prefers-reduced-motion: reduce) { .halo, .aurora i, #wa .ico::after, .app > *, .empty-hint img { animation:none !important; } }
+  @media (prefers-reduced-motion: reduce) { .halo, .app > *, .empty-hint img { animation:none !important; } }
   /* pantallas bajas: más compacto */
   @media (max-height:680px) { .mic-wrap { width:116px; } .side .ico { width:52px; height:52px; } .dest .d { height:34px; } .app { gap:6px; } .brand { font-size:19px; } .logo { width:36px; height:36px; } }
   @media (max-height:600px) { .dest span:not(.d) { display:none; } .mic-wrap { width:104px; } }
@@ -497,37 +488,20 @@
   /* enviado o copiado: destello verde */
   .bubble.sent { animation:sentglow .9s ease-out; }
   @keyframes sentglow { 0% { box-shadow:0 0 0 0 color-mix(in srgb,var(--a1) 70%,transparent); } 100% { box-shadow:0 0 0 16px transparent; } }
-  /* el nombre brilla */
-  .brand .name span { background-image:linear-gradient(90deg,var(--a1),#7dffb3,var(--a2),var(--a1)); background-size:300% 100%; animation:namesheen 6s ease-in-out 3; }
-  @keyframes namesheen { 50% { background-position:100% 0; } }
-  /* el logo de la cabecera respira */
-  .app > header .logo { animation:logobreath 4.5s ease-in-out infinite; }
-  @keyframes logobreath { 50% { transform:translateY(-1.5px) scale(1.04); } }
-  @media (prefers-reduced-motion: reduce) { .chat.rec .bubble::after, .chat.busy .bubble::after, .bubble.sent, .brand .name span, .app > header .logo { animation:none !important; } }
+  @media (prefers-reduced-motion: reduce) { .chat.rec .bubble::after, .chat.busy .bubble::after, .bubble.sent { animation:none !important; } }
 
-  /* ===== «wao»: aurora viva, ondas del micro, consola de cristal ===== */
-  .aurora { opacity:.55; filter:blur(70px); }
-  [data-theme="light"] .aurora { opacity:.32; }
-  .aurora i:nth-child(3) { opacity:.6; }
-  .aurora::before { content:''; position:absolute; width:46vmax; height:46vmax; border-radius:50%; background:#a46bff; top:52%; left:-22%; opacity:.4; animation:float 40s ease-in-out infinite alternate; animation-delay:-20s; }
-  /* ondas de sónar alrededor del micro (pantalla principal) */
-  .dock .mic-wrap::before, .dock .mic-wrap::after { content:''; position:absolute; width:66%; aspect-ratio:1; border-radius:50%; border:2px solid color-mix(in srgb,var(--a1) 75%,transparent); pointer-events:none; animation:ripple 3s cubic-bezier(.2,.6,.3,1) infinite; }
-  .dock .mic-wrap::after { animation-delay:1.5s; }
-  .dock .rec-on::before, .dock .rec-on::after { border-color:#ff5a7a; animation-duration:1.3s; }
-  .dock .busy-on::before, .dock .busy-on::after { animation:none; opacity:0; }
-  @keyframes ripple { from { transform:scale(1); opacity:.85; } to { transform:scale(1.8); opacity:0; } }
+  /* ===== consola de mandos ===== */
   /* consola de cristal con reflejo */
   .dock { position:relative; padding:8px 10px; border-radius:30px; border:1px solid var(--line);
           background:radial-gradient(120% 90% at 50% 0%, color-mix(in srgb,var(--a1) 16%,transparent), transparent 70%), var(--glass);
           box-shadow:inset 0 1px 0 rgba(255,255,255,.09), 0 18px 44px rgba(0,0,0,.28); backdrop-filter:blur(18px) saturate(1.4); -webkit-backdrop-filter:blur(18px) saturate(1.4); }
-  .dock::before { content:''; position:absolute; left:18%; right:18%; top:-1px; height:2px; border-radius:2px; background:linear-gradient(90deg, transparent, var(--a1), #7dffb3, var(--a1), transparent); opacity:.85; }
   [data-theme="light"] .dock { box-shadow:inset 0 1px 0 rgba(255,255,255,.7), 0 14px 34px rgba(0,0,0,.08); }
   /* destello en el selector de modo */
   .seg .thumb { overflow:hidden; }
   .seg .thumb::after { content:''; position:absolute; inset:0; background:linear-gradient(105deg, transparent 35%, rgba(255,255,255,.38) 50%, transparent 65%) no-repeat; background-size:260% 100%; animation:sheen 4s ease-in-out infinite; }
   /* destinos con reflejo de cristal */
   .dest .d { box-shadow:inset 0 1px 0 rgba(255,255,255,.08), 0 6px 16px rgba(0,0,0,.18); }
-  @media (prefers-reduced-motion: reduce) { .aurora::before, .dock .mic-wrap::before, .dock .mic-wrap::after, .seg .thumb::after { animation:none !important; } .dock .mic-wrap::before, .dock .mic-wrap::after { opacity:0; } }
+  @media (prefers-reduced-motion: reduce) { .seg .thumb::after { animation:none !important; } }
   .app > .bar2 { display:none; }
 
   /* ===== carrusel sin fin de acciones ===== */
@@ -786,11 +760,161 @@
   #wa .ico { box-shadow:inset 0 1px 0 rgba(255,255,255,.35), 0 10px 26px rgba(37,211,102,.42); }
   header .logo { filter:drop-shadow(0 4px 10px color-mix(in srgb,var(--a1) 40%,transparent)); }
   @media (min-height:760px) { .empty-hint img { width:84px; height:84px; border-radius:24px; } }
+  /* ===== SISTEMA VISUAL =====
+     Una sola cosa brilla en cada pantalla: el micro (o el botón principal). Lo demás va en superficies tranquilas.
+     --acc: acento legible como texto o icono · --s1/--s2: superficies · --tint: acento suave para lo elegido */
+  :root { --bg:#0b1216; --bg2:#121b20; --chat:#0e171c; --line:rgba(255,255,255,.08); --s1:#172228; --s2:#202d34; --acc:var(--a1); --tint:color-mix(in srgb,var(--a1) 17%,var(--s1)); --mut:#93a3ac; }
+  [data-theme="light"] { --bg:#f3f6f5; --bg2:#fff; --chat:#ebf1ee; --line:rgba(17,27,33,.1); --s1:#fff; --s2:#eaefed; --acc:color-mix(in srgb,var(--a1) 58%,#00140c); --tint:color-mix(in srgb,var(--a1) 17%,#fff); --mut:#53626a; }
+  body { background:radial-gradient(90% 46% at 50% 100%, color-mix(in srgb,var(--a2) 15%,transparent), transparent) var(--bg); }
+  .ic { width:19px; height:19px; flex:none; }
+  .pzapp, .brand .name span { background:none; -webkit-background-clip:border-box; background-clip:border-box; color:var(--acc); }
+  :focus-visible { outline:3px solid var(--acc); outline-offset:2px; }
+  .sheet:focus, .sheet:focus-visible, textarea:focus-visible { outline:none; }
+  .btn.primary, .snack button, .trialchip b, .magic .lead { background:var(--a1); color:#04210f; }
+  .btn.primary:active { filter:brightness(.93); }
+
+  /* cabecera */
+  .logo, header .logo { box-shadow:none; filter:none; }
+  .round, .app > header .round { background:var(--s1); border-color:var(--line); border-radius:16px; backdrop-filter:none; }
+  .round.drv, .app > header .round.drv { background:var(--tint); border-color:color-mix(in srgb,var(--a1) 35%,transparent); color:var(--acc); box-shadow:none; }
+  .shareic, .gloves .shareic { width:21px; height:21px; right:-6px; bottom:-5px; background:var(--s2); color:var(--acc); box-shadow:0 0 0 2.5px var(--bg); }
+  .shareic svg, .gloves .shareic svg { width:12px; height:12px; }
+
+  /* mensaje */
+  .chat { box-shadow:inset 0 0 0 1px var(--line); border-radius:24px; }
+  .chat.idle .empty-hint { background:color-mix(in srgb,var(--s1) 94%,transparent); border-color:var(--line); box-shadow:none; backdrop-filter:none; border-radius:20px; }
+  [data-theme="light"] .chat.idle .empty-hint { box-shadow:0 1px 2px rgba(17,27,33,.06); }
+  .empty-hint img { filter:none; }
+  .chat.idle .empty-hint > b { font-size:clamp(18px,6.2cqw,24px); letter-spacing:-.02em; }
+  .chat.idle .hintrow .hintwrite { display:flex; align-items:center; justify-content:center; gap:8px; background:var(--s2); border-color:transparent; border-radius:14px; box-shadow:none; }
+  .hintwrite .ic { color:var(--acc); }
+  .topick .pk { background:transparent; }
+  .bubble { border-radius:20px 6px 20px 20px; padding:12px 12px 8px 14px; box-shadow:none; }
+  .bubble::before { display:none; } .bubble::after { border-radius:23px 9px 23px 23px; } .bubble, .chat:not(.has-text) .bubble { width:100%; }
+  .bmeta .chip { background:rgba(0,0,0,.14); color:color-mix(in srgb,var(--bubbleTxt) 82%,transparent); }
+  [data-theme="light"] .bmeta .chip { background:rgba(255,255,255,.55); }
+  .listen, .wcard2 { background:var(--s1); box-shadow:none; backdrop-filter:none; }
+  .listen { border-color:color-mix(in srgb,var(--rec) 40%,transparent); }
+
+  /* lo elegido (idioma, pestañas): acento suave, para no competir con el botón principal */
+  .langseg { padding:4px; background:var(--s2); border-color:transparent; backdrop-filter:none; }
+  .langseg button.on, .htabs button.on, .ltabs button.on { background:color-mix(in srgb,var(--a1) 26%,var(--s1)); color:var(--txt); box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--a1) 55%,transparent); }
+  .htabs, .ltabs { background:var(--s2); border-color:transparent; }
+  .htabs button { display:flex; align-items:center; justify-content:center; gap:7px; }
+
+  /* retoques */
+  .magic button { display:inline-flex; align-items:center; gap:7px; background:var(--s1); border:1px solid var(--line); backdrop-filter:none; font-weight:650; }
+  .magic button::before { display:none; } .magic button .ic { color:var(--acc); } .magic .lead .ic { color:inherit; }
+  .magic.carousel button.mid { box-shadow:none; background:var(--tint); border-color:transparent; }
+  #status[data-st="ok"] { color:var(--acc); } [data-theme="light"] #status[data-st="rec"], [data-theme="light"] #status.err { color:#c4233f; } [data-theme="light"] #status[data-st="busy"], [data-theme="light"] .wcard2 b { color:#8f5600; }
+
+  /* mandos: el micro manda */
+  .dock { background:var(--s1); box-shadow:none; backdrop-filter:none; border-radius:28px; }
+  [data-theme="light"] .dock { box-shadow:0 1px 2px rgba(17,27,33,.06); }
+  .mic-wrap, .gloves .mic-wrap { width:min(122px,15.5dvh); }
+  .mic-wrap canvas { inset:-20%; width:140%; height:140%; }
+  .mic { width:80%; background:linear-gradient(180deg, color-mix(in srgb,#fff 14%,var(--a1)), var(--a1) 50%, color-mix(in srgb,var(--a2) 45%,var(--a1))); box-shadow:0 8px 22px color-mix(in srgb,var(--a1) 30%,transparent); color:#04210f; }
+  .mic::before { display:none; }
+  .mic svg { width:42%; height:42%; }
+  .mic.rec { background:linear-gradient(180deg,#ff6b85,#ec3558); box-shadow:0 8px 26px rgba(255,77,109,.4); color:#fff; }
+  .mic.busy { background:var(--s2); color:var(--txt); }
+  .halo { width:84%; opacity:.28; } .rec-on .halo { opacity:.5; }
+  .chat.rec.eng-whisper ~ .dock #timer, .chat.rec:not(.has-text):not(.heard) ~ .dock #timer { display:none; }   /* el tiempo ya se ve en «Te escucho» */
+  .side { color:var(--txt); }
+  #copy .ico, [data-theme="light"] #copy .ico { background:var(--s2); border-color:transparent; box-shadow:none; }
+  #wa .ico { background:#1fbf5c; box-shadow:none; }
+  .dest .d { background:var(--s1); border-color:var(--line); box-shadow:none; backdrop-filter:none; }
+  .dest a, .dest button, .gloves .dest a, .gloves .dest button { font-size:11.5px; font-weight:650; }
+
+  /* paneles: título y cierre siempre a la vista */
+  .scrim { background:rgba(4,9,12,.62); backdrop-filter:none; }
+  .sheet { padding-top:0; border:0; scrollbar-width:none; overscroll-behavior:contain; }
+  .sheet::-webkit-scrollbar { display:none; }
+  .grab { background:color-mix(in srgb,var(--mut) 45%,transparent); width:38px; height:4px; margin-top:0; position:relative; top:12px; z-index:5; }
+  .sheet h2, .shead { box-shadow:0 -3px 0 var(--bg2); } .shead h2 { box-shadow:none; }
+  .sheet h2 { justify-content:flex-start; gap:10px; position:sticky; top:0; z-index:4; margin:0 -18px 6px; padding:12px 18px 8px; background:var(--bg2); font-size:21px; }
+  .sheet h2 .round, .gloves .sheet h2 .round { margin-left:auto; width:48px; height:48px; border-radius:50%; background:var(--s2); border-color:transparent; }
+  .gloves .sheet h2 .round { width:54px; height:54px; }
+  .sheet h2 .round svg { width:21px; height:21px; } .sheet h2 .ic { width:24px; height:24px; color:var(--acc); }
+  .shead { position:sticky; top:0; z-index:4; margin:0 -18px 12px; background:var(--bg2); border-bottom:1px solid var(--line); }
+  .shead h2 { position:static; margin:0; }
+  .snav { display:flex; gap:6px; overflow-x:auto; padding:2px 18px 10px; scrollbar-width:none; } .snav::-webkit-scrollbar { display:none; }
+  .snav button { flex:none; min-height:42px; padding:6px 14px; border:0; border-radius:999px; background:transparent; color:var(--mut); font-size:14.5px; font-weight:700; white-space:nowrap; }
+  .snav button.on { background:var(--tint); color:var(--txt); }
+  .gloves .snav button { min-height:48px; font-size:15.5px; }
+  .sheet h3 { text-transform:none; letter-spacing:-.01em; font-size:16.5px; font-weight:750; color:var(--txt); margin:26px 2px 10px; }
+  .group, .vclist li, .hist li, .phlist button, .langs button, .statscard > div, .installcard { background:var(--s1); border-color:var(--line); }
+  [data-theme="light"] .group, [data-theme="light"] .vclist li, [data-theme="light"] .hist li, [data-theme="light"] .phlist button, [data-theme="light"] .langs button { background:#f7f9f8; }
+  .group { border-radius:20px; }
+  .opt { padding:13px 16px; }
+  .opt .lbl small { font-size:13px; line-height:1.38; margin-top:3px; text-wrap:pretty; }
+  .opt .btn.primary, .tour .btn.primary { background:var(--tint); color:var(--txt); font-weight:750; padding:12px 16px; min-height:46px; } .tour .btn .ic { color:var(--acc); }
+  .sharecard { background:var(--tint); border-color:transparent; padding:12px 14px; }
+  .switch span { background:color-mix(in srgb,var(--mut) 42%,transparent); }
+  .switch input:checked + span { background:var(--a1); }
+  .switch input:focus-visible + span { outline:3px solid var(--acc); outline-offset:2px; }
+  .opt select, .opt input[type=text], .opt input[type=tel], .opt input[type=password], .opt.col textarea, .lfield, #licInput, .histq { background-color:var(--s2); border-color:transparent; border-radius:12px; }
+  [data-theme="light"] .opt select, [data-theme="light"] .opt input:not([type=range]), [data-theme="light"] .opt.col textarea { background-color:#fff; border-color:var(--line); }
+  .opt select { -webkit-appearance:none; appearance:none; min-height:44px; padding-right:32px; text-overflow:ellipsis; background-repeat:no-repeat; background-position:right 10px center; background-size:16px;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2389999f' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); }
+  .opt select option { background:var(--bg2); color:var(--txt); }
+  input[type=range] { -webkit-appearance:none; appearance:none; height:34px; background:none; }
+  input[type=range]::-webkit-slider-runnable-track { height:6px; border-radius:3px; background:color-mix(in srgb,var(--mut) 42%,transparent); }
+  input[type=range]::-webkit-slider-thumb { -webkit-appearance:none; width:26px; height:26px; margin-top:-10px; border-radius:50%; background:var(--a1); border:3px solid var(--bg2); box-shadow:0 0 0 1px var(--line); }
+  input[type=range]::-moz-range-track { height:6px; border-radius:3px; background:color-mix(in srgb,var(--mut) 42%,transparent); }
+  input[type=range]::-moz-range-thumb { width:22px; height:22px; border-radius:50%; background:var(--a1); border:3px solid var(--bg2); }
+  .statscard b { background:none; color:var(--acc); }
+  .langs button b { background:var(--tint); color:var(--acc); }
+  #lgList button.on { border-color:transparent; background:var(--tint); box-shadow:inset 0 0 0 2px var(--a1); }
+  .hist li:not(.empty) { border-radius:18px; flex-wrap:wrap; gap:2px 4px; padding:13px 14px 6px; } .hist li:not(.empty) .t { flex:1 1 100%; font-size:16px; line-height:1.38; } .hist .t small { display:block; margin-top:3px; font-size:12.5px; } .hist li .t + .chip { margin-left:auto; } .hist li .chip { color:var(--acc); }
+  .hist .empty { text-align:center; padding:26px 20px 18px; display:block; }
+  .wlist b { background:var(--tint); border-color:transparent; color:var(--acc); width:36px; height:36px; border-radius:12px; } .wlist li { align-items:center; gap:12px; }
+  .wlogo { box-shadow:none; } .wcard { box-shadow:none; }
+  .ltrial { background:var(--tint); border-color:transparent; } .ltrial .btn { box-shadow:none; }
+  .lplans button { background:var(--s1); } .lplans button[aria-pressed="true"] { background:var(--tint); }
+  .lplans button i { background:var(--a1); }
+  [data-theme="light"] .wsafe b { color:#9a5b00; }
+  .danger { color:#ff7a90; } [data-theme="light"] .danger, [data-theme="light"] .hist li .chip.hdel, [data-theme="light"] .btn.ghost.histall { color:#c4233f; }
+
+  #askBtns button { background:var(--s2); border-color:transparent; } #askBtns button.yes { background:var(--a1); } #askBtns button.no { color:var(--soft); }
+  /* a quién: retratos grandes, fáciles de acertar */
+  .chat.idle .empty-hint:not(.tight) .topick { gap:4px; margin-top:0; }
+  .chat.idle .empty-hint:not(.tight) .topick .pk { flex:1 1 0; max-width:110px; flex-direction:column; gap:6px; padding:8px 4px; border:0; border-radius:18px; font-size:14.5px; }
+  .chat.idle .empty-hint:not(.tight) .topick .pk .av { width:52px; height:52px; font-size:20px; box-shadow:none; }
+  .chat.idle .empty-hint:not(.tight) .topick .pk.on { background:var(--tint); box-shadow:inset 0 0 0 2px var(--a1); }
+  .chat.idle .empty-hint:not(.tight) .topick .pk.add { max-width:none; }
+  @container chatbox (min-height:440px) { .chat.idle .empty-hint:not(.tight) > img { width:clamp(64px,16cqh,88px); } }
+  /* grabando: el micro se convierte en un botón de parar, y la voz se ve grande */
+  .mic.rec svg { display:none; }
+  .mic.rec::before { display:block; content:''; position:static; inset:auto; width:27%; aspect-ratio:1; border-radius:24%; background:#fff; margin-bottom:5px; animation:stopin .28s cubic-bezier(.2,1.4,.4,1) both; }
+  @keyframes stopin { from { transform:scale(.3) rotate(-45deg); opacity:0; } }
+  .chat:not(.has-text) .listen { width:100%; padding:22px 18px 18px; gap:12px; } .chat:not(.has-text) .listen #lwave { height:min(96px,22cqh); min-height:44px; }
+  .chat:not(.has-text) .lhead { font-size:20px; } .chat:not(.has-text) .listen small { font-size:14.5px; }
+  .chat { transition:box-shadow .3s; } .chat.rec { box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--rec) 45%,transparent); }
+  /* tacto: todo responde igual al pulsar */
+  .round, .btn, .langseg button, .magic button, .hintwrite, .pk, .phlist button, .langs button, .dphr button, .dbtn, .snav button { transition:transform .16s cubic-bezier(.2,.9,.3,1), background-color .2s, filter .2s; }
+  .btn:active, .dphr button:active, .langs button:active { transform:scale(.975); }
+  .sheet.drag { transition:none !important; }
+  @media (prefers-reduced-motion: reduce) { .mic.rec::before { animation:none; } }
+
+  /* modo conducción: contraste máximo y nada de adorno */
+  .drive { background:radial-gradient(110% 60% at 50% 100%, color-mix(in srgb,var(--a2) 24%,#060b0e), #060b0e 75%); }
+  [data-theme="light"] .drive { background:radial-gradient(110% 60% at 50% 100%, color-mix(in srgb,var(--a1) 20%,#fff), #f5f8f7 75%); }
+  .drive .round, .gloves .drive .round { width:60px; height:60px; border-radius:50%; }
+  .drive .langseg { background:rgba(255,255,255,.08); } [data-theme="light"] .drive .langseg { background:rgba(0,0,0,.06); }
+  .drive .langseg button.on { background:color-mix(in srgb,var(--a1) 30%,transparent); color:inherit; } .drive .langseg button { color:inherit; }
+  .drive .dguide { font-size:clamp(15px,4.3vw,19px); gap:11px; } .drive .dguide li::before { background:color-mix(in srgb,var(--a1) 28%,transparent); color:inherit; width:30px; height:30px; }
+  .drive .btn.wa { background:var(--wa); }
+  .drive .dact.off .dphr { padding-bottom:18px; scrollbar-width:none; -webkit-mask:linear-gradient(#000 78%,transparent); mask:linear-gradient(#000 78%,transparent); }
+  .dphr button { background:rgba(255,255,255,.08); border-color:transparent; font-weight:650; }
+  @media (max-height:780px) and (orientation:portrait) { .drive .dguide { font-size:14.5px; gap:6px; line-height:1.15; } .drive .dguide li::before { width:25px; height:25px; font-size:13px; } }
+  @media (max-width:350px) { .app > header { gap:6px; } .brand, .brandbtn { gap:9px; font-size:17px; } .app > header .round, .gloves .app > header .round { width:46px; height:46px; } .sheet h2 { font-size:19px; } }
+  /* horizontal, en el soporte del coche: micro grande */
+  @media (orientation:landscape) and (max-height:600px) { .app > .dock .mic-wrap, .gloves .app > .dock .mic-wrap { width:min(150px,38dvh); } .app > .dock { padding:8px 10px; } }
 </style>
 </head>
 <body>
-<div class="aurora"><i></i><i></i><i></i></div>
-<canvas id="stars" aria-hidden="true"></canvas>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="i-bolt" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4.5 13.5H11L10 22l8.5-11.5H12L13 2Z"/></symbol><symbol id="i-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21.5S19 15.3 19 9.5a7 7 0 0 0-14 0c0 5.8 7 12 7 12Z"/><circle cx="12" cy="9.5" r="2.5"/></symbol><symbol id="i-spark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m11 3.5 2 5.3 5.3 2-5.3 2-2 5.3-2-5.3-5.3-2 5.3-2 2-5.3Z"/><path d="M19 15.5v5M16.5 18h5"/></symbol><symbol id="i-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3Z"/></symbol><symbol id="i-case" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2.5"/><path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7M3 12.5h18"/></symbol><symbol id="i-heart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.5S3.5 15.6 3.5 9.4A4.7 4.7 0 0 1 12 6.7a4.7 4.7 0 0 1 8.5 2.7c0 6.2-8.5 11.1-8.5 11.1Z"/></symbol><symbol id="i-cut" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.1 15.9M14.5 14.5 20 20M8.1 8.1 12 12"/></symbol><symbol id="i-smile" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8.3 14.3s1.3 2 3.7 2 3.7-2 3.7-2M9 9.5h.01M15 9.5h.01"/></symbol><symbol id="i-lines" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h10M4 17h13"/></symbol><symbol id="i-pen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></symbol><symbol id="i-talk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-12.3 7.4L3.5 20.5l1.6-4.9A8.4 8.4 0 1 1 21 11.5Z"/><path d="M9 10v3M12.5 8.5v6M16 10v3"/></symbol><symbol id="i-chat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-12.3 7.4L3.5 20.5l1.6-4.9A8.4 8.4 0 1 1 21 11.5Z"/></symbol><symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></symbol><symbol id="i-flag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4h13l-3 4.5 3 4.5H5"/></symbol><symbol id="i-note" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3.5h10l4 4v13H5Z"/><path d="M9 11h6M9 15h4"/></symbol><symbol id="i-mic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></symbol><symbol id="i-send" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 3 10.5 13.5M21 3l-6.5 18-4-7.5L3 9.5Z"/></symbol><symbol id="i-wheel" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/><path d="M12 14.5V21M3.2 11h6.3M14.5 11h6.3"/></symbol><symbol id="i-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="8" r="4"/><path d="M3 20.5c.5-4 3.3-6 7-6s6.5 2 7 6M19 8v6M16 11h6"/></symbol><symbol id="i-gift" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11h16v9.5H4ZM3 7.5h18V11H3ZM12 7.5v13M12 7.5S7 8 7 5.2C7 2.7 11 2.5 12 7.5Zm0 0S17 8 17 5.2c0-2.5-4-2.7-5 2.3Z"/></symbol></defs></svg>
 <canvas id="fx" aria-hidden="true"></canvas>
 <div id="splash"><div class="in"><div class="ring"><img class="logo" src="logo.svg" alt=""></div><b><span class="pzname">Perez<span class="pzapp">App</span></span></b><small>Tú habla, que yo escribo</small></div></div>
 
@@ -817,7 +941,7 @@
   <div class="chat" id="chat">
     <div class="scroll" id="scroll">
       <div class="dayrow"><div class="day" id="sub"></div><div class="langseg" role="group" aria-label="Idioma del mensaje"><button data-l="es">Castellano</button><button data-l="ca">Català</button><button data-l="more" id="langPill" aria-label="Otros idiomas" title="Otros idiomas">⋯</button></div></div>
-      <div class="empty-hint" id="hint"><img src="logo.svg" alt=""><b>Pulsa el micro y habla</b><span>Tu mensaje aparecerá aquí, bien escrito y listo para enviar.</span><div class="hintrow"><button class="hintwrite" id="hintWrite">✏️ <span>Escribir</span></button><button class="hintwrite" id="hintVoice">🗣️ <span>Qué puedo decir</span></button></div><div class="topick" id="toPick" hidden role="group" aria-label="Destinatarios habituales"></div><button class="trialchip" id="trialChip" hidden></button></div>
+      <div class="empty-hint" id="hint"><img src="logo.svg" alt=""><b>Pulsa el micro y habla</b><span>Tu mensaje aparecerá aquí, bien escrito y listo para enviar.</span><div class="hintrow"><button class="hintwrite" id="hintWrite"><svg class="ic" aria-hidden="true"><use href="#i-pen"/></svg><span>Escribir</span></button><button class="hintwrite" id="hintVoice"><svg class="ic" aria-hidden="true"><use href="#i-talk"/></svg><span>Qué puedo decir</span></button></div><div class="topick" id="toPick" hidden role="group" aria-label="Destinatarios habituales"></div><button class="trialchip" id="trialChip" hidden></button></div>
       <div class="bubble paper" id="bubble">
         <div class="tochip" id="toChip" hidden><span class="av" id="toAv"></span><span id="toName"></span><button id="toClear" aria-label="Quitar destinatario" title="Quitar destinatario">✕</button></div>
         <textarea id="text" rows="1" placeholder="Escribe o dicta…"></textarea>
@@ -843,16 +967,16 @@
   </div>
 
   <div class="magic" id="magic" role="group" aria-label="Retocar con IA">
-    <button class="lead" id="magicSetup">✨ Activa la IA gratis</button>
-    <button id="phBtn">⚡ Frases</button>
-    <button id="locBtn">📍 Ubicación</button>
-    <button data-act="fix">✨ Corregir</button>
-    <button id="translate">🌐 <span id="trLabel">Traducir</span></button>
-    <button data-act="formal">👔 Formal</button>
-    <button data-act="warm">🤗 Cercano</button>
-    <button data-act="short">✂️ Corto</button>
-    <button data-act="emoji">😊 Emojis</button>
-    <button data-act="clear">🧹 Más claro</button>
+    <button class="lead" id="magicSetup"><svg class="ic" aria-hidden="true"><use href="#i-spark"/></svg><span>Activa la IA gratis</span></button>
+    <button id="phBtn"><svg class="ic" aria-hidden="true"><use href="#i-bolt"/></svg><span>Frases</span></button>
+    <button id="locBtn"><svg class="ic" aria-hidden="true"><use href="#i-pin"/></svg><span>Ubicación</span></button>
+    <button data-act="fix"><svg class="ic" aria-hidden="true"><use href="#i-spark"/></svg><span>Corregir</span></button>
+    <button id="translate"><svg class="ic" aria-hidden="true"><use href="#i-globe"/></svg><span id="trLabel">Traducir</span></button>
+    <button data-act="formal"><svg class="ic" aria-hidden="true"><use href="#i-case"/></svg><span>Formal</span></button>
+    <button data-act="warm"><svg class="ic" aria-hidden="true"><use href="#i-heart"/></svg><span>Cercano</span></button>
+    <button data-act="short"><svg class="ic" aria-hidden="true"><use href="#i-cut"/></svg><span>Corto</span></button>
+    <button data-act="emoji"><svg class="ic" aria-hidden="true"><use href="#i-smile"/></svg><span>Emojis</span></button>
+    <button data-act="clear"><svg class="ic" aria-hidden="true"><use href="#i-lines"/></svg><span>Más claro</span></button>
   </div>
 
   <div id="status" aria-live="polite">Pulsa el micrófono y habla</div>
@@ -889,7 +1013,7 @@
     <h2>Activa <span class="pzname">Perez<span class="pzapp">App</span></span></h2>
     <p class="wref" id="lockRef" hidden></p>
     <div class="ltrial" id="trialBox" hidden>
-      <button class="btn primary" id="trialGo">🎁 <span id="trialGoTxt">Pruébala gratis 7 días</span></button>
+      <button class="btn primary" id="trialGo"><svg class="ic" aria-hidden="true"><use href="#i-gift"/></svg><span id="trialGoTxt">Pruébala gratis 7 días</span></button>
       <small>Sin pagar y sin dar tus datos. Dictado con el reconocimiento de Google; la IA y la nube de PerezApp vienen con tu clave.</small>
     </div>
     <p class="lwhy" id="lockWhy" hidden></p>
@@ -915,7 +1039,7 @@
       <button class="btn primary" id="licGo">Activar</button>
     </div>
     <a class="wpriv" href="privacidad.html" target="_blank" rel="noopener">Privacidad y condiciones</a>
-    <small class="wver">v2026.12.20-82</small>
+    <small class="wver">v2026.12.22-83</small>
   </div>
 </div>
 
@@ -926,10 +1050,10 @@
     <h2>Bienvenido a <span class="pzname">Perez<span class="pzapp">App</span></span></h2>
     <p class="wsub">Tú habla, que yo escribo.</p>
     <ul class="wlist">
-      <li><b>🎤</b><span>Dicta tus mensajes en 7 idiomas y salen bien escritos.</span></li>
-      <li><b>✨</b><span>La IA corrige, ordena el saludo y la despedida, y los retoca.</span></li>
-      <li><b>📤</b><span>Envíalos a WhatsApp, Telegram, SMS, correo o cualquier app.</span></li>
-      <li><b>🏍️</b><span>Manos libres: te lee el mensaje y lo envías diciendo «sí». En el coche o en la moto, con guantes.</span></li>
+      <li><b><svg class="ic" aria-hidden="true"><use href="#i-mic"/></svg></b><span>Dicta tus mensajes en 7 idiomas y salen bien escritos.</span></li>
+      <li><b><svg class="ic" aria-hidden="true"><use href="#i-spark"/></svg></b><span>La IA corrige, ordena el saludo y la despedida, y los retoca.</span></li>
+      <li><b><svg class="ic" aria-hidden="true"><use href="#i-send"/></svg></b><span>Envíalos a WhatsApp, Telegram, SMS, correo o cualquier app.</span></li>
+      <li><b><svg class="ic" aria-hidden="true"><use href="#i-wheel"/></svg></b><span>Manos libres: te lee el mensaje y lo envías diciendo «sí». En el coche o en la moto, con guantes.</span></li>
     </ul>
     <div class="wsafe"><b>⚠️ Seguridad al volante</b>Con el vehículo en marcha no toques el móvil: usa la voz («enviar», «borrar todo»…), el botón del casco o detente en un lugar seguro. Respeta siempre las normas de tráfico.</div>
     <button class="btn primary" id="welcomeOk">Entendido, ¡a dictar!</button>
@@ -943,7 +1067,7 @@
   <div class="scrim" id="trScrim"></div>
   <div class="sheet" role="dialog" aria-label="Traducir a…">
     <div class="grab"></div>
-    <h2>🌐 <span>Traducir a…</span> <button class="round" id="trClose" aria-label="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></h2>
+    <h2><svg class="ic" aria-hidden="true"><use href="#i-globe"/></svg><span>Traducir a…</span> <button class="round" id="trClose" aria-label="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></h2>
     <div class="langs" id="trList"></div>
   </div>
 </div>
@@ -953,7 +1077,7 @@
   <div class="scrim" id="phScrim"></div>
   <div class="sheet" role="dialog" aria-label="Frases rápidas">
     <div class="grab"></div>
-    <h2><span>⚡ Frases rápidas</span> <button class="round" id="phClose" aria-label="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></h2>
+    <h2><svg class="ic" aria-hidden="true"><use href="#i-bolt"/></svg><span>Frases rápidas</span> <button class="round" id="phClose" aria-label="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></h2>
     <p class="phhint">Toca una para añadirla al mensaje. Puedes cambiarlas en Ajustes.</p>
     <div class="phlist" id="phList"></div>
   </div>
@@ -964,7 +1088,7 @@
   <div class="scrim" id="lgScrim"></div>
   <div class="sheet" role="dialog" aria-label="Idioma del mensaje">
     <div class="grab"></div>
-    <h2><span>🗣️ Idioma del mensaje</span> <button class="round" id="lgClose" aria-label="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></h2>
+    <h2><svg class="ic" aria-hidden="true"><use href="#i-globe"/></svg><span>Idioma del mensaje</span> <button class="round" id="lgClose" aria-label="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></h2>
     <p class="phhint">En qué idioma vas a hablar. «Automático» lo detecta solo.</p>
     <div class="langs" id="lgList"></div>
   </div>
@@ -976,7 +1100,7 @@
   <div class="scrim" id="newsScrim"></div>
   <div class="sheet" role="dialog" aria-label="Novedades">
     <div class="grab"></div>
-    <h2><span>✨ Novedades</span> <button class="round" id="newsClose" aria-label="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></h2>
+    <h2><svg class="ic" aria-hidden="true"><use href="#i-spark"/></svg><span>Novedades</span> <button class="round" id="newsClose" aria-label="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></h2>
     <ul class="vclist">
       <li><b>📥 Te lee los mensajes que recibes</b><small>Responde al momento: «Dile que llego en diez minutos»</small></li>
       <li><b>🧩 Tus frases con un atajo</b><small>Di «mi dirección» y se escribe entera. Con {fecha} y {hora}</small></li>
@@ -992,7 +1116,7 @@
   <div class="scrim" id="vcScrim"></div>
   <div class="sheet" role="dialog" aria-label="Qué puedo decir">
     <div class="grab"></div>
-    <h2><span>🗣️ Qué puedo decir</span> <button class="round" id="vcClose" aria-label="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></h2>
+    <h2><svg class="ic" aria-hidden="true"><use href="#i-talk"/></svg><span>Qué puedo decir</span> <button class="round" id="vcClose" aria-label="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></h2>
     <p class="phhint">Pulsa el micro y dilo con naturalidad. Los nombres tienen que estar en Ajustes → Mis contactos.</p>
     <ul class="vclist">
       <li><b>«Dile a Marta que llego en diez minutos»</b><small>Escribe el mensaje para Marta y te pregunta si se lo envía</small></li>
@@ -1031,13 +1155,13 @@
   <div class="scrim" id="tourScrim"></div>
   <div class="sheet" role="dialog" aria-label="Primeros pasos">
     <div class="grab"></div>
-    <h2><span>🚀 Primeros pasos</span> <button class="round" id="tourClose" aria-label="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></h2>
+    <h2><svg class="ic" aria-hidden="true"><use href="#i-flag"/></svg><span>Primeros pasos</span> <button class="round" id="tourClose" aria-label="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></h2>
     <ul class="vclist tour">
-      <li><div><b>1 · Añade a quién escribes</b><small>Con sus números, la app puede enviar por voz</small></div><button class="btn small primary" id="tourFavs">👤 Añadir</button></li>
-      <li><div><b>2 · Dicta con el nombre delante</b><small>Pulsa el micro y di: «Dile a Marta que llego en diez minutos»</small></div><button class="btn small primary" id="tourTry">🎤 Probar</button></li>
-      <li><div><b>3 · En el coche o la moto</b><small>Pantalla grande, te lee el mensaje y pregunta si lo envía</small></div><button class="btn small primary" id="tourDrive">🚗 Abrir</button></li>
+      <li><div><b>1 · Añade a quién escribes</b><small>Con sus números, la app puede enviar por voz</small></div><button class="btn small primary" id="tourFavs"><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg><span>Añadir</span></button></li>
+      <li><div><b>2 · Dicta con el nombre delante</b><small>Pulsa el micro y di: «Dile a Marta que llego en diez minutos»</small></div><button class="btn small primary" id="tourTry"><svg class="ic" aria-hidden="true"><use href="#i-mic"/></svg><span>Probar</span></button></li>
+      <li><div><b>3 · En el coche o la moto</b><small>Pantalla grande, te lee el mensaje y pregunta si lo envía</small></div><button class="btn small primary" id="tourDrive"><svg class="ic" aria-hidden="true"><use href="#i-wheel"/></svg><span>Abrir</span></button></li>
     </ul>
-    <button class="btn ghost" id="tourOk" style="width:100%;margin-top:14px">¡Entendido!</button>
+    <button class="btn primary" id="tourOk" style="width:100%;margin-top:14px">¡Entendido!</button>
   </div>
 </div>
 
@@ -1048,8 +1172,8 @@
   <div class="scrim" id="histScrim"></div>
   <div class="sheet" role="dialog" aria-label="Mensajes recientes">
     <div class="grab"></div>
-    <h2>🕘 Mensajes recientes <button class="round" id="histClose" aria-label="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></h2>
-    <div class="htabs" role="tablist"><button role="tab" id="tabMsgs" class="on" aria-selected="true">💬 <span>Mensajes</span></button><button role="tab" id="tabNotes" aria-selected="false">📝 <span>Notas</span> <b id="notesN"></b></button></div>
+    <h2><svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg><span>Mensajes recientes</span> <button class="round" id="histClose" aria-label="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></h2>
+    <div class="htabs" role="tablist"><button role="tab" id="tabMsgs" class="on" aria-selected="true"><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg><span>Mensajes</span></button><button role="tab" id="tabNotes" aria-selected="false"><svg class="ic" aria-hidden="true"><use href="#i-note"/></svg><span>Notas</span> <b id="notesN"></b></button></div>
     <input type="search" id="histQ" class="histq" placeholder="Buscar…" aria-label="Buscar en los mensajes" autocomplete="off" hidden>
     <ul class="hist" id="hist" data-nobrand></ul>
     <ul class="hist" id="notes" data-nobrand hidden></ul>
@@ -1091,7 +1215,10 @@
   <div class="scrim" id="scrim"></div>
   <div class="sheet" role="dialog" aria-label="Ajustes">
     <div class="grab"></div>
-    <h2>Ajustes <button class="round" id="setClose" aria-label="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></h2>
+    <div class="shead">
+      <h2><span>Ajustes</span> <button class="round" id="setClose" aria-label="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></h2>
+      <nav class="snav" id="setNav" aria-label="Ajustes"></nav>
+    </div>
 
     <div class="installcard" id="installRow" hidden>
       <img src="logo.svg" alt="">
@@ -1110,12 +1237,11 @@
       <div><b id="stT">0</b><small>ahorrado sin teclear</small></div>
     </div>
 
-    <h3>Apariencia</h3>
+    <h3>WhatsApp</h3>
     <div class="group">
-      <div class="opt"><div class="lbl">Tema</div>
-        <select id="optTheme"><option value="auto">Automático</option><option value="dark">Oscuro</option><option value="light">Claro</option></select></div>
-      <div class="opt"><div class="lbl">Color</div><div class="swatches" id="swatches"></div></div>
-      <div class="opt"><div class="lbl">Tamaño del texto</div><input type="range" id="optFont" min="16" max="30" step="1"></div>
+      <div class="opt col"><div class="lbl">Mis contactos<small>Uno por línea: «Marta: 600 000 000». El primero es el del botón de WhatsApp. Por voz: «envíaselo a Marta».</small><small>Con «/» le das otros nombres: «Jordi / Jefe: 611 111 111».</small></div><textarea id="optFavs" rows="3" placeholder="Marta: 600 000 000&#10;Jordi: +34 611 111 111" autocomplete="off" spellcheck="false"></textarea><button class="btn ghost small" id="pickContacts" hidden>📇 Añadir desde la agenda</button></div>
+      <div class="opt col"><div class="lbl">Mis sitios<small>Guarda dónde estás ahora como Casa o Trabajo. Luego di «llego a casa» y escribo cuánto te falta (aproximado)</small></div><div class="places"><button class="btn ghost small" id="placeHome"></button><button class="btn ghost small" id="placeWork"></button></div></div>
+      <div class="opt col"><div class="lbl">Frases rápidas<small>Una por línea</small></div><textarea id="optPhrases" rows="5" autocomplete="off" aria-label="Frases rápidas"></textarea></div>
     </div>
 
     <h3>Dictado</h3>
@@ -1144,17 +1270,12 @@
       <label class="opt"><div class="lbl">Saludo y despedida en su línea<small>«Hola Marta,» arriba, el mensaje debajo y «Un abrazo.» al final</small></div><span class="switch"><input type="checkbox" id="optFormat"><span></span></span></label>
       <label class="opt"><div class="lbl">Puntuación por voz<small>«coma», «punto», «punto y aparte»… (solo en la prueba gratis, español y catalán)</small></div><span class="switch"><input type="checkbox" id="optPunct"><span></span></span></label>
       <label class="opt"><div class="lbl">Pitido y vibración<small>Al empezar y al parar</small></div><span class="switch"><input type="checkbox" id="optBeep"><span></span></span></label>
-      <label class="opt"><div class="lbl">Pantalla siempre encendida<small>Mientras la app está abierta</small></div><span class="switch"><input type="checkbox" id="optAwake"><span></span></span></label>
     </div>
 
     <h3>Manos libres · coche y moto</h3>
     <div class="group">
-      <div class="opt"><div class="lbl">Novedades<small>Lo último que se ha añadido</small></div><button class="btn small primary" id="newsOpen" style="padding:12px 16px">✨ Ver</button></div>
-      <div class="opt"><div class="lbl">Qué puedo decir<small>Todas las órdenes de voz</small></div><button class="btn small primary" id="vcOpen" style="padding:12px 16px">🗣️ Ver</button></div>
-      <div class="opt"><div class="lbl">Primeros pasos<small>Lo básico en tres pasos</small></div><button class="btn small primary" id="tourOpen" style="padding:12px 16px">🚀 Ver</button></div>
       <label class="opt"><div class="lbl">Órdenes por voz<small>Di «enviar», «borrar todo», «deshacer», «léelo» o «para»</small></div><span class="switch"><input type="checkbox" id="optVoiceCmd"><span></span></span></label>
       <label class="opt"><div class="lbl">Preguntar «¿Lo envío?»<small>En modo conducción te lee el mensaje y respondes «sí», «no», «léelo» o «sigue»</small></div><span class="switch"><input type="checkbox" id="optAsk"><span></span></span></label>
-      <label class="opt"><div class="lbl">Subir los botones<small>Actívalo si la barra de tu móvil tapa la parte de abajo</small></div><span class="switch"><input type="checkbox" id="optNavPad"><span></span></span></label>
       <label class="opt"><div class="lbl">Preguntar siempre<small>También fuera del modo conducción: al terminar de dictar te lee el mensaje y pregunta si lo envía</small></div><span class="switch"><input type="checkbox" id="optAskAlways"><span></span></span></label>
       <label class="opt"><div class="lbl">Escucha continua en conducción<small>Con la pantalla encendida, di «Mensaje para Marta…» o «PerezApp» sin tocar nada. Gasta más batería y en algunos móviles suena un aviso cada pocos segundos</small></div><span class="switch"><input type="checkbox" id="optWake"><span></span></span></label>
       <label class="opt"><div class="lbl">Modo conducción automático<small>Se activa solo al ponerte en marcha (más de 20 km/h). Usa el GPS mientras la app está abierta</small></div><span class="switch"><input type="checkbox" id="optAutoDrive"><span></span></span></label>
@@ -1170,11 +1291,14 @@
       <label class="opt"><div class="lbl">Abrir WhatsApp<small>Con el mensaje ya escrito</small></div><span class="switch"><input type="checkbox" id="optAutoWa"><span></span></span></label>
     </div>
 
-    <h3>WhatsApp</h3>
+    <h3>Apariencia</h3>
     <div class="group">
-      <div class="opt col"><div class="lbl">Mis contactos<small>Uno por línea: «Marta: 600 000 000». El primero es el del botón de WhatsApp. Por voz: «envíaselo a Marta».</small><small>Con «/» le das otros nombres: «Jordi / Jefe: 611 111 111».</small></div><textarea id="optFavs" rows="3" placeholder="Marta: 600 000 000&#10;Jordi: +34 611 111 111" autocomplete="off" spellcheck="false"></textarea><button class="btn ghost small" id="pickContacts" hidden>📇 Añadir desde la agenda</button></div>
-      <div class="opt col"><div class="lbl">Mis sitios<small>Guarda dónde estás ahora como Casa o Trabajo. Luego di «llego a casa» y escribo cuánto te falta (aproximado)</small></div><div class="places"><button class="btn ghost small" id="placeHome"></button><button class="btn ghost small" id="placeWork"></button></div></div>
-      <div class="opt col"><div class="lbl">Frases rápidas<small>Una por línea</small></div><textarea id="optPhrases" rows="5" autocomplete="off" aria-label="Frases rápidas"></textarea></div>
+      <div class="opt"><div class="lbl">Tema</div>
+        <select id="optTheme"><option value="auto">Automático</option><option value="dark">Oscuro</option><option value="light">Claro</option></select></div>
+      <div class="opt"><div class="lbl">Color</div><div class="swatches" id="swatches"></div></div>
+      <div class="opt"><div class="lbl">Tamaño del texto</div><input type="range" id="optFont" min="16" max="30" step="1"></div>
+      <label class="opt"><div class="lbl">Subir los botones<small>Actívalo si la barra de tu móvil tapa la parte de abajo</small></div><span class="switch"><input type="checkbox" id="optNavPad"><span></span></span></label>
+      <label class="opt"><div class="lbl">Pantalla siempre encendida<small>Mientras la app está abierta</small></div><span class="switch"><input type="checkbox" id="optAwake"><span></span></span></label>
     </div>
 
     <h3>Datos</h3>
@@ -1189,6 +1313,11 @@
     </div>
 
     <h3>Ayuda</h3>
+    <div class="group">
+      <div class="opt"><div class="lbl">Primeros pasos<small>Lo básico en tres pasos</small></div><button class="btn small primary" id="tourOpen">Ver</button></div>
+      <div class="opt"><div class="lbl">Qué puedo decir<small>Todas las órdenes de voz</small></div><button class="btn small primary" id="vcOpen">Ver</button></div>
+      <div class="opt"><div class="lbl">Novedades<small>Lo último que se ha añadido</small></div><button class="btn small primary" id="newsOpen">Ver</button></div>
+    </div>
     <div class="help">
       <p><b>🎯 Preciso</b>: Whisper (OpenAI) o Cohere Transcribe, modelos abiertos de Hugging Face, en el móvil o en la nube. Detectan el idioma solos, ponen tildes y signos y aguantan bien el ruido del coche. En el móvil, la primera vez descargan el modelo (con wifi) y después funcionan sin cobertura.</p>
       <p><b>🌐 Traducir</b>: entre 7 idiomas, con la IA (Groq), el traductor integrado de Chrome u Opus-MT (español ↔ catalán) dentro del móvil. Revisa la traducción; puedes deshacerla.</p>
@@ -1199,7 +1328,7 @@
       <p>⚠️ Con el vehículo en marcha no manipules el móvil: usa la voz o el botón del casco, o detente en un lugar seguro. Respeta siempre las normas de tráfico.</p>
       <p>Consejo: menú ⋮ de Chrome → «Añadir a pantalla de inicio».</p>
       <p><a href="privacidad.html" target="_blank" rel="noopener">Privacidad y condiciones de uso</a></p>
-      <p style="opacity:.6">PerezApp v2026.12.20-82</p>
+      <p style="opacity:.6">PerezApp v2026.12.22-83</p>
     </div>
   </div>
 </div>
@@ -1207,9 +1336,9 @@
 <div class="toast" id="toast"></div>
 <div class="snack" id="snack" role="status"><span id="snackMsg"></span><button id="snackBtn">Deshacer</button></div>
 
-<script src="i18n.js?v=2026.12.20-82" defer></script>
-<script src="licencia.js?v=2026.12.20-82" defer></script>
-<script src="format.js?v=2026.12.20-82" defer></script>
+<script src="i18n.js?v=2026.12.22-83" defer></script>
+<script src="licencia.js?v=2026.12.22-83" defer></script>
+<script src="format.js?v=2026.12.22-83" defer></script>
 <script>
 // se ejecuta cuando ya se han cargado i18n.js, licencia.js y format.js (defer): la pantalla se pinta antes
 document.addEventListener('DOMContentLoaded', () => {
@@ -1296,7 +1425,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const t = store.get('theme', 'dark'); $('optTheme').value = t;
     const light = t === 'light' || (t === 'auto' && mq.matches);
     document.documentElement.dataset.theme = light ? 'light' : 'dark';
-    document.querySelector('meta[name=theme-color]').content = light ? '#f3f4fb' : '#070a14';
+    document.querySelector('meta[name=theme-color]').content = light ? '#f3f6f5' : '#0b1216';
   }
   $('optTheme').onchange = () => { store.set('theme', $('optTheme').value); applyTheme(); };
   mq.addEventListener && mq.addEventListener('change', applyTheme);
@@ -1800,7 +1929,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const dpr = Math.min(devicePixelRatio || 1, 2), W = c.offsetWidth * dpr, H = c.offsetHeight * dpr;
       if (c.width !== W) { c.width = W; c.height = H; }
       const g = c.getContext('2d'); g.clearRect(0, 0, W, H);
-      const cx = W / 2, cy = H / 2, R = W * 0.255;          // radio del botón dentro del lienzo ampliado
+      const cx = W / 2, cy = H / 2, R = W * 0.286;          // radio del botón dentro del lienzo ampliado
       g.lineCap = 'round';
       if (recording) {
         // barras radiales simétricas que siguen la voz
@@ -1808,27 +1937,20 @@ document.addEventListener('DOMContentLoaded', () => {
           const k = i < NB / 2 ? i : NB - 1 - i;            // espejo: graves arriba y abajo a la vez
           const v = Math.max(spec[k], 0.04 + 0.03 * Math.sin(tA * 6 + i));
           const ang = (i / NB) * Math.PI * 2 - Math.PI / 2;
-          const r0 = R * 1.1, r1 = r0 + R * (0.08 + v * 0.75);
+          const r0 = R * 1.1, r1 = r0 + R * (0.07 + v * 0.45);
           const grad = g.createLinearGradient(cx + Math.cos(ang) * r0, cy + Math.sin(ang) * r0, cx + Math.cos(ang) * r1, cy + Math.sin(ang) * r1);
           grad.addColorStop(0, '#ff4d6d'); grad.addColorStop(1, '#ffc27a');
           g.strokeStyle = grad; g.lineWidth = Math.max(2, (W / NB) * 0.32);
           g.beginPath(); g.moveTo(cx + Math.cos(ang) * r0, cy + Math.sin(ang) * r0); g.lineTo(cx + Math.cos(ang) * r1, cy + Math.sin(ang) * r1); g.stroke();
         }
         g.globalAlpha = 0.35 + level * 0.5; g.strokeStyle = '#ff8aa0'; g.lineWidth = 1.5 * dpr;
-        g.beginPath(); g.arc(cx, cy, R * (1.5 + level * 0.35), 0, Math.PI * 2); g.stroke(); g.globalAlpha = 1;
+        g.beginPath(); g.arc(cx, cy, R * (1.4 + level * 0.25), 0, Math.PI * 2); g.stroke(); g.globalAlpha = 1;
       } else {
-        // reposo: anillos que respiran y luces en órbita
+        // reposo: dos anillos que respiran
         const br = reduce ? 0 : Math.sin(tA * 1.6) * 0.03;
         for (let k = 0; k < 2; k++) {
           g.globalAlpha = 0.28 - k * 0.12; g.strokeStyle = k ? a2 : a1; g.lineWidth = (1.6 - k * .5) * dpr;
-          g.beginPath(); g.arc(cx, cy, R * (1.18 + k * 0.17 + br * (k + 1)), 0, Math.PI * 2); g.stroke();
-        }
-        for (let k = 0; k < 7; k++) {
-          const ang = tA * (0.35 + k * 0.04) + k * 0.9, rr = R * (1.25 + (k % 3) * 0.12);
-          const x = cx + Math.cos(ang) * rr, y = cy + Math.sin(ang) * rr, sz = (1.6 + (k % 3)) * dpr;
-          const gl = g.createRadialGradient(x, y, 0, x, y, sz * 4);
-          gl.addColorStop(0, k % 2 ? a2 : a1); gl.addColorStop(1, 'transparent');
-          g.globalAlpha = document.documentElement.dataset.theme === 'light' ? 0.35 : 0.9; g.fillStyle = gl; g.beginPath(); g.arc(x, y, sz * 4, 0, Math.PI * 2); g.fill();
+          g.beginPath(); g.arc(cx, cy, R * (1.12 + k * 0.13 + br * (k + 1)), 0, Math.PI * 2); g.stroke();
         }
         g.globalAlpha = 1;
       }
@@ -1850,27 +1972,6 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!document.hidden) requestAnimationFrame(drawWaves); else setTimeout(() => requestAnimationFrame(drawWaves), 500);
   }
   requestAnimationFrame(drawWaves);
-
-  // ---------- fondo de partículas de luz ----------
-  (() => {
-    const c = $('stars'), g = c.getContext('2d'); let P = [];
-    const size = () => { const d = Math.min(devicePixelRatio || 1, 2); c.width = innerWidth * d; c.height = innerHeight * d;
-      P = Array.from({ length: Math.round(innerWidth * innerHeight / 9000) }, () => ({ x: Math.random() * c.width, y: Math.random() * c.height, r: (Math.random() * 1.4 + .3) * d, v: (Math.random() * .25 + .05) * d, p: Math.random() * 6 })); };
-    size(); addEventListener('resize', size);
-    let n = 0;
-    const loop = () => {
-      if (n++ % 3 || document.body.classList.contains('driving')) { if (!document.hidden) requestAnimationFrame(loop); else setTimeout(loop, 1000); return; }   // 20 imágenes/s: van despacio, no hace falta más
-      g.clearRect(0, 0, c.width, c.height);
-      const light = document.documentElement.dataset.theme === 'light', col = light ? '80,90,160' : '220,225,255';
-      for (const s of P) {
-        if (!reduce) { s.y -= s.v * 3; s.p += 0.06; if (s.y < -5) { s.y = c.height + 5; s.x = Math.random() * c.width; } }
-        g.fillStyle = `rgba(${col},${(0.25 + 0.35 * Math.sin(s.p)) * (light ? .5 : 1)})`;
-        g.beginPath(); g.arc(s.x, s.y, s.r, 0, Math.PI * 2); g.fill();
-      }
-      if (!document.hidden) requestAnimationFrame(loop); else setTimeout(loop, 1000);
-    };
-    loop();
-  })();
 
   // ---------- confeti ----------
   function confetti(el) {
@@ -2913,7 +3014,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const add = (label, fn) => { const b = document.createElement('button'); b.textContent = label; b.onclick = fn; box.append(b); };
     const p = places();
     for (const k of ['home', 'work']) if (p[k]) add(PLACE[k][0] + ' ' + t(k === 'home' ? 'Llego a casa en…' : 'Llego al trabajo en…'), () => { endAsk(); addEta(k); });
-    for (const f of phrases().slice(0, 6)) add('⚡ ' + f, () => { endAsk(); shush(); setText(f); stamp(); if (!askToSend()) speak(f); });
+    for (const f of phrases().slice(0, 6)) add(f, () => { endAsk(); shush(); setText(f); stamp(); if (!askToSend()) speak(f); });
   }
 
   // ---------- instalar la app (icono en la pantalla de inicio) ----------
@@ -3018,7 +3119,7 @@ document.addEventListener('DOMContentLoaded', () => {
   async function copy(silent) {
     const v = text.value.trim(); if (!v) { if (!silent) toast('No hay texto'); return; }
     saveHist();
-    try { await navigator.clipboard.writeText(v); markSent(false); if (!silent || !driving()) toast('✓ Copiado'); if (!silent) confetti(driving() ? $('wa2') : $('copy')); }
+    try { await navigator.clipboard.writeText(v); markSent(false); if (!silent || !driving()) toast('✓ Copiado'); }
     catch { text.focus(); text.select(); try { if (!document.execCommand('copy')) throw 0; markSent(false); toast('✓ Copiado'); } catch { if (!silent) toast('Mantén pulsado el texto para copiar'); } finally { text.setSelectionRange(text.value.length, text.value.length); text.blur(); } }
   }
   $('copy').onclick = () => copy(false);
@@ -3051,7 +3152,36 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   $('autoBtn').onclick = () => { try { NAT.openAccessibility(); } catch {} };
   document.addEventListener('visibilitychange', () => { if (!document.hidden) paintAuto(); });
-  const openSheet = (o) => { $('sheetRoot').classList.toggle('open', o); if (o) { storageInfo(); paintAuto(); } };
+  const openSheet = (o) => { $('sheetRoot').classList.toggle('open', o); if (o) { storageInfo(); paintAuto(); drawSetNav(); } };
+  // los paneles se cierran arrastrándolos hacia abajo desde la cabecera, como en cualquier app del móvil
+  for (const sh of document.querySelectorAll('.sheet')) {
+    let y0 = null, dy = 0, t0 = 0;
+    sh.addEventListener('touchstart', (e) => {
+      const head = e.target.closest('.grab, .sheet h2, .shead') && !e.target.closest('button');
+      y0 = head && e.touches.length === 1 ? e.touches[0].clientY : null; dy = 0; t0 = Date.now(); }, { passive: true });
+    sh.addEventListener('touchmove', (e) => { if (y0 === null) return; dy = Math.max(0, e.touches[0].clientY - y0);
+      if (dy > 6) { if (e.cancelable) e.preventDefault(); sh.classList.add('drag'); sh.style.transform = `translateY(${dy}px)`; } }, { passive: false });
+    const end = (e) => { if (y0 === null) return; y0 = null; const go = e.type === 'touchend' && (dy > 110 || (dy > 40 && dy / (Date.now() - t0) > 0.6));
+      sh.classList.remove('drag'); void sh.offsetHeight; sh.style.transform = ''; if (go) sh.parentElement.querySelector('.scrim').click(); };
+    sh.addEventListener('touchend', end); sh.addEventListener('touchcancel', end);
+  }
+  // accesos a cada apartado de Ajustes: siempre a la vista, y se marca aquel en el que estás
+  const setSheet = document.querySelector('#sheetRoot .sheet'), setHeads = [...setSheet.querySelectorAll('h3')];
+  const setMark = () => {
+    const top = setSheet.querySelector('.shead').offsetHeight + 30, y = setSheet.getBoundingClientRect().top;
+    let at = 0; setHeads.forEach((h, i) => { if (h.getBoundingClientRect().top - y <= top) at = i; });
+    if (setSheet.scrollTop > 0 && setSheet.scrollTop + setSheet.clientHeight >= setSheet.scrollHeight - 2) at = setHeads.length - 1;
+    const nav = $('setNav'); [...nav.children].forEach((b, i) => { const on = i === at; if (b.classList.contains('on') === on) return; b.classList.toggle('on', on);
+      if (on) { b.setAttribute('aria-current', 'true'); nav.scrollTo({ left: b.offsetLeft - (nav.clientWidth - b.offsetWidth) / 2, behavior: reduce ? 'auto' : 'smooth' }); } else b.removeAttribute('aria-current'); });
+  };
+  function drawSetNav() {
+    const nav = $('setNav'); nav.textContent = '';
+    for (const h of setHeads) { const b = document.createElement('button'); b.textContent = h.textContent.split(' · ')[0];
+      b.onclick = () => setSheet.scrollTo({ top: h.offsetTop - setSheet.querySelector('.shead').offsetHeight - 8, behavior: reduce ? 'auto' : 'smooth' }); nav.append(b); }
+    setMark();
+  }
+  setSheet.addEventListener('scroll', setMark, { passive: true });
+  $('optUiLang').addEventListener('change', () => setTimeout(drawSetNav, 0));
   $('histBtn').onclick = () => $('histRoot').classList.add('open');
   $('histClose').onclick = $('histScrim').onclick = () => $('histRoot').classList.remove('open');
   $('setBtn').onclick = () => openSheet(true); $('setClose').onclick = $('scrim').onclick = () => openSheet(false);
@@ -3170,7 +3300,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   function getWorker() {
     if (worker) return worker;
-    worker = new Worker('worker.js?v=2026.12.20-82', { type: 'module' });
+    worker = new Worker('worker.js?v=2026.12.22-83', { type: 'module' });
     worker.onerror = () => { if (busy && !recording) { busy = false; setMic('idle'); bar.style.display = 'none'; setStatus('El modelo del móvil ha fallado. Prueba otra vez o usa la nube.', true); } };
     worker.onmessage = ({ data }) => {
       if (model() === 'groq' && !offlinePrep && data.kind !== 'tr' && /progress|ready|status/.test(data.type)) { bar.style.display = 'none'; return; }
@@ -3710,6 +3840,7 @@ document.addEventListener('DOMContentLoaded', () => {
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !e.defaultPrevented && (openNow().length || isDriving())) { e.preventDefault(); closeTop(); } });
   })();
   requestAnimationFrame(() => { setLang(lang); setEngine(engine); keepAwake(); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (text.value.trim()) fitText(); });   // con la letra ya cargada, el mensaje se ajusta a su medida real
   setTimeout(() => $('splash').classList.add('gone'), reduce ? 0 : 900);
 });
 </script>

@@ -14,7 +14,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? '  ✓ ' : '  ✗ ') + m)
       const root = document.querySelector(sel), out = [];
       for (const e of root.querySelectorAll('button, a.btn, label .lbl, h2, .chip, select, .tochip, small, b')) {
         if (!e.textContent.trim() || e.closest('.swatches, .colors, [role=radiogroup]')) continue;   // sin texto (colores): fila que se desplaza
-        if (!e.offsetWidth || e.closest('[aria-hidden="true"]') || e.closest('.magic') || e.closest('.dest')) continue;   // los carruseles se desplazan a propósito
+        if (!e.offsetWidth || e.closest('[aria-hidden="true"]') || e.closest('.magic') || e.closest('.dest') || e.closest('.snav')) continue;   // los carruseles se desplazan a propósito
         const cs = getComputedStyle(e); if (cs.textOverflow === 'ellipsis' && e.scrollWidth <= e.clientWidth + 1) continue;
         const r = e.getBoundingClientRect();
         if (e.scrollWidth > e.clientWidth + 2 && cs.overflowX !== 'auto' && cs.overflowX !== 'scroll' && e.tagName !== 'SELECT') out.push((e.id || e.className || e.tagName) + ': «' + e.textContent.trim().slice(0, 40) + '» ' + e.scrollWidth + '>' + e.clientWidth);
