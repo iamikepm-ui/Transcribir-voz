@@ -3,6 +3,24 @@
 (function (root) {
   const ORDER = ['ca', 'en', 'fr', 'it', 'de', 'pt'];
   const T = {
+    // ---------- contactos ----------
+    "Toca uno para cambiarlo. El primero es el del botón de WhatsApp. Por voz: «envíaselo a Marta».": ["Toca'n un per canviar-lo. El primer és el del botó de WhatsApp. Per veu: «envia-li a Marta».", "Tap one to change it. The first one is used by the WhatsApp button. By voice: “send it to Marta”.", "Touche un contact pour le modifier. Le premier est celui du bouton WhatsApp. À la voix : « envoie-le à Marta ».", "Tocane uno per modificarlo. Il primo è quello del pulsante WhatsApp. A voce: «invialo a Marta».", "Tippe auf einen, um ihn zu ändern. Der erste gehört zur WhatsApp-Taste. Per Stimme: «schick es an Marta».", "Toca num para o alterar. O primeiro é o do botão do WhatsApp. Por voz: «envia à Marta»."],
+    "Nombre": ["Nom", "Name", "Nom", "Nome", "Name", "Nome"],
+    "Otros nombres (opcional)": ["Altres noms (opcional)", "Other names (optional)", "Autres noms (facultatif)", "Altri nomi (facoltativo)", "Weitere Namen (optional)", "Outros nomes (opcional)"],
+    "Cariño, mi mujer": ["Amor, la meva dona", "Darling, my wife", "Chérie, ma femme", "Amore, mia moglie", "Schatz, meine Frau", "Amor, a minha mulher"],
+    "Guardar": ["Desar", "Save", "Enregistrer", "Salva", "Speichern", "Guardar"],
+    "Cancelar": ["Cancel·lar", "Cancel", "Annuler", "Annulla", "Abbrechen", "Cancelar"],
+    "Poner el primero": ["Posar el primer", "Make it first", "Mettre en premier", "Metti per primo", "An erste Stelle", "Pôr em primeiro"],
+    "Desde la agenda": ["Des de l'agenda", "From phone book", "Depuis le répertoire", "Dalla rubrica", "Aus dem Telefonbuch", "Da agenda"],
+    "Editar la lista como texto": ["Editar la llista com a text", "Edit the list as text", "Modifier la liste en texte", "Modifica l'elenco come testo", "Liste als Text bearbeiten", "Editar a lista como texto"],
+    "Uno por línea: «Marta: 600 000 000». Con «/» le das otros nombres: «Jordi / Jefe: 611 111 111».": ["Un per línia: «Marta: 600 000 000». Amb «/» li dones altres noms: «Jordi / Cap: 611 111 111».", "One per line: “Marta: 600 000 000”. Use “/” for other names: “Jordi / Boss: 611 111 111”.", "Un par ligne : « Marta: 600 000 000 ». Avec « / », d'autres noms : « Jordi / Chef: 611 111 111 ».", "Uno per riga: «Marta: 600 000 000». Con «/» aggiungi altri nomi: «Jordi / Capo: 611 111 111».", "Einer pro Zeile: «Marta: 600 000 000». Mit «/» weitere Namen: «Jordi / Chef: 611 111 111».", "Um por linha: «Marta: 600 000 000». Com «/» dás outros nomes: «Jordi / Chefe: 611 111 111»."],
+    "Falta el teléfono: tócalo para arreglarlo": ["Falta el telèfon: toca'l per arreglar-ho", "Phone missing: tap to fix it", "Il manque le téléphone : touche pour corriger", "Manca il telefono: tocca per correggere", "Telefon fehlt: zum Beheben tippen", "Falta o telefone: toca para corrigir"],
+    "Principal": ["Principal", "Main", "Principal", "Principale", "Haupt", "Principal"],
+    "Escribe su nombre.": ["Escriu el seu nom.", "Type their name.", "Écris son nom.", "Scrivi il nome.", "Gib den Namen ein.", "Escreve o nome."],
+    "Revisa el teléfono: faltan números.": ["Revisa el telèfon: falten números.", "Check the phone: digits are missing.", "Vérifie le téléphone : il manque des chiffres.", "Controlla il telefono: mancano dei numeri.", "Prüfe die Nummer: Es fehlen Ziffern.", "Verifica o telefone: faltam números."],
+    "Ese teléfono ya lo tiene {0}.": ["Aquest telèfon ja el té {0}.", "{0} already has that number.", "{0} a déjà ce numéro.", "{0} ha già quel numero.", "{0} hat diese Nummer schon.", "{0} já tem esse número."],
+    "✓ {0} guardado": ["✓ {0} desat", "✓ {0} saved", "✓ {0} enregistré", "✓ {0} salvato", "✓ {0} gespeichert", "✓ {0} guardado"],
+    "Contacto borrado": ["Contacte esborrat", "Contact deleted", "Contact supprimé", "Contatto eliminato", "Kontakt gelöscht", "Contacto apagado"],
     // ---------- pantalla principal ----------
     "Tú habla, que yo escribo": ["Tu parla, que jo escric", "You talk, I'll type", "Tu parles, j'écris", "Tu parla, io scrivo", "Du sprichst, ich schreibe", "Tu falas, eu escrevo"],
     "Tú habla, que yo escribo.": ["Tu parla, que jo escric.", "You talk, I'll type.", "Tu parles, j'écris.", "Tu parla, io scrivo.", "Du sprichst, ich schreibe.", "Tu falas, eu escrevo."],

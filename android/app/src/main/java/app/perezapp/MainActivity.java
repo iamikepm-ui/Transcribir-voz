@@ -7,6 +7,9 @@ import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.database.Cursor;
+import android.provider.ContactsContract;
+import org.json.JSONObject;
 import android.provider.Settings;
 import android.speech.RecognitionListener;
 import android.speech.RecognizerIntent;
@@ -87,6 +90,13 @@ public class MainActivity extends Activity {
         }
         @JavascriptInterface public void srStart(String lang) { listen(lang); }
         @JavascriptInterface public void srStop() { runOnUiThread(() -> { if (sr != null) sr.stopListening(); }); }
+        /** Abre la agenda del móvil para elegir un teléfono. Android solo deja leer el contacto elegido: no hace falta permiso. */
+        @JavascriptInterface public void pickContact() {
+            runOnUiThread(() -> {
+                try { startActivityForResult(new Intent(Intent.ACTION_PICK, ContactsContract.CommonDataKinds.Phone.CONTENT_URI), 78); }
+                catch (Exception e) { js("window.__pzPick&&__pzPick('','')"); }
+            });
+        }
         @JavascriptInterface public boolean canAutoSend() { return SendService.connected; }
         @JavascriptInterface public void openAccessibility() {
             startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
@@ -134,6 +144,15 @@ public class MainActivity extends Activity {
     @Override protected void onActivityResult(int req, int res, Intent data) {
         super.onActivityResult(req, res, data);
         if (req == 77 && fileCb != null) { fileCb.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(res, data)); fileCb = null; }
+        if (req == 78) {
+            String name = "", tel = "";
+            if (res == RESULT_OK && data != null && data.getData() != null) {
+                try (Cursor k = getContentResolver().query(data.getData(), new String[] { ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME, ContactsContract.CommonDataKinds.Phone.NUMBER }, null, null, null)) {
+                    if (k != null && k.moveToFirst()) { name = k.getString(0); tel = k.getString(1); }
+                } catch (Exception e) {}
+            }
+            js("window.__pzPick&&__pzPick(" + JSONObject.quote(name == null ? "" : name) + "," + JSONObject.quote(tel == null ? "" : tel) + ")");
+        }
     }
 
     @Override protected void onNewIntent(Intent i) { super.onNewIntent(i); if (Intent.ACTION_SEND.equals(i.getAction())) web.loadUrl(handle(i)); }

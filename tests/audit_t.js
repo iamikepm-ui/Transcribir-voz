@@ -29,6 +29,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? '  ✓ ' : '  ✗ ') + m)
 
   console.log('2) Mantener pulsado con pausas');
   { const { ctx, p } = await mk('es-ES', favs, 'Hola Marta, llego en diez minutos.');
+    await p.waitForFunction(() => getComputedStyle(document.getElementById('splash')).visibility === 'hidden');
     const bx = await p.locator('#mic').boundingBox(); await p.mouse.move(bx.x + bx.width / 2, bx.y + bx.height / 2); await p.mouse.down();
     await p.waitForTimeout(11000);   // la voz acaba a los 8 s: con el dedo puesto no debe parar
     { const still = await p.evaluate(() => document.getElementById('mic').classList.contains('rec')); ok(still, 'con el dedo puesto sigue grabando tras 3 s de silencio' + (still ? '' : ' · estado: «' + (await p.evaluate(() => document.getElementById('status').textContent)) + '»')); }

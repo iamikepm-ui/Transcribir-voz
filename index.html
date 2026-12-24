@@ -239,14 +239,14 @@
   .drive .actions .btn { padding:22px 10px; font-size:21px; }
 
   /* entrada */
-  #splash { position:fixed; inset:0; z-index:70; display:grid; place-items:center; background:var(--bg); transition:opacity .6s ease, visibility .6s; }
-  #splash.gone { opacity:0; visibility:hidden; }
+  #splash { position:fixed; inset:0; z-index:70; display:grid; place-items:center; background:var(--bg); transition:opacity .3s ease, visibility .3s; }
+  #splash.gone { opacity:0; visibility:hidden; pointer-events:none; }   /* al empezar a irse ya deja tocar lo de debajo */
   #splash .in { display:flex; flex-direction:column; align-items:center; gap:14px; }
   #splash .ring { position:relative; border-radius:34px; }
-  #splash .ring::after { content:''; position:absolute; inset:-10px; border-radius:42px; border:2px solid var(--a1); animation:ring 1.3s ease-out .25s both; }
-  #splash .logo { width:120px; height:120px; border-radius:30px; animation:pop .9s cubic-bezier(.2,1.4,.4,1) both; box-shadow:0 20px 60px color-mix(in srgb,var(--a1) 40%,transparent); }
-  #splash b { font-size:34px; letter-spacing:-.03em; animation:rise .7s .25s cubic-bezier(.2,.9,.3,1) both; }
-  #splash small { color:var(--mut); font-size:16px; font-weight:600; animation:rise .7s .4s cubic-bezier(.2,.9,.3,1) both; }
+  #splash .ring::after { content:''; position:absolute; inset:-10px; border-radius:42px; border:2px solid var(--a1); animation:ring .8s ease-out both; }
+  #splash .logo { width:120px; height:120px; border-radius:30px; animation:pop .4s cubic-bezier(.2,1.4,.4,1) both; box-shadow:0 20px 60px color-mix(in srgb,var(--a1) 40%,transparent); }
+  #splash b { font-size:34px; letter-spacing:-.03em; animation:rise .35s .05s cubic-bezier(.2,.9,.3,1) both; }
+  #splash small { color:var(--mut); font-size:16px; font-weight:600; animation:rise .35s .1s cubic-bezier(.2,.9,.3,1) both; }
   @keyframes pop { from { transform:scale(.4) rotate(-12deg); opacity:0; } }
   @keyframes ring { from { transform:scale(.8); opacity:1; } to { transform:scale(1.6); opacity:0; } }
   .app > * { animation:rise .6s cubic-bezier(.2,.9,.3,1) both; }
@@ -761,7 +761,7 @@
      Una sola cosa brilla en cada pantalla: el micro (o el botón principal). Lo demás va en superficies tranquilas.
      --acc: acento legible como texto o icono · --s1/--s2: superficies · --tint: acento suave para lo elegido */
   :root { --bg:#0b1216; --bg2:#121b20; --chat:#0e171c; --line:rgba(255,255,255,.08); --s1:#172228; --s2:#202d34; --acc:var(--a1); --tint:color-mix(in srgb,var(--a1) 17%,var(--s1)); --mut:#93a3ac; }
-  [data-theme="light"] { --bg:#f3f6f5; --bg2:#fff; --chat:#ebf1ee; --line:rgba(17,27,33,.1); --s1:#fff; --s2:#eaefed; --acc:color-mix(in srgb,var(--a1) 58%,#00140c); --tint:color-mix(in srgb,var(--a1) 17%,#fff); --mut:#53626a; }
+  [data-theme="light"] { --bg:#f3f6f5; --bg2:#fff; --chat:#ebf1ee; --line:rgba(17,27,33,.1); --s1:#fff; --s2:#eaefed; --acc:color-mix(in srgb,var(--a1) 53%,#00140c); --tint:color-mix(in srgb,var(--a1) 17%,#fff); --mut:#53626a; }
   body { background:radial-gradient(90% 46% at 50% 100%, color-mix(in srgb,var(--a2) 15%,transparent), transparent) var(--bg); }
   .ic { width:19px; height:19px; flex:none; }
   .pzapp, .brand .name span { background:none; -webkit-background-clip:border-box; background-clip:border-box; color:var(--acc); }
@@ -894,6 +894,18 @@
   .btn:active, .dphr button:active, .langs button:active { transform:scale(.975); }
   .sheet.drag { transition:none !important; }
   @media (prefers-reduced-motion: reduce) { .mic.rec::before { animation:none; } }
+
+  /* contactos en Ajustes */
+  .clist { list-style:none; margin:4px 0 0; padding:0; display:flex; flex-direction:column; gap:6px; } .clist:empty, .clist[hidden], .cform[hidden], .cbtns[hidden] { display:none; }
+  .crow { display:flex; align-items:center; gap:12px; width:100%; min-height:60px; padding:8px 12px; border:0; border-radius:16px; background:var(--s2); text-align:left; }
+  .crow .av { width:40px; height:40px; font-size:16px; box-shadow:none; } .crow .cw { flex:1; min-width:0; } .crow b { display:block; font-size:16px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .crow small { display:block; color:var(--mut); font-size:13.5px; font-variant-numeric:tabular-nums; }
+  .crow i { flex:none; font-style:normal; font-size:12px; font-weight:750; color:var(--acc); background:var(--tint); padding:4px 9px; border-radius:99px; } .crow.bad small { color:#e39a2d; } .crow.bad .av { background:#a86a10; } [data-theme="light"] .crow.bad small { color:#8f5600; }
+  .cform { display:flex; flex-direction:column; gap:12px; margin-top:4px; } .cform label { display:flex; flex-direction:column; gap:5px; font-size:14px; font-weight:650; color:var(--soft); }
+  .cform label input[type=text], .cform label input[type=tel] { width:100%; max-width:none; min-height:54px; font-size:18px; padding:10px 14px; color:var(--txt); } .cform #cMsg { margin:0; font-size:14.5px; font-weight:650; color:#ff8aa0; } .cform #cMsg:empty { display:none; } [data-theme="light"] .cform #cMsg { color:#c4233f; }
+  .cbtns { display:flex; gap:8px; margin-top:4px; } .cbtns .btn { flex:1 1 0; min-width:0; min-height:52px; padding:10px 8px; font-size:15.5px; line-height:1.15; } #pickContacts { margin-top:0; }
+  .cform .btn.primary { background:var(--a1); color:#04210f; font-weight:800; }
+  .craw { margin-top:4px; color:var(--mut); font-size:13px; } .craw summary { min-height:40px; display:flex; align-items:center; cursor:pointer; font-weight:650; list-style:none; } .craw summary::-webkit-details-marker { display:none; } .craw summary::before { content:'›'; margin-right:8px; font-size:18px; transition:transform .2s; } .craw[open] summary::before { transform:rotate(90deg); } .craw small { display:block; margin-bottom:8px; }
+  #favBox { scroll-margin-top:140px; }
 
   /* modo conducción: contraste máximo y nada de adorno */
   .drive { background:radial-gradient(110% 60% at 50% 100%, color-mix(in srgb,var(--a2) 24%,#060b0e), #060b0e 75%); }
@@ -1037,7 +1049,7 @@
       <button class="btn primary" id="licGo">Activar</button>
     </div>
     <a class="wpriv" href="privacidad.html" target="_blank" rel="noopener">Privacidad y condiciones</a>
-    <small class="wver">v2026.12.22-84</small>
+    <small class="wver">v2026.12.24-85</small>
   </div>
 </div>
 
@@ -1237,7 +1249,18 @@
 
     <h3>WhatsApp</h3>
     <div class="group">
-      <div class="opt col"><div class="lbl">Mis contactos<small>Uno por línea: «Marta: 600 000 000». El primero es el del botón de WhatsApp. Por voz: «envíaselo a Marta».</small><small>Con «/» le das otros nombres: «Jordi / Jefe: 611 111 111».</small></div><textarea id="optFavs" rows="3" placeholder="Marta: 600 000 000&#10;Jordi: +34 611 111 111" autocomplete="off" spellcheck="false"></textarea><button class="btn ghost small" id="pickContacts" hidden>📇 Añadir desde la agenda</button></div>
+      <div class="opt col" id="favBox"><div class="lbl">Mis contactos<small>Toca uno para cambiarlo. El primero es el del botón de WhatsApp. Por voz: «envíaselo a Marta».</small></div>
+        <ul class="clist" id="cList" data-nobrand></ul>
+        <form class="cform" id="cForm" hidden autocomplete="off">
+          <label>Nombre<input id="cName" type="text" maxlength="40" enterkeyhint="next" autocapitalize="words" placeholder="Marta"></label>
+          <label>Teléfono<input id="cTel" type="tel" inputmode="tel" maxlength="22" enterkeyhint="done" placeholder="600 000 000"></label>
+          <label>Otros nombres (opcional)<input id="cAlias" type="text" maxlength="80" enterkeyhint="done" placeholder="Cariño, mi mujer"></label>
+          <p id="cMsg" role="alert"></p>
+          <div class="cbtns"><button class="btn primary" type="submit">Guardar</button><button class="btn ghost" type="button" id="cCancel">Cancelar</button></div>
+          <div class="cbtns" id="cEdit" hidden><button class="btn ghost small" type="button" id="cFirst">Poner el primero</button><button class="btn ghost small danger" type="button" id="cDel">Borrar</button></div>
+        </form>
+        <div class="cbtns" id="cAddRow"><button class="btn primary" type="button" id="cAdd"><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg><span>Añadir contacto</span></button><button class="btn ghost small" id="pickContacts" hidden>Desde la agenda</button></div>
+        <details class="craw"><summary>Editar la lista como texto</summary><small>Uno por línea: «Marta: 600 000 000». Con «/» le das otros nombres: «Jordi / Jefe: 611 111 111».</small><textarea id="optFavs" rows="3" placeholder="Marta: 600 000 000&#10;Jordi: +34 611 111 111" autocomplete="off" spellcheck="false"></textarea></details></div>
       <div class="opt col"><div class="lbl">Mis sitios<small>Guarda dónde estás ahora como Casa o Trabajo. Luego di «llego a casa» y escribo cuánto te falta (aproximado)</small></div><div class="places"><button class="btn ghost small" id="placeHome"></button><button class="btn ghost small" id="placeWork"></button></div></div>
       <div class="opt col"><div class="lbl">Frases rápidas<small>Una por línea</small></div><textarea id="optPhrases" rows="5" autocomplete="off" aria-label="Frases rápidas"></textarea></div>
     </div>
@@ -1272,6 +1295,7 @@
 
     <h3>Manos libres · coche y moto</h3>
     <div class="group">
+      <div class="opt col" id="autoRow" hidden><div class="lbl">Enviar sin tocar la pantalla<small id="autoInfo"></small></div><button class="btn ghost small" id="autoBtn" style="margin-top:8px">⚙️ Abrir accesibilidad</button></div>
       <label class="opt"><div class="lbl">Órdenes por voz<small>Di «enviar», «borrar todo», «deshacer», «léelo» o «para»</small></div><span class="switch"><input type="checkbox" id="optVoiceCmd"><span></span></span></label>
       <label class="opt"><div class="lbl">Preguntar «¿Lo envío?»<small>En modo conducción te lee el mensaje y respondes «sí», «no», «léelo» o «sigue»</small></div><span class="switch"><input type="checkbox" id="optAsk"><span></span></span></label>
       <label class="opt"><div class="lbl">Preguntar siempre<small>También fuera del modo conducción: al terminar de dictar te lee el mensaje y pregunta si lo envía</small></div><span class="switch"><input type="checkbox" id="optAskAlways"><span></span></span></label>
@@ -1302,7 +1326,6 @@
     <h3>Datos</h3>
     <div class="group">
       <div class="opt" id="licRow" hidden><div class="lbl">Licencia<small id="licInfo"></small></div><a class="danger" id="licRenew" href="https://wa.me/" target="_blank" rel="noopener" style="color:var(--a1);text-decoration:none">Renovar</a></div>
-      <div class="opt col" id="autoRow" hidden><div class="lbl">Enviar sin tocar la pantalla<small id="autoInfo"></small></div><button class="btn ghost small" id="autoBtn" style="margin-top:8px">⚙️ Abrir accesibilidad</button></div>
       <div class="opt col"><div class="lbl">Pasar mis datos a otra app<small>Para la app Android: copia aquí tu licencia, tu clave y tus contactos. Pégalos allí y pulsa Aplicar. Es solo para ti: no lo compartas</small></div><div style="display:flex;gap:8px;margin-top:8px"><button class="btn ghost small" id="xferCopy">📤 Copiar mis datos</button><button class="btn ghost small" id="xferApply">📥 Aplicar</button></div><textarea id="xferBox" rows="2" placeholder="Pega aquí los datos" autocomplete="off" spellcheck="false" style="margin-top:8px"></textarea></div>
       <div class="opt col"><div class="lbl">Copia de seguridad<small>Guarda contactos, palabras, ajustes e historial en un archivo (sin claves). Útil para cambiar de móvil</small></div><div style="display:flex;gap:8px;margin-top:8px"><button class="btn ghost small" id="bkSave">Guardar copia</button><button class="btn ghost small" id="bkLoad">Cargar copia</button></div><input type="file" id="bkFile" accept=".json,application/json" hidden></div>
       <div class="opt col"><div class="lbl">Diagnóstico<small>Para ver por qué falla la voz en tu móvil. No incluye tus textos, contactos ni claves</small></div><pre id="diagOut" hidden style="white-space:pre-wrap;word-break:break-word;font:12px/1.45 ui-monospace,monospace;margin:8px 0;padding:10px;border-radius:12px;background:var(--glass);border:1px solid var(--line);user-select:text"></pre><div style="display:flex;gap:8px"><button class="btn ghost small" id="diagBtn">Ver diagnóstico</button><button class="btn ghost small" id="diagCopy" hidden>Copiar</button></div></div>
@@ -1326,7 +1349,7 @@
       <p>⚠️ Con el vehículo en marcha no manipules el móvil: usa la voz o el botón del casco, o detente en un lugar seguro. Respeta siempre las normas de tráfico.</p>
       <p>Consejo: menú ⋮ de Chrome → «Añadir a pantalla de inicio».</p>
       <p><a href="privacidad.html" target="_blank" rel="noopener">Privacidad y condiciones de uso</a></p>
-      <p style="opacity:.6">PerezApp v2026.12.22-84</p>
+      <p style="opacity:.6">PerezApp v2026.12.24-85</p>
     </div>
   </div>
 </div>
@@ -1334,9 +1357,9 @@
 <div class="toast" id="toast"></div>
 <div class="snack" id="snack" role="status"><span id="snackMsg"></span><button id="snackBtn">Deshacer</button></div>
 
-<script src="i18n.js?v=2026.12.22-84" defer></script>
-<script src="licencia.js?v=2026.12.22-84" defer></script>
-<script src="format.js?v=2026.12.22-84" defer></script>
+<script src="i18n.js?v=2026.12.24-85" defer></script>
+<script src="licencia.js?v=2026.12.24-85" defer></script>
+<script src="format.js?v=2026.12.24-85" defer></script>
 <script>
 // se ejecuta cuando ya se han cargado i18n.js, licencia.js y format.js (defer): la pantalla se pinta antes
 document.addEventListener('DOMContentLoaded', () => {
@@ -1444,8 +1467,11 @@ document.addEventListener('DOMContentLoaded', () => {
   const plain = (x) => String(x || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9ñ ]/g, ' ').replace(/\s+/g, ' ').trim();
   // con «/» un contacto tiene más nombres: «Marta / Cariño / Mi mujer: 600 000 000»
   function favs() {
-    return String(store.get('favs', '') || '').split('\n').map((l) => /^\s*([^:=]+?)\s*(?:[:=]\s*|\s+)(\+?[\d\s().-]{6,})\s*$/.exec(l)).filter(Boolean)
-      .map((m) => { const a = m[1].split('/').map((x) => x.trim()).filter(Boolean); return { n: a[0] || m[1].trim(), a: a.length ? a : [m[1].trim()], t: (m[2].trim().startsWith('+') ? '+' : '') + m[2].replace(/[^\d]/g, '') }; });
+    return String(store.get('favs', '') || '').split('\n').map(parseFav).filter(Boolean);
+  }
+  function parseFav(l) {
+    const m = /^\s*([^:=]+?)\s*(?:[:=]\s*|\s+)(\+?[\d\s().-]{6,})\s*$/.exec(l); if (!m) return null;
+    { const a = m[1].split('/').map((x) => x.trim()).filter(Boolean); return { n: a[0] || m[1].trim(), a: a.length ? a : [m[1].trim()], t: (m[2].trim().startsWith('+') ? '+' : '') + m[2].replace(/[^\d]/g, '') }; }
   }
   // cómo suena: el reconocedor escribe «Yordi», «Bictor», «Martha»… y tiene que encontrar a Jordi, Víctor o Marta
   const phon = (x) => plain(x).replace(/ph/g, 'f').replace(/th/g, 't').replace(/h/g, '').replace(/v/g, 'b').replace(/w/g, 'u').replace(/ll|j/g, 'y').replace(/qu|k|q/g, 'c').replace(/c(?=[ei])|z|x|ç/g, 's').replace(/ñ/g, 'n').replace(/(.)\1+/g, '$1');
@@ -1484,11 +1510,51 @@ document.addEventListener('DOMContentLoaded', () => {
   function findFav(who, strict) { const r = findFavs(who, strict); return r.length === 1 ? r[0] : null; }
   const listOf = (names, type) => { try { return new Intl.ListFormat(I.locale(), { type: type || 'conjunction' }).format(names); } catch { return names.join(', '); } };
   $('optFavs').value = store.get('favs', '');
-  $('optFavs').oninput = () => { store.set('favs', $('optFavs').value); pickSig = ''; refresh(); };
+  $('optFavs').oninput = () => { store.set('favs', $('optFavs').value); pickSig = ''; refresh(); drawFavs(); };
+  // ---------- contactos: lista y formulario (la lista de texto sigue siendo lo que se guarda) ----------
+  let cAt = -1, cBack = false;   // línea que se está cambiando (-1 = contacto nuevo)
+  const favLines = () => String(store.get('favs', '') || '').split('\n').filter((l) => l.trim());
+  function saveFavLines(ls) { store.set('favs', ls.join('\n')); $('optFavs').value = ls.join('\n'); pickSig = ''; refresh(); drawFavs(); }
+  const cTail = (x) => String(x).replace(/\D/g, '').slice(-9);
+  function drawFavs() {
+    const ul = $('cList'); ul.textContent = ''; let first = true;
+    favLines().forEach((l, i) => {
+      const f = parseFav(l), li = document.createElement('li'), b = document.createElement('button'), av = document.createElement('span'), w = document.createElement('span'), nm = document.createElement('b'), sm = document.createElement('small');
+      b.type = 'button'; b.className = 'crow' + (f ? '' : ' bad'); w.className = 'cw'; av.className = 'av';
+      if (f) { paintAv(av, f.n); nm.textContent = f.a.join(' / '); sm.textContent = l.slice(l.search(/\+?[\d\s().-]{6,}\s*$/)).trim(); } else { av.textContent = '!'; nm.textContent = l; sm.textContent = t('Falta el teléfono: tócalo para arreglarlo'); }
+      w.append(nm, sm); b.append(av, w);
+      if (f && first) { first = false; const tag = document.createElement('i'); tag.textContent = t('Principal'); b.append(tag); }
+      b.onclick = () => openFav(i); li.append(b); ul.append(li);
+    });
+  }
+  function openFav(i, back) {
+    const l = i >= 0 ? favLines()[i] || '' : '', f = l && parseFav(l); cAt = i; cBack = !!back;
+    $('cName').value = f ? f.n : l; $('cAlias').value = f ? f.a.slice(1).join(', ') : ''; $('cTel').value = f ? l.slice(l.search(/\+?[\d\s().-]{6,}\s*$/)).trim() : '';
+    $('cMsg').textContent = ''; $('cEdit').hidden = i < 0; $('cFirst').hidden = i <= 0; $('cForm').hidden = false; $('cAddRow').hidden = true; $('cList').hidden = true;
+    $('favBox').scrollIntoView({ block: 'start', behavior: reduce ? 'auto' : 'smooth' }); (f || i < 0 ? $('cName') : $('cTel')).focus({ preventScroll: true });
+  }
+  function closeFav() { $('cForm').hidden = true; $('cAddRow').hidden = false; $('cList').hidden = false; cAt = -1; if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); }
+  $('cAdd').onclick = () => openFav(-1); $('cCancel').onclick = closeFav;
+  $('cForm').oninput = () => { $('cMsg').textContent = ''; };
+  $('cForm').onsubmit = (e) => {
+    e.preventDefault(); const clean = (x) => x.replace(/[:=\n]/g, ' ').replace(/\s+/g, ' ').trim();
+    const names = [...$('cName').value.split('/'), ...$('cAlias').value.split(/[,/]/)].map(clean).filter(Boolean), tel = $('cTel').value.replace(/[^\d+\s().-]/g, '').trim(), num = tel.replace(/\D/g, '');
+    if (!clean($('cName').value.split('/')[0])) { $('cMsg').textContent = t('Escribe su nombre.'); $('cName').focus(); return; }
+    if (num.length < 6 || !/^\+?[\d\s().-]+$/.test(tel)) { $('cMsg').textContent = t('Revisa el teléfono: faltan números.'); $('cTel').focus(); return; }
+    const ls = favLines(), dup = ls.map(parseFav).find((f, i) => f && i !== cAt && cTail(f.t) === cTail(tel));
+    if (dup) { $('cMsg').textContent = t('Ese teléfono ya lo tiene {0}.', dup.n); $('cTel').focus(); return; }
+    const line = names.join(' / ') + ': ' + tel; if (cAt >= 0) ls[cAt] = line; else ls.push(line);
+    const back = cBack; closeFav(); saveFavLines(ls); toast(t('✓ {0} guardado', names[0])); if (back) openSheet(false);
+  };
+  $('cName').onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); $('cTel').focus(); } };
+  $('cFirst').onclick = () => { const ls = favLines(), [l] = ls.splice(cAt, 1); ls.unshift(l); closeFav(); saveFavLines(ls); };
+  $('cDel').onclick = () => { const ls = favLines(), at = cAt, [l] = ls.splice(at, 1), f = parseFav(l); closeFav(); saveFavLines(ls); if (f && toWho && toWho.t === f.t) { toWho = null; refresh(); }
+    snack('Contacto borrado', 'Deshacer', () => { const x = favLines(); x.splice(Math.min(at, x.length), 0, l); saveFavLines(x); }); };
   $('toClear').onclick = () => { toWho = null; refresh(); };
   // añadir contactos desde la agenda del móvil (Chrome en Android)
   if ('contacts' in navigator && navigator.contacts && 'select' in navigator.contacts && !window.PerezNative) $('pickContacts').hidden = false;
-  const manualFavs = () => { openSheet(true); setTimeout(() => { $('optFavs').scrollIntoView({ behavior: 'smooth', block: 'center' }); $('optFavs').focus(); }, 400); };
+  if (window.PerezNative && PerezNative.pickContact) $('pickContacts').hidden = false;   // app Android 1.5: abre la agenda del móvil
+  const manualFavs = () => { openSheet(true); setTimeout(() => openFav(-1, true), 420); };
   // pasar licencia, clave y ajustes de Chrome a la app Android (cada una guarda sus datos aparte)
   $('xferCopy').onclick = async () => {
     const o = {}; try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i), v = localStorage.getItem(k); if (/^(dictado|perezapp)\./.test(k) && v.length < 50000 && !/history|trial|^perezapp\.(checked|seen)/.test(k)) o[k] = v; } } catch {}
@@ -1503,15 +1569,17 @@ document.addEventListener('DOMContentLoaded', () => {
       toast('✓ Datos pasados. Reiniciando…', 2500); setTimeout(() => location.reload(), 1200);
     } catch { toast('Esos datos no son válidos', 3000); }
   };
+  // la agenda de la app Android devuelve un contacto cada vez
+  const nativePick = () => new Promise((res) => { window.__pzPick = (n, tel) => { window.__pzPick = null; res(tel ? [{ name: [n], tel: [tel] }] : []); }; PerezNative.pickContact(); });
   $('pickContacts').onclick = async () => {
     try {
-      const cs = await navigator.contacts.select(['name', 'tel'], { multiple: true });
+      const cs = window.PerezNative && PerezNative.pickContact ? await nativePick() : await navigator.contacts.select(['name', 'tel'], { multiple: true });
       const have = new Set(favs().map((f) => f.t.replace(/\D/g, '').slice(-9)));   // sin repetir los que ya están
-      const lines = cs.filter((c) => c.tel && c.tel[0] && !have.has(String(c.tel[0]).replace(/\D/g, '').slice(-9))).map((c) => ((c.name && c.name[0]) || 'Contacto').trim().split(/\s+/).slice(0, 2).join(' ') + ': ' + c.tel[0]);
+      const lines = cs.filter((c) => c.tel && c.tel[0] && !have.has(String(c.tel[0]).replace(/\D/g, '').slice(-9))).map((c) => ((c.name && c.name[0]) || 'Contacto').replace(/[:=/\n]/g, ' ').trim().split(/\s+/).slice(0, 2).join(' ') + ': ' + c.tel[0]);
       if (!lines.length) { if (cs.length) toast(t('Esos contactos ya estaban')); return; }
       const cur = store.get('favs', '').trim(); store.set('favs', (cur ? cur + '\n' : '') + lines.join('\n'));
-      $('optFavs').value = store.get('favs', ''); pickSig = ''; refresh(); toast(t('✓ {0} contactos añadidos', lines.length));
-    } catch (e) { if (!e || e.name !== 'AbortError') { toast('Escríbelos a mano: «Marta: 600 000 000»', 3500); manualFavs(); } }
+      saveFavLines(favLines()); toast(t('✓ {0} contactos añadidos', lines.length));
+    } catch (e) { if (!e || e.name !== 'AbortError') manualFavs(); }
   };
 
   // ---------- modelo, con protección contra cierres por falta de memoria ----------
@@ -3102,7 +3170,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   $('autoBtn').onclick = () => { try { NAT.openAccessibility(); } catch {} };
   document.addEventListener('visibilitychange', () => { if (!document.hidden) paintAuto(); });
-  const openSheet = (o) => { $('sheetRoot').classList.toggle('open', o); if (o) { storageInfo(); paintAuto(); drawSetNav(); } };
+  const openSheet = (o) => { $('sheetRoot').classList.toggle('open', o); if (o) { storageInfo(); paintAuto(); drawSetNav(); closeFav(); drawFavs(); } };
   // los paneles se cierran arrastrándolos hacia abajo desde la cabecera, como en cualquier app del móvil
   for (const sh of document.querySelectorAll('.sheet')) {
     let y0 = null, dy = 0, t0 = 0;
@@ -3250,7 +3318,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   function getWorker() {
     if (worker) return worker;
-    worker = new Worker('worker.js?v=2026.12.22-84', { type: 'module' });
+    worker = new Worker('worker.js?v=2026.12.24-85', { type: 'module' });
     worker.onerror = () => { if (busy && !recording) { busy = false; setMic('idle'); bar.style.display = 'none'; setStatus('El modelo del móvil ha fallado. Prueba otra vez o usa la nube.', true); } };
     worker.onmessage = ({ data }) => {
       if (model() === 'groq' && !offlinePrep && data.kind !== 'tr' && /progress|ready|status/.test(data.type)) { bar.style.display = 'none'; return; }
@@ -3791,7 +3859,7 @@ document.addEventListener('DOMContentLoaded', () => {
   })();
   requestAnimationFrame(() => { setLang(lang); setEngine(engine); keepAwake(); });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (text.value.trim()) fitText(); });   // con la letra ya cargada, el mensaje se ajusta a su medida real
-  setTimeout(() => $('splash').classList.add('gone'), reduce ? 0 : 900);
+  setTimeout(() => $('splash').classList.add('gone'), reduce ? 0 : 450);
 });
 </script>
 </body>

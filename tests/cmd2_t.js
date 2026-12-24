@@ -29,6 +29,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? '  ✓ ' : '  ✗ ') + m)
   r = await say('Para Marta.');
   ok(/Marta/.test(r.to) && !r.text.trim(), '«Para Marta» sigue eligiendo destinatario → ' + JSON.stringify(r));
   r = await say('Llama a Jordi.');
+  if (!r.out) { await p.waitForFunction(() => document.getElementById('outRoot').classList.contains('open'), null, { timeout: 8000 }).catch(() => {}); r.out = await p.evaluate(() => document.getElementById('outGo').getAttribute('href')); }   // anuncia, lo intenta y a los 3,5 s ofrece el botón
   ok(/^tel:\+?34600333444/.test(r.out), '«Llama a Jordi» sigue llamando → ' + JSON.stringify(r));
   r = await say('Revisa el presupuesto. Envíalo.');
   const op1 = await p.evaluate(() => window.__opened.length);
