@@ -36,6 +36,9 @@ const K = JSON.parse(fs.readFileSync('wr/keys2.json')); const devRaw = K.device.
   await p.evaluate(() => { const sr = window.__srs.at(-1); const res = [{ transcript: 'sí' }]; res.isFinal = true; sr.onresult({ results: [res] }); sr.onend && sr.onend(); }); await p.waitForTimeout(800);
   st = await p.evaluate(() => ({ text: document.getElementById('text').value, rec: !!document.querySelector('.rec') }));
   ok('«sí» → bubble vacía y grabando', st.text === '' && st.rec, st); ok('sin errores', !p.errs.length, p.errs); await b.close();
+  ({ b, p } = await run('drive-frase', 'Hola, ¿vienes a cenar esta noche con nosotros?', true));
+  await p.evaluate(() => { const sr = window.__srs.at(-1); const res = [{ transcript: 'no llego hasta las ocho' }]; res.isFinal = true; sr.onresult({ results: [res] }); sr.onend && sr.onend(); }); await p.waitForTimeout(800);
+  st = await p.evaluate(() => ({ text: document.getElementById('text').value })); ok('«No llego hasta las ocho» es la respuesta, no un «no»', /llego hasta las ocho/i.test(st.text), st); await b.close();
   ({ b, p } = await run('drive-no', 'Hola, ¿vienes a cenar esta noche con nosotros?', true));
   await p.evaluate(() => { const sr = window.__srs.at(-1); const res = [{ transcript: 'no' }]; res.isFinal = true; sr.onresult({ results: [res] }); sr.onend && sr.onend(); }); await p.waitForTimeout(600);
   st = await p.evaluate(() => ({ text: document.getElementById('text').value, rec: !!document.querySelector('.rec') }));

@@ -1050,7 +1050,7 @@
       <button class="btn primary" id="licGo">Activar</button>
     </div>
     <a class="wpriv" href="privacidad.html" target="_blank" rel="noopener">Privacidad y condiciones</a>
-    <small class="wver">v2026.12.24-87</small>
+    <small class="wver">v2026.12.24-88</small>
   </div>
 </div>
 
@@ -1350,7 +1350,7 @@
       <p>⚠️ Con el vehículo en marcha no manipules el móvil: usa la voz o el botón del casco, o detente en un lugar seguro. Respeta siempre las normas de tráfico.</p>
       <p>Consejo: menú ⋮ de Chrome → «Añadir a pantalla de inicio».</p>
       <p><a href="privacidad.html" target="_blank" rel="noopener">Privacidad y condiciones de uso</a></p>
-      <p style="opacity:.6">PerezApp v2026.12.24-87</p>
+      <p style="opacity:.6">PerezApp v2026.12.24-88</p>
     </div>
   </div>
 </div>
@@ -1358,9 +1358,9 @@
 <div class="toast" id="toast"></div>
 <div class="snack" id="snack" role="status"><span id="snackMsg"></span><button id="snackBtn">Deshacer</button></div>
 
-<script src="i18n.js?v=2026.12.24-87" defer></script>
-<script src="licencia.js?v=2026.12.24-87" defer></script>
-<script src="format.js?v=2026.12.24-87" defer></script>
+<script src="i18n.js?v=2026.12.24-88" defer></script>
+<script src="licencia.js?v=2026.12.24-88" defer></script>
+<script src="format.js?v=2026.12.24-88" defer></script>
 <script>
 // se ejecuta cuando ya se han cargado i18n.js, licencia.js y format.js (defer): la pantalla se pinta antes
 document.addEventListener('DOMContentLoaded', () => {
@@ -1379,8 +1379,9 @@ document.addEventListener('DOMContentLoaded', () => {
       res(a) { const c = cur; if (!c) return; const r = a.map((x) => ({ transcript: x, confidence: 1 })); r.isFinal = true; r.item = (i) => r[i]; try { c.onresult && c.onresult({ resultIndex: 0, results: [r] }); } catch {} },
       end(err) { const c = cur; cur = null; if (!c) return; try { if (err && c.onerror) c.onerror({ error: err }); } catch {} try { c.onend && c.onend(); } catch {} }
     };
-    return class { start() { cur = this; PerezNative.srStart(this.lang || 'es-ES'); } stop() { try { PerezNative.srStop(); } catch {} } abort() { this.stop(); } };
-  })() : SR || null);
+    return class { start() { cur = this; PerezNative.srStart(this.lang || 'es-ES'); } stop() { try { PerezNative.srStop(); } catch {} } abort() { if (cur === this) cur = null; this.stop(); } };
+  })() : SR || (window.MediaRecorder && navigator.mediaDevices ? EarCloud : null));
+  const NSR = !!(window.PerezNative && PerezNative.srStart);
   const isMobile = /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent);
   /* Android a pantalla completa: la barra de navegación del sistema puede tapar la parte de abajo sin avisar (safe-area 0).
      Si la app ocupa casi toda la pantalla, se deja hueco abajo para que no quede cortado */
@@ -2568,7 +2569,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (ro.length === 1) { deliver(ro[0], via); return; }
         const k = matchAsk(a);
         if (k === 'yes' || k === 'send') { deliver(f, via); return; }
-        const n = normCmd(a).replace(/^(?:no|non|nein|não|nao)\s+/, ''), r = n.split(' ').length <= 4 && !k ? findFavs(n, true) : [];
+        const n = normCmd(a).replace(/^(?:no|non|nein|não|nao)\s+/, ''), r = n.split(' ').length <= 5 && (!k || k === 'no') ? findFavs(n.replace(/^(?:mejor|millor|env[ií]aselo|m[aá]ndaselo)\s+/, ''), true) : [];   // «no, a Marta»
         if (r.length === 1) { deliver(r[0], via); return; }
       }
       askWho('', null, via, true);
@@ -2612,11 +2613,24 @@ document.addEventListener('DOMContentLoaded', () => {
     de: { yes: /^(ja|jawohl|ok|okay|klar|senden|schick es|abschicken)$/, no: /^(nein|abbrechen|warte)$/, more: /^(weiter|mehr|ergänzen)$/, again: /^(wiederholen|nochmal|lies vor|vorlesen)$/ },
     pt: { yes: /^(sim|ok|pode|claro|envia|enviar|manda)$/, no: /^(não|nao|cancela(r)?|espera)$/, more: /^(continua(r)?|acrescenta|mais)$/, again: /^(repete|outra vez|lê|ler)$/ },
   };
-  function matchAsk(x) {
+  // respuestas naturales: todas las palabras tienen que ser de «sí», de «no» o de relleno. Si hay un «no», es que no.
+  const W = (x) => new Set(x.split(' '));
+  const YESW = W('si sip yes yeah yep sure ok okay okey vale val claro clar venga vinga dale perfecto perfecte perfect correcto correcte correct exacto exacte adelante endavant ahead send envia envialo enviala enviar enviaselo manda mandalo mandala mandaselo hazlo acuerdo acord accord afirmativo oui ouais envoie envoyer certo certamente invia invialo ja jawohl klar gerne senden abschicken schick sim pode');
+  const NOW = W('no nop nope not don dont never cancel cancela cancelar cancelalo wait espera esperate dejalo non pas annule annuler attends annulla aspetta nein nicht abbrechen warte nao negativo');
+  const FILL = W('por favor please porfa porfavor gracias gracies thanks thank you que lo la le li ho hi es eso ya ahora ara now mismo quiero ho un una momento moment segundo todavia aun encara yet still mejor millor better de d l t s il te vous plait plau us be bien sur merci grazie danke bitte es ihm ihr per favore pero but it go do him her me se y e i a mi tu muy tot todo asi oye bueno pues bon alors allora also noch jetzt isso agora ainda obrigado obrigada');
+  function looseAsk(x) {
+    const w = plain(x).replace(/\b(?:esta bien|muy bien|va bene|esta be|tot be|vas y|eso es)\b/g, 'ok').replace(/\b(?:para nada|que va|ni hablar)\b/g, 'no').split(' ').filter(Boolean); if (!w.length || w.length > 9) return null;
+    let i = 0; while (i < w.length && (YESW.has(w[i]) || NOW.has(w[i]))) i++;
+    if (i && i < w.length) { const r = w.slice(i).join(' '); for (const l of [ui(), lang]) for (const k of ['more', 'again']) if (((ASK[l] || {})[k] || /$^/).test(r)) return k; }   // «no, léelo otra vez»
+    if (w[0] === 'no' || w[0] === 'nein' || w[0] === 'nao' || w[0] === 'non') return 'no';   // «no lo mandes todavía»: ante la duda, no se envía
+    if (!w.every((v) => YESW.has(v) || NOW.has(v) || FILL.has(v))) return null;
+    return w.some((v) => NOW.has(v)) ? 'no' : w.some((v) => YESW.has(v)) ? 'yes' : null;
+  }
+  function matchAsk(x, exact) {
     const n = normCmd(x);
     for (const l of [ui(), lang, ...Object.keys(ASK)]) for (const [k, re] of Object.entries(ASK[l] || {})) if (re.test(n)) return k;
     const keep = [sendWho, sendSure, sendVia, sendMiss, sendAmb], k = matchCmd(x);   // también valen «enviar», «borra todo», «deshacer», «léelo»…
-    [sendWho, sendSure, sendVia, sendMiss, sendAmb] = keep; sendMore = []; return k;   // …pero sin cambiar a quién va: eso lo decide quien pregunta
+    [sendWho, sendSure, sendVia, sendMiss, sendAmb] = keep; sendMore = []; return k || (exact ? null : looseAsk(x));   // …pero sin cambiar a quién va: eso lo decide quien pregunta
   }
   let asking = null, askTries = 0;
   // la misma pregunta, en pantalla: botones grandes que valen igual que contestar con la voz
@@ -2647,19 +2661,60 @@ document.addEventListener('DOMContentLoaded', () => {
     listenOnce(handleAnswer, () => setStatus('Pulsa WhatsApp o di «enviar» cuando quieras.'));
   }
   // escucha una respuesta corta (hasta 4 versiones de lo oído); none() si no dices nada
-  function listenOnce(got1, none) {
+  // plan B: si el reconocimiento del móvil falla (o no existe), graba la respuesta corta y la transcribe como un dictado
+  const earOk = () => navigator.onLine && ((model() === 'groq' && !!store.get('groqKey', '')) || cloud());
+  let earBad = 0;
+  function EarCloud() {}
+  EarCloud.prototype = {
+    start() { this.run().catch(() => this.end('audio-capture')); },
+    stop() { this.over = true; }, abort() { this.dead = true; this.over = true; },
+    end(err) { if (this.done) return; this.done = true; if (this.dead) return; if (err && this.onerror) this.onerror({ error: err }); if (this.onend) this.onend(); },
+    async run() {
+      if (!earOk()) { setTimeout(() => this.end('service-not-allowed'), 0); return; }
+      const stream = await micStream(); if (this.dead) { releaseMic(); return; }
+      const ctx = new (window.AudioContext || window.webkitAudioContext)(), an = ctx.createAnalyser(), buf = new Float32Array(1024); an.fftSize = 1024; ctx.createMediaStreamSource(stream).connect(an); if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+      const mr = new MediaRecorder(stream), parts = []; mr.ondataavailable = (e) => e.data.size && parts.push(e.data);
+      const ended = new Promise((r) => { mr.onstop = r; }); mr.start();
+      const t0 = Date.now(); let floor = 1, hits = 0, last = 0;
+      while (!this.over && Date.now() - t0 < 6500 && !(hits > 1 && Date.now() - last > 900)) {
+        await new Promise((r) => setTimeout(r, 50)); an.getFloatTimeDomainData(buf); let q = 0; for (const v of buf) q += v * v; const rms = Math.sqrt(q / buf.length);
+        if (rms > Math.max(0.012, floor * 2.2)) { hits++; last = Date.now(); } else floor = Math.min(floor * 1.02, Math.max(rms, 0.002));
+      }
+      try { mr.stop(); } catch {} await ended; ctx.close().catch(() => {}); if (!recording) releaseMic();
+      if (this.dead) return; if (hits < 2) { this.end('no-speech'); return; }   // nadie ha hablado: no se transcribe (se inventaría algo)
+      const blob = new Blob(parts, { type: mr.mimeType }), wav = await toWav(blob); if (wav && wav.short) { this.end('no-speech'); return; }
+      const x = (await hearShort(wav ? wav.blob : blob, wav ? 'audio/wav' : mr.mimeType)).trim(); if (this.dead) return;
+      if (x && !HALLU_ALWAYS.test(x) && this.onresult) this.onresult({ results: [[{ transcript: x }]] });
+      this.end(x ? '' : 'no-speech');
+    },
+  };
+  async function hearShort(blob, mime) {
+    const fd = new FormData(); fd.append('file', blob, 'audio.' + fileExt(mime)); fd.append('language', ui());
+    if (cloud() && model() !== 'groq') return String((await apiFetch('/v1/transcribe', { method: 'POST', body: fd })).text || '');
+    fd.append('model', 'whisper-large-v3-turbo'); fd.append('response_format', 'json'); fd.append('temperature', '0');
+    const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 12000);
+    try { const r = await fetch('https://api.groq.com/openai/v1/audio/transcriptions', { method: 'POST', signal: ctl.signal, headers: { Authorization: 'Bearer ' + store.get('groqKey', '') }, body: fd }); if (!r.ok) throw new Error(r.status); return String((await r.json()).text || ''); }
+    finally { clearTimeout(to); }
+  }
+  function listenOnce(got1, none, ear) {
     if (!SRQ || recording) { $('drive').classList.remove('asking'); none && none(); return; }
-    stopWake(); const r = new SRQ(); asking = r;
+    stopWake(); const C = ear || (earBad > 1 && earOk() ? EarCloud : SRQ), r = new C(); asking = r;
     r.lang = (LANGS[ui()] || LANGS[lang]).sr; r.interimResults = false; r.continuous = false; r.maxAlternatives = 4;
-    let got = false;
+    let got = false, err = '';
     const to = setTimeout(() => { try { r.stop(); } catch {} }, 7000);
-    r.onresult = (e) => { got = true; const res = e.results[0]; got1([...Array(res.length)].map((_, i) => res[i].transcript)); };
-    r.onerror = () => {};
-    r.onend = () => { clearTimeout(to); $('askBar').classList.remove('listen'); if (asking === r) asking = null; if (!got) { $('drive').classList.remove('asking'); none && none(); } };
-    try { r.start(); $('askQ').dataset.l = '🎙️ ' + t('Te escucho…'); $('askBar').classList.add('listen'); if (navigator.vibrate) navigator.vibrate(30); } catch { $('drive').classList.remove('asking'); }
+    r.onresult = (e) => { got = true; if (C !== EarCloud) earBad = 0; const res = e.results[0]; got1([...Array(res.length)].map((_, i) => res[i].transcript)); };
+    r.onerror = (e) => { err = (e && e.error) || 'error'; };
+    r.onend = () => { clearTimeout(to); $('askBar').classList.remove('listen'); if (asking === r) asking = null;
+      if (!got && C !== EarCloud && err && err !== 'aborted' && (NSR || err !== 'no-speech') && earOk() && $('drive').classList.contains('asking')) { earBad++; listenOnce(got1, none, EarCloud); return; } if (!got) { $('drive').classList.remove('asking'); none && none(); } };
+    const go = () => { if (asking !== r) { clearTimeout(to); return; } try { r.start(); $('askQ').dataset.l = '🎙️ ' + t('Te escucho…'); $('askBar').classList.add('listen'); if (navigator.vibrate) navigator.vibrate(30); } catch { $('drive').classList.remove('asking'); } };
+    if (NSR && C !== EarCloud && warm) { dropMic(); setTimeout(go, 250); } else go();   // Android deja en silencio al reconocedor si la app aún tiene el micro abierto
   }
   function handleAnswer(alts) {
     const fl = favs(), whoQ = !toWho && fl.length > 1;   // la pregunta era «¿A quién se lo envío?»
+    for (const a of alts) {   // «No, a Jordi»: cambia de persona, y te lo confirma
+      const x = /^(?:no|nein|non|n[aã]o)\s+(?:mejor\s+|millor\s+|env[ií]aselo\s+|m[aá]ndaselo\s+)?(?:a|al|para|to|à|an|ao|per a|per)\s+(.+)$/.exec(normCmd(a)), r = x ? findFavs(x[1]) : [];
+      if (r.length === 1) { endAsk(); confirmTo(r[0], 'wa'); return; }
+    }
     for (const a of alts) {
       const n = normCmd(a), m = /^(?:s[ií]|yes|oui|ja|sim|vale|ok)?\s*(?:a|al|para|to|à|au|an|ao|per a)\s+(.+)$/.exec(n);
       const name = matchSendTo(a) || (m && m[1]) || (whoQ && !matchAsk(a) ? n : '');
@@ -2683,15 +2738,15 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // ---------- escucha continua en conducción: «Mensaje para Marta…», «Dile a Jordi que…», «PerezApp» sin tocar ----------
-  var wakeR = null, wakeOff = 0;
+  var wakeR = null, wakeOff = 0; const SRW = NSR ? SRQ : SR;
   const WAKE = /^(?:oye |hola |ok |hey |ei )?p[eé]rez(?: ?app)?$|^(?:nuevo mensaje|mensaje nuevo|escribe|dictar|nou missatge|new message|nouveau message|nuovo messaggio|neue nachricht|nova mensagem)$/;
-  const wakeWanted = () => on('optWake') && !!SR && driving() && licensed && !recording && !busy && !asking && !$('drive').classList.contains('asking')
+  const wakeWanted = () => on('optWake') && !!SRW && driving() && licensed && !recording && !busy && !asking && !$('drive').classList.contains('asking')
     && !document.hidden && !$('outRoot').classList.contains('open') && !talking() && Date.now() > wakeOff;
   function stopWake() { const r = wakeR; wakeR = null; $('drive').classList.remove('wake'); if (r) { r.onend = null; r.onresult = null; r.onerror = null; try { r.abort(); } catch {} } }
   function wakeTick() {
     if (!wakeWanted()) { if (wakeR) stopWake(); return; }
     if (wakeR) return;
-    const r = new SR(); wakeR = r;
+    if (NSR && warm) dropMic(); const r = new SRW(); wakeR = r;
     r.lang = (LANGS[lang] || LANGS[ui()]).sr; r.continuous = true; r.interimResults = false; r.maxAlternatives = 3;
     r.onresult = (e) => { for (let i = e.resultIndex; i < e.results.length; i++) if (e.results[i].isFinal) { const res = e.results[i]; if (wakeHeard([...Array(res.length)].map((_, j) => res[j].transcript))) return; } };
     r.onerror = (e) => { if (/not-allowed|service-not-allowed|audio-capture/.test(e.error)) wakeOff = Date.now() + 60000; };
@@ -3335,7 +3390,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   function getWorker() {
     if (worker) return worker;
-    worker = new Worker('worker.js?v=2026.12.24-87', { type: 'module' });
+    worker = new Worker('worker.js?v=2026.12.24-88', { type: 'module' });
     worker.onerror = () => { if (busy && !recording) { busy = false; setMic('idle'); bar.style.display = 'none'; setStatus('El modelo del móvil ha fallado. Prueba otra vez o usa la nube.', true); } };
     worker.onmessage = ({ data }) => {
       if (model() === 'groq' && !offlinePrep && data.kind !== 'tr' && /progress|ready|status/.test(data.type)) { bar.style.display = 'none'; return; }
@@ -3632,7 +3687,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const n0 = normCmd(alts[0] || '');
     if (AGAIN.test(n0) && lastIn) { readIn(lastIn.txt, lastIn.l); return; }
     for (const a of alts) { const m = REPLYPRE.exec(a.trim()); if (m && (m[1].match(/\S+/g) || []).length >= 2) { replyWith(m[1]); return; } }
-    for (const a of alts) { const n = normCmd(a), k = matchAsk(a);
+    for (const a of alts) { const n = normCmd(a), k = matchAsk(a, true);   // aquí «No llego hasta las ocho» es tu respuesta, no un «no»
       if (k === 'yes' || k === 'send' || /^(?:responde|responder|contesta|contestar|respon|reply|answer|r[eé]ponds|rispondi|antworte)$/.test(n)) { replyTo(); return; }
       if (k === 'no' || k === 'stop') { setStatus('Vale.'); return; }
       if ((k === 'again' || k === 'read') && lastIn) { readIn(lastIn.txt, lastIn.l); return; } }

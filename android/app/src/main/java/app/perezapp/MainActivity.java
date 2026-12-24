@@ -142,6 +142,8 @@ public class MainActivity extends Activity {
             @Override public void onGeolocationPermissionsShowPrompt(String o, GeolocationPermissions.Callback c) { c.invoke(o, true, false); }
         });
         web.setWebViewClient(new WebViewClient() {
+            // si Android cierra el visor por falta de memoria, se vuelve a abrir en vez de cerrarse la app
+            @Override public boolean onRenderProcessGone(WebView v, RenderProcessGoneDetail d) { recreate(); return true; }
             @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
                 Uri u = r.getUrl();
                 if (u.getHost() != null && u.getHost().equals("iamikepm-ui.github.io")) return false;
