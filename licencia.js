@@ -66,7 +66,15 @@
     try { s = decodeURIComponent(s); } catch {}
     s = s.replace(/[\u2010-\u2015\u2212\u00ad]/g, '-').toUpperCase();
     // puede haber varias (p. ej. un intento anterior que se quedó en el cuadro): se separan por «PZ-»
-    const keys = s.split(/(?=PZ-)/).map((part) => (part.match(/^PZ-?[0-9A-Z]{5}(?:-?[0-9A-Z]{1,5})+/) || [])[0]).filter(Boolean);
+    // Ojo: las letras «PZ» también pueden caer por azar al final de un grupo («…XXXPZ-YYYYY…», 1 de cada 50 claves).
+    // Por eso cada trozo se prueba entero y, si no vale, cortado en cada «PZ-» (varias claves pegadas sin espacio).
+    const keys = [];
+    for (const word of s.replace(/(^|[^0-9A-Z])PZ-/g, '$1\nPZ-').split('\n')) {
+      const parts = word.split(/(?=PZ-)/).slice(0, 12);
+      for (let a = 0; a < parts.length; a++) for (let b = parts.length; b > a; b--) {
+        const m = /^PZ-?[0-9A-Z]{5}(?:-?[0-9A-Z]{1,5})+/.exec(parts.slice(a, b).join('')); if (m && !keys.includes(m[0])) keys.push(m[0]);
+      }
+    }
     if (keys.length) return { key: keys[0], keys };
     // la clave pública del generador (87 caracteres con _ o -) no es una licencia
     if (/^[A-Za-z0-9_-]{80,95}$/.test(String(input || '').trim())) return { error: 'Eso es la clave pública del generador, no una licencia. Pega la licencia, que empieza por PZ-.' };
