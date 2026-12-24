@@ -2,6 +2,7 @@ name: Compilar app Android
 on:
   workflow_dispatch:
   push:
+    branches: [main]
     paths: ['android/**', '.github/workflows/android.yml']
 permissions:
   contents: write
@@ -14,7 +15,13 @@ jobs:
         with: { distribution: temurin, java-version: '17' }
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: '8.9' }
-      - run: gradle -p android assembleDebug --no-daemon
+      - name: Compilar
+        env:
+          KS_B64: ${{ secrets.PZ_KEYSTORE_B64 }}
+          PZ_KEYSTORE_PASS: ${{ secrets.PZ_KEYSTORE_PASS }}
+        run: |
+          if [ -n "$KS_B64" ]; then echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/pz.jks"; export PZ_KEYSTORE="$RUNNER_TEMP/pz.jks"; fi
+          gradle -p android assembleDebug --no-daemon
       - uses: actions/upload-artifact@v4
         with: { name: PerezApp-android, path: android/app/build/outputs/apk/debug/app-debug.apk }
       - name: Publicar enlace de descarga

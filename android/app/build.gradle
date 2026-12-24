@@ -6,9 +6,15 @@ android {
         applicationId 'app.perezapp'
         minSdk 24
         targetSdk 34
-        versionCode 6
-        versionName "1.5"
+        versionCode 7
+        versionName "1.6"
     }
-    buildTypes { release { minifyEnabled false } }
+    // Firma fija (secretos del repositorio): sin ella cada compilación sale con otra firma y Android no deja actualizar encima.
+    def ks = System.getenv('PZ_KEYSTORE')
+    if (ks) signingConfigs { fija { storeFile file(ks); storePassword System.getenv('PZ_KEYSTORE_PASS'); keyAlias 'perezapp'; keyPassword System.getenv('PZ_KEYSTORE_PASS') } }
+    buildTypes {
+        release { minifyEnabled false }
+        debug { if (ks) signingConfig signingConfigs.fija }
+    }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
 }

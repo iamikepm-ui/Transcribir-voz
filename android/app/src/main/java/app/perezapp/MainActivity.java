@@ -7,6 +7,8 @@ import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.database.Cursor;
 import android.provider.ContactsContract;
 import org.json.JSONObject;
@@ -41,6 +43,15 @@ public class MainActivity extends Activity {
 
     private void js(String code) { runOnUiThread(() -> web.evaluateJavascript(code, null)); }
 
+    private static MainActivity me;
+    /** Resultado del envío: la web lo dice en voz alta. */
+    static void sent(boolean ok) { MainActivity m = me; if (m != null) m.js("window.__pzSent&&__pzSent(" + ok + ")"); }
+    private void arm(String text) {
+        if (!SendService.connected) return;
+        final int n = Arm.on(text, System.currentTimeMillis());
+        new Handler(Looper.getMainLooper()).postDelayed(() -> { if (Arm.expire(n)) sent(false); }, Arm.MS);
+    }
+
     /** Reconocimiento de voz de Android para las preguntas («¿lo envío?», «¿a quién?»). */
     private void listen(String lang) {
         runOnUiThread(() -> {
@@ -72,7 +83,13 @@ public class MainActivity extends Activity {
     }
 
     public class Bridge {
-        @JavascriptInterface public void armSend() { if (SendService.connected) Arm.on(); }
+        @JavascriptInterface public void armSend() { arm(null); }
+        /** Permite pulsar «Enviar» una vez, y solo si en WhatsApp pone este texto. */
+        @JavascriptInterface public void armSendText(String text) { arm(text); }
+        /** Ficha de PerezApp en los ajustes del móvil: ahí está «Permitir ajustes restringidos». */
+        @JavascriptInterface public void openAppInfo() {
+            startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", getPackageName(), null)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+        }
         @JavascriptInterface public void ttsSpeak(String text, String lang, String id) {
             runOnUiThread(() -> {
                 if (!ttsOk) { js("window.__pzTTS&&__pzTTS.end('" + id + "')"); return; }
@@ -132,7 +149,15 @@ public class MainActivity extends Activity {
                 return true;
             }
         });
+        me = this;
         web.loadUrl(handle(getIntent()));
+    }
+
+    @Override protected void onDestroy() {
+        if (me == this) me = null;
+        if (sr != null) sr.destroy();
+        if (tts != null) tts.shutdown();
+        super.onDestroy();
     }
 
     private String handle(Intent i) {

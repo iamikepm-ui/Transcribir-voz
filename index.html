@@ -904,6 +904,7 @@
   .cform label input[type=text], .cform label input[type=tel] { width:100%; max-width:none; min-height:54px; font-size:18px; padding:10px 14px; color:var(--txt); } .cform #cMsg { margin:0; font-size:14.5px; font-weight:650; color:#ff8aa0; } .cform #cMsg:empty { display:none; } [data-theme="light"] .cform #cMsg { color:#c4233f; }
   .cbtns { display:flex; gap:8px; margin-top:4px; } .cbtns .btn { flex:1 1 0; min-width:0; min-height:52px; padding:10px 8px; font-size:15.5px; line-height:1.15; } #pickContacts { margin-top:0; }
   .cform .btn.primary { background:var(--a1); color:#04210f; font-weight:800; }
+  .steps { margin:8px 0 4px; padding-left:22px; font-size:14.5px; line-height:1.45; color:var(--soft); } .steps li + li { margin-top:8px; } .steps b { color:var(--txt); } .steps[hidden] { display:none; }
   .craw { margin-top:4px; color:var(--mut); font-size:13px; } .craw summary { min-height:40px; display:flex; align-items:center; cursor:pointer; font-weight:650; list-style:none; } .craw summary::-webkit-details-marker { display:none; } .craw summary::before { content:'›'; margin-right:8px; font-size:18px; transition:transform .2s; } .craw[open] summary::before { transform:rotate(90deg); } .craw small { display:block; margin-bottom:8px; }
   #favBox { scroll-margin-top:140px; }
 
@@ -1049,7 +1050,7 @@
       <button class="btn primary" id="licGo">Activar</button>
     </div>
     <a class="wpriv" href="privacidad.html" target="_blank" rel="noopener">Privacidad y condiciones</a>
-    <small class="wver">v2026.12.24-85</small>
+    <small class="wver">v2026.12.24-86</small>
   </div>
 </div>
 
@@ -1295,7 +1296,7 @@
 
     <h3>Manos libres · coche y moto</h3>
     <div class="group">
-      <div class="opt col" id="autoRow" hidden><div class="lbl">Enviar sin tocar la pantalla<small id="autoInfo"></small></div><button class="btn ghost small" id="autoBtn" style="margin-top:8px">⚙️ Abrir accesibilidad</button></div>
+      <div class="opt col" id="autoRow" hidden><div class="lbl">Enviar sin tocar la pantalla<small id="autoInfo"></small></div><ol class="steps" id="autoSteps" hidden><li>Pulsa <b>Abrir accesibilidad</b>, entra en «PerezApp: enviar por voz» y actívalo.</li><li>Si sale «Ajuste restringido», acéptalo y vuelve aquí. Pulsa <b>Ficha de la app</b>, luego los tres puntos de arriba y «Permitir ajustes restringidos».</li><li>Repite el paso 1. Esa opción solo aparece si antes lo has intentado.</li></ol><div class="cbtns"><button class="btn ghost small" id="autoBtn">Abrir accesibilidad</button><button class="btn ghost small" id="autoApp" hidden>Ficha de la app</button></div></div>
       <label class="opt"><div class="lbl">Órdenes por voz<small>Di «enviar», «borrar todo», «deshacer», «léelo» o «para»</small></div><span class="switch"><input type="checkbox" id="optVoiceCmd"><span></span></span></label>
       <label class="opt"><div class="lbl">Preguntar «¿Lo envío?»<small>En modo conducción te lee el mensaje y respondes «sí», «no», «léelo» o «sigue»</small></div><span class="switch"><input type="checkbox" id="optAsk"><span></span></span></label>
       <label class="opt"><div class="lbl">Preguntar siempre<small>También fuera del modo conducción: al terminar de dictar te lee el mensaje y pregunta si lo envía</small></div><span class="switch"><input type="checkbox" id="optAskAlways"><span></span></span></label>
@@ -1349,7 +1350,7 @@
       <p>⚠️ Con el vehículo en marcha no manipules el móvil: usa la voz o el botón del casco, o detente en un lugar seguro. Respeta siempre las normas de tráfico.</p>
       <p>Consejo: menú ⋮ de Chrome → «Añadir a pantalla de inicio».</p>
       <p><a href="privacidad.html" target="_blank" rel="noopener">Privacidad y condiciones de uso</a></p>
-      <p style="opacity:.6">PerezApp v2026.12.24-85</p>
+      <p style="opacity:.6">PerezApp v2026.12.24-86</p>
     </div>
   </div>
 </div>
@@ -1357,9 +1358,9 @@
 <div class="toast" id="toast"></div>
 <div class="snack" id="snack" role="status"><span id="snackMsg"></span><button id="snackBtn">Deshacer</button></div>
 
-<script src="i18n.js?v=2026.12.24-85" defer></script>
-<script src="licencia.js?v=2026.12.24-85" defer></script>
-<script src="format.js?v=2026.12.24-85" defer></script>
+<script src="i18n.js?v=2026.12.24-86" defer></script>
+<script src="licencia.js?v=2026.12.24-86" defer></script>
+<script src="format.js?v=2026.12.24-86" defer></script>
 <script>
 // se ejecuta cuando ya se han cargado i18n.js, licencia.js y format.js (defer): la pantalla se pinta antes
 document.addEventListener('DOMContentLoaded', () => {
@@ -1372,14 +1373,14 @@ document.addEventListener('DOMContentLoaded', () => {
   // app Android: el WebView no trae «Compartir»; lo hace el móvil por el puente nativo
   if (!navigator.share && window.PerezNative && PerezNative.share) navigator.share = (d) => { PerezNative.share([d.text, d.url].filter(Boolean).join('\n')); return Promise.resolve(); };
   // app Android: el WebView no trae reconocimiento de voz; el de Android responde a las preguntas («¿lo envío?», «¿a quién?»)
-  const SRQ = SR || (window.PerezNative && PerezNative.srStart ? (() => {
+  const SRQ = (window.PerezNative && PerezNative.srStart ? (() => {   // en la app Android, siempre el de Android: el del WebView puede existir y no oír nada
     let cur = null;
     window.__pzSR = {
       res(a) { const c = cur; if (!c) return; const r = a.map((x) => ({ transcript: x, confidence: 1 })); r.isFinal = true; r.item = (i) => r[i]; try { c.onresult && c.onresult({ resultIndex: 0, results: [r] }); } catch {} },
       end(err) { const c = cur; cur = null; if (!c) return; try { if (err && c.onerror) c.onerror({ error: err }); } catch {} try { c.onend && c.onend(); } catch {} }
     };
     return class { start() { cur = this; PerezNative.srStart(this.lang || 'es-ES'); } stop() { try { PerezNative.srStop(); } catch {} } abort() { this.stop(); } };
-  })() : null);
+  })() : SR || null);
   const isMobile = /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent);
   /* Android a pantalla completa: la barra de navegación del sistema puede tapar la parte de abajo sin avisar (safe-area 0).
      Si la app ocupa casi toda la pantalla, se deja hueco abajo para que no quede cortado */
@@ -2469,11 +2470,22 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   // abre WhatsApp, Telegram, SMS, correo o una llamada. Si a los 2 s seguimos aquí (el navegador lo bloqueó por no haber toque), botón grande
   let autoSendUntil = 0;   // «enviar» pedido por voz o con el botón: la versión Android pulsa el envío de WhatsApp sola
+  let needPerm = false, outName = '';
+  const canAuto = () => { try { return !!(NAT && NAT.armSend && NAT.canAutoSend()); } catch { return false; } };
+  // la app Android (1.6) avisa de si WhatsApp lo ha mandado de verdad
+  window.__pzSent = (okSent) => {
+    const m = okSent ? (outName ? t('Enviado a {0}', outName) : t('Enviado')) : t('No se ha enviado. Míralo en WhatsApp.');
+    setStatus((okSent ? '✓ ' : '') + m, !okSent); if (!okSent) sendQueue = [];
+    if (!okSent || !sendQueue.length) speak(m, ui());
+  };
+  document.addEventListener('visibilitychange', () => { if (document.hidden || !needPerm) return; needPerm = false; setTimeout(() => snack('Para que se envíe solo falta un permiso', 'Activar', () => { openSheet(true); setTimeout(() => $('autoRow').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' }), 450); }, 12000), 900); });
   function openOut(url, label, nav) {
     try {
       if (window.PerezNative && PerezNative.armSend && /^https:\/\/wa\.me\//.test(url) && Date.now() < autoSendUntil) {
         autoSendUntil = 0;
-        if (PerezNative.canAutoSend()) PerezNative.armSend(); else toast('Para enviar sin tocar, activa «PerezApp: enviar por voz» en Ajustes', 4500);
+        if (!canAuto()) needPerm = true;   // el aviso se da al volver: ahora se está abriendo WhatsApp y no se vería
+        else if (PerezNative.armSendText) PerezNative.armSendText(new URL(url).searchParams.get('text') || '');   // solo pulsa «Enviar» si en WhatsApp pone justo esto
+        else PerezNative.armSend();
       }
     } catch {}
     let left = false; const hid = () => { if (document.hidden) left = true; };
@@ -2568,6 +2580,7 @@ document.addEventListener('DOMContentLoaded', () => {
   function nextInQueue() {
     if (!sendQueue.length || document.hidden || recording || $('outRoot').classList.contains('open')) return;
     const [f, url, via] = sendQueue.shift(); noteTo(f);
+    if (via === 'wa' && canAuto()) { const m = t('Enviando a {0}', f.n); outName = f.n; setStatus(m); speak(m, ui()); autoSendUntil = Date.now() + 30000; setTimeout(() => openOut(url, '💬 ' + t('WhatsApp a {0}', f.n)), 700); return; }   // con el permiso, el segundo también sale solo
     $('outHint').textContent = t('Ahora a {0}. Toca el botón:', f.n);
     $('outGo').textContent = '💬 ' + t(via === 'sms' ? 'SMS a {0}' : 'WhatsApp a {0}', f.n); $('outGo').href = url;
     if (/^https?:/.test(url)) $('outGo').target = '_blank'; else $('outGo').removeAttribute('target');
@@ -2576,10 +2589,12 @@ document.addEventListener('DOMContentLoaded', () => {
   document.addEventListener('visibilitychange', () => { if (!document.hidden && sendQueue.length) setTimeout(nextInQueue, 700); });
   // abre la app con el mensaje; pick: sin número, para elegir el chat en WhatsApp
   function deliver(f, via, pick) {
-    via = via || 'wa'; if (f && (via === 'wa' || via === 'sms')) noteTo(f);
+    via = via || 'wa'; if (!f && !pick && (via === 'wa' || via === 'sms') && favs().length === 1) f = favs()[0];   // el único contacto: se le nombra
+    if (f && (via === 'wa' || via === 'sms')) noteTo(f);
     saveHist(); markSent(); flyPlane();
     const app = { wa: 'WhatsApp', tg: 'Telegram', sms: 'SMS', mail: t('correo') }[via];
-    const msg = f && (via === 'wa' || via === 'sms') ? t('Enviando a {0}', f.n) + (via === 'sms' ? ' · SMS' : '') : t('Abriendo {0}', app);
+    outName = f ? f.n : '';
+    const msg = NAT && via === 'wa' && !canAuto() ? t('Abro WhatsApp. Falta que toques Enviar.') : f && (via === 'wa' || via === 'sms') ? t('Enviando a {0}', f.n) + (via === 'sms' ? ' · SMS' : '') : t('Abriendo {0}', app);
     speak(msg, ui()); setStatus(msg);
     const enc = encodeURIComponent(text.value.trim());
     const url = via === 'tg' ? 'https://t.me/share/url?url=' + enc : via === 'sms' ? 'sms:' + (f ? intlTel(f.t) : '') + '?&body=' + enc : via === 'mail' ? 'mailto:?body=' + enc : f ? waUrl(f.t) : pick ? waUrl('') : waUrl();
@@ -3165,10 +3180,11 @@ document.addEventListener('DOMContentLoaded', () => {
   const NAT = window.PerezNative && PerezNative.canAutoSend ? PerezNative : null;
   function paintAuto() {
     if (!NAT) return; let on_ = false; try { on_ = !!NAT.canAutoSend(); } catch {}
-    $('autoRow').hidden = false; $('autoBtn').hidden = on_;
-    $('autoInfo').textContent = t(on_ ? '✓ Activado: al decir «sí» se envía solo' : 'Desactivado. Actívalo en Accesibilidad → «PerezApp: enviar por voz»');
+    $('autoRow').hidden = false; $('autoBtn').hidden = $('autoSteps').hidden = on_; $('autoApp').hidden = on_ || !NAT.openAppInfo; [...$('autoSteps').children].forEach((li, i) => { li.hidden = i > 0 && !NAT.openAppInfo; });
+    $('autoInfo').textContent = t(on_ ? '✓ Activado: al decir «sí» se envía solo' : 'Desactivado: abre WhatsApp, pero tienes que tocar Enviar tú');
   }
   $('autoBtn').onclick = () => { try { NAT.openAccessibility(); } catch {} };
+  $('autoApp').onclick = () => { try { NAT.openAppInfo(); } catch {} };
   document.addEventListener('visibilitychange', () => { if (!document.hidden) paintAuto(); });
   const openSheet = (o) => { $('sheetRoot').classList.toggle('open', o); if (o) { storageInfo(); paintAuto(); drawSetNav(); closeFav(); drawFavs(); } };
   // los paneles se cierran arrastrándolos hacia abajo desde la cabecera, como en cualquier app del móvil
@@ -3318,7 +3334,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   function getWorker() {
     if (worker) return worker;
-    worker = new Worker('worker.js?v=2026.12.24-85', { type: 'module' });
+    worker = new Worker('worker.js?v=2026.12.24-86', { type: 'module' });
     worker.onerror = () => { if (busy && !recording) { busy = false; setMic('idle'); bar.style.display = 'none'; setStatus('El modelo del móvil ha fallado. Prueba otra vez o usa la nube.', true); } };
     worker.onmessage = ({ data }) => {
       if (model() === 'groq' && !offlinePrep && data.kind !== 'tr' && /progress|ready|status/.test(data.type)) { bar.style.display = 'none'; return; }
