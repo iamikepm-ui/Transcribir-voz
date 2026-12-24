@@ -1050,7 +1050,7 @@
       <button class="btn primary" id="licGo">Activar</button>
     </div>
     <a class="wpriv" href="privacidad.html" target="_blank" rel="noopener">Privacidad y condiciones</a>
-    <small class="wver">v2026.12.24-88</small>
+    <small class="wver">v2026.12.24-89</small>
   </div>
 </div>
 
@@ -1131,6 +1131,8 @@
     <p class="phhint">Pulsa el micro y dilo con naturalidad. Los nombres tienen que estar en Ajustes → Mis contactos.</p>
     <ul class="vclist">
       <li><b>«Dile a Marta que llego en diez minutos»</b><small>Escribe el mensaje para Marta y te pregunta si se lo envía</small></li>
+      <li><b>«Envía un WhatsApp a Marta diciendo que…» · «Avisa a Marta de que…»</b><small>Dicho así también vale</small></li>
+      <li><b>«Sí, envíalo» · «No, espera» · «No, a Jordi»</b><small>Respuestas a «¿Lo envío?». Con un «no» nunca se envía</small></li>
       <li><b>«Respóndele que…» · «Envíaselo al mismo» · «Otra vez a Marta»</b><small>A la última persona a la que escribiste</small></li>
       <li><b>«Para Marta» · «Mejor a Jordi»</b><small>Elegir o cambiar a quién va, antes o después de dictar</small></li>
       <li><b>«Envíaselo a Marta» · «Envíalo por Telegram» · «Envíalo por SMS»</b><small>Enviar a un contacto o por otra app</small></li>
@@ -1350,7 +1352,7 @@
       <p>⚠️ Con el vehículo en marcha no manipules el móvil: usa la voz o el botón del casco, o detente en un lugar seguro. Respeta siempre las normas de tráfico.</p>
       <p>Consejo: menú ⋮ de Chrome → «Añadir a pantalla de inicio».</p>
       <p><a href="privacidad.html" target="_blank" rel="noopener">Privacidad y condiciones de uso</a></p>
-      <p style="opacity:.6">PerezApp v2026.12.24-88</p>
+      <p style="opacity:.6">PerezApp v2026.12.24-89</p>
     </div>
   </div>
 </div>
@@ -1358,9 +1360,9 @@
 <div class="toast" id="toast"></div>
 <div class="snack" id="snack" role="status"><span id="snackMsg"></span><button id="snackBtn">Deshacer</button></div>
 
-<script src="i18n.js?v=2026.12.24-88" defer></script>
-<script src="licencia.js?v=2026.12.24-88" defer></script>
-<script src="format.js?v=2026.12.24-88" defer></script>
+<script src="i18n.js?v=2026.12.24-89" defer></script>
+<script src="licencia.js?v=2026.12.24-89" defer></script>
+<script src="format.js?v=2026.12.24-89" defer></script>
 <script>
 // se ejecuta cuando ya se han cargado i18n.js, licencia.js y format.js (defer): la pantalla se pinta antes
 document.addEventListener('DOMContentLoaded', () => {
@@ -2170,7 +2172,15 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   // «Dile a Marta que llego en diez minutos» → para Marta: «Llego en diez minutos.»
   const NM = '([\\p{L}]+(?:\\s+[\\p{L}]+)?)', SEP = '\\s*(?:[:,.\\-]\\s*(?:que\\b|qu\'|che\\b|dass\\b|that\\b)?|que\\b|qu\'|che\\b|dass\\b|that\\b)\\s*(.+)$';
+  // «un WhatsApp», «un wasap», «un mensaje»… como lo escribe el reconocedor
+  const MSGES = '(?:mensaje|mensajito|whats ?app|wh?ats+ap+|g[uü]as+ap+|was+ap+)', MSGCA = '(?:missatge|whats ?app|wh?ats+ap+|g[uü]as+ap+|was+ap+)', MSGEN = '(?:message|text|whats ?app)';
   const TOWHO = [
+    // «Envía un WhatsApp a Marta diciendo que…», «Avisa a Marta de que…», «Envia un missatge a la Marta dient que…»
+    '^(?:por favor,?\\s+)?(?:(?:quiero|quisiera|necesito|puedes)\\s+)?(?:env[ií]a(?:r|le|rle)?|m[aá]nda(?:r|le|rle)?|escrib(?:e|ir|irle)|escr[ií]bele|pon(?:er|le|erle)?)\\s+(?:un|el)\\s+' + MSGES + '\\s+(?:a|al|para)\\s+(?:la\\s+|el\\s+)?' + NM + '\\s*,?\\s*(?:(?:y\\s+)?(?:diciendo|dici[eé]ndole|dile|d[ií]gale|que diga|que ponga|para decirle|poniendo)\\s*(?:que\\b)?|que\\b|[:.,\\-])\\s*[:,]?\\s*(.+)$',
+    '^(?:av[ií]sa(?:le)?|cu[eé]ntale|com[eé]nta(?:le)?|cont[eé]sta(?:le)?|resp[oó]nde(?:le)?|inf[oó]rma(?:le)?)\\s+(?:a|al)\\s+(?:la\\s+|el\\s+)?' + NM + '\\s*(?:(?:de\\s+)?que\\b|[:,])\\s*(.+)$',
+    '^(?:si us plau,?\\s+)?(?:(?:vull|pots)\\s+)?(?:envia(?:r|-li|r-li)?|escriu(?:re|-li)?|posa(?:-li)?)\\s+(?:un|el)\\s+' + MSGCA + '\\s+(?:a|al|per a)\\s+(?:la\\s+|en\\s+|l\'|na\\s+)?' + NM + '\\s*,?\\s*(?:(?:i\\s+)?(?:dient(?:-li)?|digues-li|que digui)\\s*(?:que\\b)?|que\\b|[:.,\\-])\\s*[:,]?\\s*(.+)$',
+    '^(?:avisa|respon|contesta)\\s+(?:a\\s+)?(?:la\\s+|el\\s+|en\\s+|l\'|na\\s+)?' + NM + '\\s*(?:que\\b|[:,])\\s*(.+)$',
+    '^(?:please\\s+)?send\\s+(?:a|the)\\s+' + MSGEN + '\\s+to\\s+' + NM + '\\s*,?\\s*(?:saying|and say|telling (?:her|him|them)|that)\\s*(?:that\\b)?\\s*[:,]?\\s*(.+)$',
     '^(?:dile|d[ií]gale|escr[ií]bele|escribe|m[aá]ndale|manda|env[ií]ale|un mensaje|mensaje)\\s+(?:a|al|para)\\s+(?:la\\s+|el\\s+)?' + NM + SEP,
     '^(?:para|per a|pour|per|für|an)\\s+(?:la\\s+|el\\s+|en\\s+|na\\s+)?' + NM + '\\s*[:,.\\-]\\s*(.+)$',
     '^(?:digues-li|digues|diga-li|escriu-li|escriu|envia-li|missatge)\\s+(?:a|al|per a)\\s+(?:la\\s+|en\\s+|l\'|na\\s+)?' + NM + SEP,
@@ -2323,7 +2333,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // ---------- órdenes por voz (manos libres) ----------
   const CMDS_VOICE = {
-    es: { send: /^(enviar|env[ií]a(lo)?|env[ií]amelo|manda(lo)?|m[aá]ndalo|enviar mensaje|env[ií]a el mensaje)$/, clear: /^(borra(r)? todo|empieza de nuevo|empezar de nuevo)$/,
+    es: { send: /^(enviar|enviar ahora|enviar ya|enviar por favor|env[ií]a(lo)?|env[ií]amelo|manda(lo)?|m[aá]ndalo|enviar mensaje|env[ií]a el mensaje)$/, clear: /^(borra(r)? todo|empieza de nuevo|empezar de nuevo)$/,
           undo: /^(deshacer|deshaz|borra eso|borra lo [uú]ltimo)$/, read: /^(l[eé]e(lo)?|leer|l[eé]emelo)$/, stop: /^(para|parar|stop|terminar|termina|listo|ya est[aá])$/ },
     ca: { send: /^(envia(-ho|'l|-l)?|enviar|envia el missatge)$/, clear: /^(esborra(-ho)? tot|esborrar tot|comença de nou)$/,
           undo: /^(desf[eé]s|desfer|esborra aix[oò])$/, read: /^(llegeix(-ho|-m'ho)?|llegir)$/, stop: /^(para|atura|aturar|prou|llest|ja est[aà])$/ },
@@ -2334,7 +2344,7 @@ document.addEventListener('DOMContentLoaded', () => {
     pt: { send: /^(enviar|envia|manda|envia a mensagem)$/, clear: /^(apagar tudo|apaga tudo|começar de novo)$/, undo: /^(desfazer|desfaz|apaga isso)$/, read: /^(ler|lê|lê isso)$/, stop: /^(parar|pára|pronto|terminar)$/ },
   };
   const SENDTO = {
-    es: /^(?:env[ií]a(?:lo|selo|le)?|m[aá]nda(?:lo|selo|le)?|enviar(?:lo|selo)?|env[ií]amelo)\s+(?:a|al|para)\s+(.+)$/,
+    es: /^(?:por favor )?(?:(?:quiero|puedes|ya puedes) )?(?:env[ií]a(?:lo|selo|le)?|m[aá]nda(?:lo|selo|le)?|envi[aá]r(?:lo|selo)?|mand[aá]r(?:lo|selo)?|env[ií]amelo|se lo (?:env[ií]as|mandas|puedes enviar|puedes mandar))(?: (?:esto|este mensaje|el mensaje))?(?: por whatsapp)?\s+(?:a|al|para)\s+(.+?)(?: por favor)?$/,
     ca: /^(?:envia(?:-ho|-li|'l)?|enviar|envia-li-ho)\s+(?:a|al|per a)\s+(.+)$/,
     en: /^send(?: it| this| the message)?\s+to\s+(.+)$/,
     fr: /^(?:envoie|envoyer)(?:-le|-lui|-la)?\s+(?:à|a|au)\s+(.+)$/,
@@ -2349,6 +2359,9 @@ document.addEventListener('DOMContentLoaded', () => {
   let sendSure = true, sendWho = null, sendVia = '', sendMiss = '', sendAmb = null, toPick = null, editPending = false, callWho = null, callMiss = '';
   // «Para Marta» · «Mensaje para Jordi» · «Mejor a Ana»: elige a quién va sin escribir nada. Solo nombres que suenan igual que un contacto
   const TOONLY = [
+    new RegExp('^(?:por favor )?(?:(?:quiero|quisiera|necesito|puedes) )?(?:env[ií]a(?:r|le|rle)?|m[aá]nda(?:r|le|rle)?|escrib(?:e|ir|irle)|escr[ií]bele|pon(?:er|le|erle)?) (?:un|el) ' + MSGES + ' (?:a|al|para) (.+?)(?: por favor)?$'),
+    new RegExp('^(?:(?:vull|pots) )?(?:envia(?:r|-li|r-li)?|escriu(?:re|-li)?) (?:un|el) ' + MSGCA + ' (?:a|al|per a) (.+?)(?: si us plau)?$'),
+    new RegExp('^(?:please )?send (?:a|the) ' + MSGEN + ' to (.+?)(?: please)?$'),
     /^(?:(?:un |el )?mensaje |escr[ií]bele |escribe(?:le)? |dile |m[aá]ndale |env[ií]ale |c[aá]mbia(?:lo)?(?: el destinatario)? |mejor |no )?(?:a|al|para) (.+)$/,
     /^(?:(?:un |el )?missatge |escriu(?:-li)? |digues-li |envia-li |canvia(?:-ho)? |millor )?(?:a|al|per a) (.+)$/,
     /^(?:(?:a )?message |write |change it |no )?(?:to|for) (.+)$/,
@@ -2358,7 +2371,7 @@ document.addEventListener('DOMContentLoaded', () => {
     /^(?:(?:uma )?mensagem |escreve |muda |melhor |não )?(?:a|à|ao|para) (.+)$/,
   ];
   function matchToOnly(x) {
-    const n = normCmd(x); if (n.split(' ').length > 7) return null;
+    const n = normCmd(x); if (n.split(' ').length > 9) return null;
     if ((REPLY.test(n) || LASTREF.test(n.replace(/^(?:para|per a|to|pour|per|für|an)\s+/, 'a '))) && lastTo() && !/^(?:env|m[aá]nd|send|invia|schick)/.test(n)) return [lastTo()];
     for (const re of TOONLY) { const m = re.exec(n); if (m && m[1].split(' ').length <= 4) { const r = findFavs(m[1], true); if (r.length && favScore >= 70) return r; } }   // 70: el nombre entero, no «Marta llego tarde»
     return null;
@@ -2366,7 +2379,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // respuestas a «¿A quién?»: que lo elija yo en WhatsApp
   const PICK = /^(?:(?:a |que )?(?:lo )?(?:elijo|elegir|elige|eligir|escoger|escojo|cualquiera|otro|otra|otra persona|alguien m[aá]s|nadie|ninguno)(?: yo)?(?: en whatsapp)?|en whatsapp|whatsapp|tria(?:r|-ho)?|un altre|choose|i ll choose|pick|someone else|other|choisir|je choisis|autre|scegli(?:o)?|altro|wählen|ich wähle|andere|escolher|escolho|outro)$/;
   // «Llama a Marta» → llamada (por el manos libres del coche o el intercomunicador)
-  const CALL = /^(?:ll[aá]ma(?:le|la|lo)?|llamar(?:le)?|telefonea(?:le)?|truca(?:-li)?|trucar|call|phone|ring|appelle(?:r)?|chiama(?:re)?|telefona(?:re)?|ruf(?:e)?|anrufen|liga(?:r)?(?:-lhe)?)\s+(.+?)(?:\s+an)?$/;
+  const CALL = /^(?:(?:por favor )?(?:(?:quiero|puedes|necesito) )?(?:ll[aá]ma(?:le|la|lo|me)?|llamar(?:le)?)|telefonea(?:le)?|truca(?:-li)?|trucar|call|phone|ring|appelle(?:r)?|chiama(?:re)?|telefona(?:re)?|ruf(?:e)?|anrufen|liga(?:r)?(?:-lhe)?)\s+(.+?)(?:\s+an)?$/;
   function matchCall(x) {
     const m = CALL.exec(normCmd(x)); if (!m || m[1].split(' ').length > 4) return null;
     const f0 = findFav(m[1]), f = (f0 && (favScore >= 70 || m[1].split(' ').length <= 3) ? f0 : null) || (m[1].split(' ').length <= 3 ? findFav(m[1].split(' ').slice(-1)[0]) : null);
@@ -2429,7 +2442,7 @@ document.addEventListener('DOMContentLoaded', () => {
     return null;
   }
   // devuelve el texto sin la orden y la orden («… Un abrazo. Enviar.» → «… Un abrazo.» + enviar)
-  const SENDBARE = /^(enviar|enviar mensaje|env[ií]a el mensaje|envia el missatge|send|send message|send the message|envoyer|envoie le message|invia|invia il messaggio|senden|abschicken|nachricht senden|envia a mensagem)$/;
+  const SENDBARE = /^(enviar|enviar ahora|enviar ya|enviar por favor|enviar mensaje|env[ií]a el mensaje|envia el missatge|send|send message|send the message|envoyer|envoie le message|invia|invia il messaggio|senden|abschicken|nachricht senden|envia a mensagem)$/;
   function splitCommand(raw) {
     if (!on('optVoiceCmd') || !raw) return { text: raw, cmd: null };
     const only = matchToOnly(raw);
@@ -2443,7 +2456,13 @@ document.addEventListener('DOMContentLoaded', () => {
       // «enviar» a secas, un contacto tuyo («envíaselo a Marta») o una app («envíalo por Telegram»)
       const keep = [sendWho, sendSure, sendVia, sendMiss, sendAmb]; let c = matchCmd(m[2]);
       if (c === 'send' && !SENDBARE.test(normCmd(m[2])) && !sendWho && !sendAmb && !sendVia && !(sendMiss && /^(?:env[ií]aselo|m[aá]ndaselo|send it to|envia-li|envoie-le|invialo|schick es)\b/.test(normCmd(m[2])))) { [sendWho, sendSure, sendVia, sendMiss, sendAmb] = keep; sendMore = []; c = null; }
+      if (c === 'send' && sendWho && sendSure && !sendMore.length && !sendVia && /\b(?:esto|este mensaje|el mensaje|quiero|puedes|se lo)\b/.test(normCmd(m[2]))) { toWho = sendWho; toHold = true; [sendWho, sendSure, sendVia, sendMiss, sendAmb] = keep; paintTo(); return { text: m[1], cmd: null }; }   // menos directo: se lee y se pregunta
       if (c) { editPending = /^(fix|formal|warm|short|emoji|clearer|tr:)/.test(c); return { text: m[1], cmd: c }; }
+    }
+    const tail = /^([\s\S]*?\S)[,;]?\s+(?:y\s+|i\s+|and\s+)?((?:env[ií]aselo|m[aá]ndaselo|envia-li-ho|envia-li|send it)\s+(?:a|al|to)\s+[^,.;:!?]+)[.!]?\s*$/iu.exec(raw.trim());
+    if (tail && /\s/.test(tail[1])) {   // «Llego tarde, envíaselo a Marta»: puede ser parte del mensaje, así que se lee y se pregunta
+      const who = matchSendTo(tail[2]), f = who ? findFavs(who, true) : [];
+      if (f.length === 1 && favScore >= 70) { toWho = f[0]; toHold = true; paintTo(); return { text: tail[1].replace(/[,;]$/, '') + (/[.!?…]$/.test(tail[1]) ? '' : '.'), cmd: null }; }
     }
     return { text: raw, cmd: null };
   }
@@ -3390,7 +3409,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   function getWorker() {
     if (worker) return worker;
-    worker = new Worker('worker.js?v=2026.12.24-88', { type: 'module' });
+    worker = new Worker('worker.js?v=2026.12.24-89', { type: 'module' });
     worker.onerror = () => { if (busy && !recording) { busy = false; setMic('idle'); bar.style.display = 'none'; setStatus('El modelo del móvil ha fallado. Prueba otra vez o usa la nube.', true); } };
     worker.onmessage = ({ data }) => {
       if (model() === 'groq' && !offlinePrep && data.kind !== 'tr' && /progress|ready|status/.test(data.type)) { bar.style.display = 'none'; return; }
