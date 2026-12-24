@@ -1043,14 +1043,14 @@
       <button class="btn primary" id="reqGo">💬 Pedir mi clave</button>
     </div>
     <div id="paneHave" role="tabpanel" hidden>
-      <p class="wsub">Pega la clave que te han enviado o abre el enlace de activación.</p>
+      <p class="wsub">Pega la clave que te han enviado o abre el enlace de activación. También puedes pegar lo de «Copiar mis datos».</p>
       <div class="devbox"><small>Código de este móvil</small><b id="devCode">…</b><button class="chip" id="copyDev">Copiar</button></div>
       <textarea id="licInput" rows="3" placeholder="Pega aquí tu clave (empieza por PZ-)" autocomplete="off" spellcheck="false"></textarea>
       <div id="licMsg"></div>
       <button class="btn primary" id="licGo">Activar</button>
     </div>
     <a class="wpriv" href="privacidad.html" target="_blank" rel="noopener">Privacidad y condiciones</a>
-    <small class="wver">v2026.12.24-86</small>
+    <small class="wver">v2026.12.24-87</small>
   </div>
 </div>
 
@@ -1350,7 +1350,7 @@
       <p>⚠️ Con el vehículo en marcha no manipules el móvil: usa la voz o el botón del casco, o detente en un lugar seguro. Respeta siempre las normas de tráfico.</p>
       <p>Consejo: menú ⋮ de Chrome → «Añadir a pantalla de inicio».</p>
       <p><a href="privacidad.html" target="_blank" rel="noopener">Privacidad y condiciones de uso</a></p>
-      <p style="opacity:.6">PerezApp v2026.12.24-86</p>
+      <p style="opacity:.6">PerezApp v2026.12.24-87</p>
     </div>
   </div>
 </div>
@@ -1358,9 +1358,9 @@
 <div class="toast" id="toast"></div>
 <div class="snack" id="snack" role="status"><span id="snackMsg"></span><button id="snackBtn">Deshacer</button></div>
 
-<script src="i18n.js?v=2026.12.24-86" defer></script>
-<script src="licencia.js?v=2026.12.24-86" defer></script>
-<script src="format.js?v=2026.12.24-86" defer></script>
+<script src="i18n.js?v=2026.12.24-87" defer></script>
+<script src="licencia.js?v=2026.12.24-87" defer></script>
+<script src="format.js?v=2026.12.24-87" defer></script>
 <script>
 // se ejecuta cuando ya se han cargado i18n.js, licencia.js y format.js (defer): la pantalla se pinta antes
 document.addEventListener('DOMContentLoaded', () => {
@@ -2942,6 +2942,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   $('copyDev').onclick = async () => { try { await navigator.clipboard.writeText($('devCode').textContent); toast('✓ Código copiado'); } catch { toast('Mantén pulsado el código para copiarlo', 2500); } };
   $('licGo').onclick = async () => {
+    if (/PZ1\.[A-Za-z0-9+/=]{20,}/.test($('licInput').value)) { $('xferBox').value = $('licInput').value; $('xferApply').click(); return; }   // app recién instalada: pegas aquí lo de «Copiar mis datos»
     const k = $('licInput').value.trim();
     if (!k) { $('licMsg').textContent = t('Pega primero tu clave.'); return; }
     $('licGo').disabled = true;
@@ -3334,7 +3335,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   function getWorker() {
     if (worker) return worker;
-    worker = new Worker('worker.js?v=2026.12.24-86', { type: 'module' });
+    worker = new Worker('worker.js?v=2026.12.24-87', { type: 'module' });
     worker.onerror = () => { if (busy && !recording) { busy = false; setMic('idle'); bar.style.display = 'none'; setStatus('El modelo del móvil ha fallado. Prueba otra vez o usa la nube.', true); } };
     worker.onmessage = ({ data }) => {
       if (model() === 'groq' && !offlinePrep && data.kind !== 'tr' && /progress|ready|status/.test(data.type)) { bar.style.display = 'none'; return; }

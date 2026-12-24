@@ -41,5 +41,12 @@ let fails = 0; const ok = (c, m) => { console.log((c ? '  ✓ ' : '  ✗ ') + m)
   await p.evaluate(() => { window.__pzSent(true); window.__hide(false); }); await p.waitForTimeout(2200); s = await p.st();
   ok(s.armed.length === 2 && /34611222333/.test(s.opened[1] || ''), 'a dos personas: el segundo también se envía solo → ' + JSON.stringify([s.armed, s.opened.map((u) => u.slice(0, 26)), s.said]));
   await p.ctx.close();
+  // reinstalar: se copian los datos en una app y se pegan en la pantalla de licencia de la nueva
+  p = await mk(true, 'Marta: 600111222', '', 'sí'); await p.evaluate(() => document.getElementById('xferCopy').click()); await p.waitForTimeout(300); const code = await p.inputValue('#xferBox'); await p.ctx.close();
+  { const ctx = await b.newContext({ locale: 'es-ES', viewport: { width: 390, height: 844 }, serviceWorkers: 'block' }); p = await ctx.newPage(); await p.goto(`http://127.0.0.1:${PORT}/`); await p.waitForTimeout(1300);
+    ok(await p.locator('#licInput').count() === 1 && !(await p.evaluate(() => localStorage.getItem('perezapp.license'))), 'app recién instalada: sin licencia');
+    await p.evaluate(() => document.querySelector('[aria-controls=paneHave], #tabHave').click()); await p.fill('#licInput', code); await p.click('#licGo'); await p.waitForTimeout(3000);
+    const r = await p.evaluate(() => ({ f: JSON.parse(localStorage.getItem('dictado.favs')), ok: document.getElementById('mic').getBoundingClientRect().width > 0 && document.elementFromPoint(innerWidth / 2, document.getElementById('mic').getBoundingClientRect().top + 40).closest('#mic') !== null }));
+    ok(r.f === 'Marta: 600111222' && r.ok, 'pegando los datos entra con licencia y contactos → ' + JSON.stringify(r)); await ctx.close(); }
   console.log(fails ? `\n${fails} FALLOS` : '\nTODO OK'); await b.close(); process.exit(fails ? 1 : 0);
 })();
