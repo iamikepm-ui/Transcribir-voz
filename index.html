@@ -1050,7 +1050,7 @@
       <button class="btn primary" id="licGo">Activar</button>
     </div>
     <a class="wpriv" href="privacidad.html" target="_blank" rel="noopener">Privacidad y condiciones</a>
-    <small class="wver">v2026.12.24-89</small>
+    <small class="wver">v2026.12.25-90</small>
   </div>
 </div>
 
@@ -1352,7 +1352,7 @@
       <p>⚠️ Con el vehículo en marcha no manipules el móvil: usa la voz o el botón del casco, o detente en un lugar seguro. Respeta siempre las normas de tráfico.</p>
       <p>Consejo: menú ⋮ de Chrome → «Añadir a pantalla de inicio».</p>
       <p><a href="privacidad.html" target="_blank" rel="noopener">Privacidad y condiciones de uso</a></p>
-      <p style="opacity:.6">PerezApp v2026.12.24-89</p>
+      <p style="opacity:.6">PerezApp v2026.12.25-90</p>
     </div>
   </div>
 </div>
@@ -1360,9 +1360,9 @@
 <div class="toast" id="toast"></div>
 <div class="snack" id="snack" role="status"><span id="snackMsg"></span><button id="snackBtn">Deshacer</button></div>
 
-<script src="i18n.js?v=2026.12.24-89" defer></script>
-<script src="licencia.js?v=2026.12.24-89" defer></script>
-<script src="format.js?v=2026.12.24-89" defer></script>
+<script src="i18n.js?v=2026.12.25-90" defer></script>
+<script src="licencia.js?v=2026.12.25-90" defer></script>
+<script src="format.js?v=2026.12.25-90" defer></script>
 <script>
 // se ejecuta cuando ya se han cargado i18n.js, licencia.js y format.js (defer): la pantalla se pinta antes
 document.addEventListener('DOMContentLoaded', () => {
@@ -2141,7 +2141,21 @@ document.addEventListener('DOMContentLoaded', () => {
   const EMO_RE = new RegExp('\\b(?:emojis?|emoticon[eo]s?|emoticona)\\s+(?:de\\s+|d.\\s*)?(?:(?:un|una|el|la|l.)\\s+)?(' + Object.keys(EMO).join('|') + ')(?![\\p{L}])([.,!?]?)', 'giu');
   const EMO_MAP = {}; for (const [k, v] of Object.entries(EMO)) for (const w of k.split('|')) EMO_MAP[w.replace(/\./g, "'")] = v;
   const emojify = (s) => s.replace(EMO_RE, (m, w, pn) => { const e = EMO_MAP[w.toLowerCase().replace(/[’']/g, "'")] || EMO_MAP[w.toLowerCase().replace(/[’.]/g, "'")]; return e ? e + pn : m; }).replace(/\s+([.,!?])/g, '$1').replace(/ {2,}/g, ' ');
-  const voiceCommands = (s) => { for (const [re, r] of (CMDS[lang] || [])) s = s.replace(re, r); return s; };
+  // «punto», «coma»… también son palabras normales: «el punto de encuentro», «que coma algo», «en punto». Esas no se tocan.
+  const NOTSIGN = {
+    es: [/(?:^|\s)(?:el|un|este|ese|aquel|al|del|qué|que|a|en|de|cierto|buen|mal|algún|ningún|cada|otro|mi|tu|su|nuestro|mismo|primer|último|tal|medio|por|con)\s+punto(?!\s+(?:y\s+(?:aparte|seguido|coma)|final))(?![\p{L}])/giu, /(?:^|\s)punto\s+(?:de|del|débil|fuerte|clave|muerto|ciego|medio)(?![\p{L}])/giu,
+      /(?:^|\s)(?:en|el|que|la|una|lo|me|te|se|nos|le|les|quien|quiera|ni|cuando|para|si)\s+coma(?![\p{L}])/giu, /(?:^|\s)no\s+coma\s+(?:nada|más|tanto|tanta|mucho|mucha|eso|esto|así|con|en|antes|todavía)(?![\p{L}])/giu,
+      /(?:^|\s)(?:los|unos|estos|esos|otros|mis|tus|sus|tengo|tienes|tiene|tenemos|son|hay|faltan|quedan|llevo|llevas|puesto|dado|sacado|ganado|ganamos|gana|ganas|perdido|por|de|con|a|solo|en|entre|quitan?|quitado)\s+dos\s+puntos(?![\p{L}])/giu, /(?:^|\s)dos\s+puntos\s+(?:en|de|del|para|por|más|menos|cada)(?![\p{L}])/giu,
+      /(?:^|\s)(?:la|una|esta|esa|otra|su|tu|mi)\s+nueva\s+l[ií]nea(?![\p{L}])/giu],
+    ca: [/(?:^|\s)(?:el|un|aquest|aquell|al|del|quin|a|en|de|cert|bon|mal|algun|cap|cada|altre|meu|teu|seu|nostre|mateix|primer|últim|tal|mig|amb)\s+punt(?!\s+(?:i\s+(?:a\s+part|seguit|coma)|final))(?![\p{L}])/giu, /(?:^|\s)punt\s+(?:de|del|d'\p{L}+|feble|fort|clau|mort|cec)(?![\p{L}])/giu,
+      /(?:^|\s)(?:en|el|la|una|un)\s+coma(?![\p{L}])/giu, /(?:^|\s)(?:els|uns|aquests|altres|tinc|tens|té|tenim|són|falten|queden|porto|posat|donat|guanyat|per|de|amb|a|en)\s+dos\s+punts(?![\p{L}])/giu, /(?:^|\s)dos\s+punts\s+(?:de|del|per|més|menys|cada)(?![\p{L}])/giu,
+      /(?:^|\s)(?:la|una|aquesta|altra)\s+nova\s+l[ií]nia(?![\p{L}])/giu],
+  };
+  const voiceCommands = (s) => {
+    for (const re of NOTSIGN[lang] || []) s = s.replace(re, (m) => m.replace(/(pun(?=t)|com(?=a)|l[ií]n(?=[ei]))/i, '$1\uE000'));   // marcadas: no son signos
+    for (const [re, r] of (CMDS[lang] || [])) s = s.replace(re, r);
+    s = s.replace(/\uE000/g, ''); return text.value.trim() ? s : s.replace(/^[\s.,;:]+/, '');   // un signo suelto al empezar no pinta nada
+  };
   function tidy(s, live) {
     s = s.replace(/[ \t]+/g, ' ').replace(/ +([,.;:?!…])/g, '$1').replace(/([,;:])(?=[a-zà-ÿ¿¡])/gi, '$1 ')
          .replace(/\.{2,}\s*\./g, '...').replace(/([.?!])\s*\./g, '$1').replace(/,\s*([.?!])/g, '$1').replace(/\n /g, '\n').replace(/^ +| +$/g, '');
@@ -2205,7 +2219,15 @@ document.addEventListener('DOMContentLoaded', () => {
         snack('📝 Apuntado en Notas', 'Al mensaje', () => { notes = notes.slice(1); store.set('notes', notes); drawNotes(); append(tidy(s, !fromAI)); }, 7000); return; }
     }
     if (!text.value.trim() && on('optVoiceCmd')) { const m = matchRecipient(s); if (m) { toWho = m.f; s = m.rest.charAt(0).toUpperCase() + m.rest.slice(1); paintTo(); } } s = emojify(s); if (!fromAI && on('optPunct')) s = voiceCommands(s); bumpStat('w', (s.match(/[\p{L}\p{N}]+/gu) || []).length); append(tidy(s, !fromAI)); }
-  function endSentence() { const v = text.value.replace(/\s+$/, ''); if (v && !/[.?!…:;,]$/.test(v) && !/https?:\/\/\S+$/.test(v)) setText(v + '.'); }
+  // «Qué hora es» → «¿Qué hora es?». Solo con la palabra que pregunta al principio y con su tilde: sin tilde puede no ser pregunta
+  const ASKS = { es: /^(?:(?:oye|hola|perdona|y|pero)[,\s]+)?(?:(?:a|de|con|para|por|en|desde|hasta)\s+)?(?:qué(?!\s+(?:bien|mal|guay|bueno|buena|buenos|buenas|pena|rico|rica|bonito|bonita|alegría|guapo|guapa|va|suerte|lástima|asco|risa|fuerte|ilusión|susto|rollo|frío|calor|sueño|hambre|ganas|sé|tontería|maravilla)(?![\p{L}]))|quién|quiénes|cuál|cuáles|dónde|adónde|cuándo|cómo(?!\s+(?:me|nos)\s+(?:alegro|alegra|alegramos|gusta))|cuánt[oa]s?(?!\s+(?:me\s+alegro|tiempo\s+(?:sin|hace)|tiempo\s*$|lo\s+siento)))(?![\p{L}])/iu,
+    ca: /^(?:(?:ei|hola|perdona|i|però)[,\s]+)?(?:(?:a|de|amb|per)\s+)?(?:què(?!\s+(?:bé|va|bo|bona)(?![\p{L}]))|qui\s+(?:és|ve|ha|vol)|quin(?:a|s|es)?\s+\p{L}+\s+(?:és|tens|vols|fas)|on\s+(?:ets|és|esteu|vas|sou)|quan\s+(?:arribes|vens|véns|ve|arribeu|surts)|quant\s+(?:val|costa|falta|trigues))(?![\p{L}])/iu };
+  function askMarks(v) {
+    const m = /^([\s\S]*?[.!?…\n]\s*)?([^.!?…\n]+)$/.exec(v), b = m && m[2].trim(), re = ASKS[lang];
+    if (!b || !re || !re.test(b) || /[¿¡,;:]\s*\S+.*[,;:]/.test(b) || b.split(/\s+/).length > 14) return v + '.';
+    return (m[1] || '') + (b.includes('¿') || lang !== 'es' ? b : '¿' + b) + '?';
+  }
+  function endSentence() { const v = text.value.replace(/\s+$/, ''); if (v && !/[.?!…:;,]$/.test(v) && !/https?:\/\/\S+$/.test(v)) setText(askMarks(v)); }
   // ---------- IA de texto en Groq: corregir, retocar y traducir ----------
   var trial = false;   // prueba gratis: solo modo Rápido (Google) o modelos del móvil; nada del servidor
   const cloud = () => !!(API && PZ.enabled && licensed && !trial);
@@ -3409,7 +3431,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   function getWorker() {
     if (worker) return worker;
-    worker = new Worker('worker.js?v=2026.12.24-89', { type: 'module' });
+    worker = new Worker('worker.js?v=2026.12.25-90', { type: 'module' });
     worker.onerror = () => { if (busy && !recording) { busy = false; setMic('idle'); bar.style.display = 'none'; setStatus('El modelo del móvil ha fallado. Prueba otra vez o usa la nube.', true); } };
     worker.onmessage = ({ data }) => {
       if (model() === 'groq' && !offlinePrep && data.kind !== 'tr' && /progress|ready|status/.test(data.type)) { bar.style.display = 'none'; return; }
