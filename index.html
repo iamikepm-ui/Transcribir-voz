@@ -1050,7 +1050,7 @@
       <button class="btn primary" id="licGo">Activar</button>
     </div>
     <a class="wpriv" href="privacidad.html" target="_blank" rel="noopener">Privacidad y condiciones</a>
-    <small class="wver">v2026.12.25-92</small>
+    <small class="wver">v2026.12.25-93</small>
   </div>
 </div>
 
@@ -1351,7 +1351,7 @@
       <p>⚠️ Con el vehículo en marcha no manipules el móvil: usa la voz o el botón del casco, o detente en un lugar seguro. Respeta siempre las normas de tráfico.</p>
       <p>Consejo: menú ⋮ de Chrome → «Añadir a pantalla de inicio».</p>
       <p><a href="privacidad.html" target="_blank" rel="noopener">Privacidad y condiciones de uso</a></p>
-      <p style="opacity:.6">PerezApp v2026.12.25-92</p>
+      <p style="opacity:.6">PerezApp v2026.12.25-93</p>
     </div>
   </div>
 </div>
@@ -1359,9 +1359,9 @@
 <div class="toast" id="toast"></div>
 <div class="snack" id="snack" role="status"><span id="snackMsg"></span><button id="snackBtn">Deshacer</button></div>
 
-<script src="i18n.js?v=2026.12.25-92" defer></script>
-<script src="licencia.js?v=2026.12.25-92" defer></script>
-<script src="format.js?v=2026.12.25-92" defer></script>
+<script src="i18n.js?v=2026.12.25-93" defer></script>
+<script src="licencia.js?v=2026.12.25-93" defer></script>
+<script src="format.js?v=2026.12.25-93" defer></script>
 <script>
 // se ejecuta cuando ya se han cargado i18n.js, licencia.js y format.js (defer): la pantalla se pinta antes
 document.addEventListener('DOMContentLoaded', () => {
@@ -1486,19 +1486,30 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   const WHO_PFX = /^(?:(?:a|al|para|to|for|an|ao|à|au|per a|pour|per|für) )?(?:(?:la|el|en|na|l|lo|o|a|der|die|den|le|il) )?(?:(?:mi|my|ma|mon|mia|mio|mein|meine|meinen|minha|meu|meva|la meva|el meu) )?/;
   const WHO_SFX = /\s+(?:por favor|please|si us plau|s il te plait|s il vous plait|per favore|bitte|ya|ahora|now)$/;
+  // la misma persona dicha de otra forma: «mi padre» = Papá, «Montserrat» = Montse. Los de familia solo con «mi» («la madre» puede ser otra)
+  const KIN = ['papa papi padre pare dad daddy father', 'mama mami madre mare mum mom mother', 'mujer esposa dona wife', 'marido esposo marit husband', 'abuela yaya iaia avia grandma', 'abuelo yayo iaio avi grandpa', 'hermano germa brother', 'hermana germana sister', 'hijo fill son', 'hija filla daughter'].map((x) => x.split(' '));
+  // solo diminutivos: «Juan» y «Joan», o «Javi» y «Xavi», pueden ser dos personas
+  const NICK = ['montserrat montse', 'xavier xavi chavi', 'javier javi', 'francisco paco fran curro kiko', 'francesc cesc quico', 'jose pepe', 'josep pep', 'manuel manolo manu', 'antonio antoni toni', 'ignacio nacho', 'ignasi nasi', 'dolores lola', 'concepcion concha conchi', 'pilar pili', 'rafael rafa', 'daniel dani', 'alejandro alex', 'alejandra alex sandra', 'enrique quique kike', 'eduardo edu', 'roberto rober', 'fernando fer nando', 'gabriel gabi', 'guillermo guille', 'isabel isa', 'cristina cris', 'susana susi', 'teresa tere', 'mercedes merche', 'patricia patri', 'beatriz bea', 'rosario charo', 'santiago santi', 'joaquin ximo', 'joaquim quim', 'nicolas nico', 'jesus chus', 'consuelo chelo', 'inmaculada inma', 'encarnacion encarna', 'margarita marga', 'natalia nati', 'veronica vero', 'silvia silvi'].map((x) => x.split(' '));
+  const MINE = /(?:^|\s)(?:mi|my|meu|meva|mon|ma|mio|mia|mein|meine|meinen|minha)\s/;
+  function sameWho(w, n, mine) {
+    const [w1, ...wr] = w.split(' '), [n1, ...nr] = n.split(' ');
+    if (!wr.length && !nr.length && (mine || KIN[0].slice(0, 2).includes(w) || KIN[1].slice(0, 2).includes(w)) && KIN.some((g) => g.includes(w) && g.includes(n))) return 85;
+    // con apellido, el apellido tiene que ser el mismo
+    return w1 !== n1 && (!wr.length || wr.join(' ') === nr.join(' ')) && NICK.some((g) => g.includes(w1) && g.includes(n1)) ? 72 : 0;
+  }
   // contactos que encajan con lo que has dicho (más de uno si hay dudas: «Marta García» y «Marta López»).
   // strict: solo nombres que suenan igual, para frases que también podrían ser parte del mensaje («Para mañana…»)
   var favScore = 0;   // cuánto se parece el último nombre encontrado (100 = igual; menos de 75 = oído a medias → te lo confirma)
   function findFavs(who, strict) {
     const w = plain(who).replace(WHO_SFX, '').replace(WHO_PFX, '').trim(); if (!w) return [];
-    const pw = phon(w), w1 = w.split(' ')[0], tol = (x) => x.length >= 8 ? 2 : x.length >= 5 ? 1 : 0;
+    const pw = phon(w), w1 = w.split(' ')[0], tol = (x) => x.length >= 8 ? 2 : x.length >= 5 ? 1 : 0, mine = MINE.test(plain(who) + ' '), solid = (x) => x.replace(/ /g, '');
     let best = 0, out = [];
     for (const f of favs()) {
       let sc = 0;
       for (const al of f.a) {
-        const n = plain(al), pn = phon(n), n1 = n.split(' ')[0], pn1 = phon(n1);
-        sc = Math.max(sc, n === w ? 100 : pn === pw ? 90 : n1 === w ? 80 : pn1 === pw ? 75 : w === w1 && w.length > 2 && pn.split(' ').includes(pw) ? 70 : w !== w1 && n1 === w1 ? 60
-          : strict ? 0 : lev(pn, pw) <= tol(pn) ? 50 : lev(pn1, pw) <= tol(pn1) ? 45 : 0);
+        const n = plain(al).replace(WHO_PFX, '') || plain(al), pn = phon(n), n1 = n.split(' ')[0], pn1 = phon(n1);
+        sc = Math.max(sc, n === w ? 100 : pn === pw ? 90 : w.length > 5 && solid(pn) === solid(pw) ? 88 : n1 === w ? 80 : pn1 === pw ? 75 : w === w1 && w.length > 2 && pn.split(' ').includes(pw) ? 70 : w !== w1 && n1 === w1 ? 60
+          : sameWho(w, n, mine) || (strict ? 0 : lev(pn, pw) <= tol(pn) ? 50 : lev(pn1, pw) <= tol(pn1) ? 45 : 0));
       }
       if (sc > best) { best = sc; out = [f]; } else if (sc && sc === best && !out.some((o) => o.t === f.t)) out.push(f);
     }
@@ -3455,7 +3466,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   function getWorker() {
     if (worker) return worker;
-    worker = new Worker('worker.js?v=2026.12.25-92', { type: 'module' });
+    worker = new Worker('worker.js?v=2026.12.25-93', { type: 'module' });
     worker.onerror = () => { if (busy && !recording) { busy = false; setMic('idle'); bar.style.display = 'none'; setStatus('El modelo del móvil ha fallado. Prueba otra vez o usa la nube.', true); } };
     worker.onmessage = ({ data }) => {
       if (model() === 'groq' && !offlinePrep && data.kind !== 'tr' && /progress|ready|status/.test(data.type)) { bar.style.display = 'none'; return; }
