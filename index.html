@@ -1050,7 +1050,7 @@
       <button class="btn primary" id="licGo">Activar</button>
     </div>
     <a class="wpriv" href="privacidad.html" target="_blank" rel="noopener">Privacidad y condiciones</a>
-    <small class="wver">v2026.12.25-93</small>
+    <small class="wver">v2026.12.25-94</small>
   </div>
 </div>
 
@@ -1133,6 +1133,7 @@
       <li><b>«Dile a Marta que llego en diez minutos»</b><small>Escribe el mensaje para Marta y te pregunta si se lo envía</small></li>
       <li><b>«Envía un WhatsApp a Marta diciendo que…» · «Avisa a Marta de que…»</b><small>Dicho así también vale</small></li>
       <li><b>«Sí, envíalo» · «No, espera» · «No, a Jordi» · «Sigue»</b><small>Respuestas a «¿Lo envío?». Con un «no» nunca se envía</small></li>
+      <li><b>«Cambia ocho por nueve» · «Quita lo del pan» · «Añade que llevo vino»</b><small>Corregir el mensaje hablando, cuando te pregunta «¿Lo envío?»</small></li>
       <li><b>«Respóndele que…» · «Envíaselo al mismo» · «Otra vez a Marta»</b><small>A la última persona a la que escribiste</small></li>
       <li><b>«Para Marta» · «Mejor a Jordi»</b><small>Elegir o cambiar a quién va, antes o después de dictar</small></li>
       <li><b>«Envíaselo a Marta» · «Envíalo por Telegram» · «Envíalo por SMS»</b><small>Enviar a un contacto o por otra app</small></li>
@@ -1351,7 +1352,7 @@
       <p>⚠️ Con el vehículo en marcha no manipules el móvil: usa la voz o el botón del casco, o detente en un lugar seguro. Respeta siempre las normas de tráfico.</p>
       <p>Consejo: menú ⋮ de Chrome → «Añadir a pantalla de inicio».</p>
       <p><a href="privacidad.html" target="_blank" rel="noopener">Privacidad y condiciones de uso</a></p>
-      <p style="opacity:.6">PerezApp v2026.12.25-93</p>
+      <p style="opacity:.6">PerezApp v2026.12.25-94</p>
     </div>
   </div>
 </div>
@@ -1359,9 +1360,9 @@
 <div class="toast" id="toast"></div>
 <div class="snack" id="snack" role="status"><span id="snackMsg"></span><button id="snackBtn">Deshacer</button></div>
 
-<script src="i18n.js?v=2026.12.25-93" defer></script>
-<script src="licencia.js?v=2026.12.25-93" defer></script>
-<script src="format.js?v=2026.12.25-93" defer></script>
+<script src="i18n.js?v=2026.12.25-94" defer></script>
+<script src="licencia.js?v=2026.12.25-94" defer></script>
+<script src="format.js?v=2026.12.25-94" defer></script>
 <script>
 // se ejecuta cuando ya se han cargado i18n.js, licencia.js y format.js (defer): la pantalla se pinta antes
 document.addEventListener('DOMContentLoaded', () => {
@@ -2497,6 +2498,56 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   // devuelve el texto sin la orden y la orden («… Un abrazo. Enviar.» → «… Un abrazo.» + enviar)
   const SENDBARE = /^(enviar|enviar ahora|enviar ya|enviar por favor|enviar mensaje|env[ií]a el mensaje|envia el missatge|send|send message|send the message|envoyer|envoie le message|invia|invia il messaggio|senden|abschicken|nachricht senden|envia a mensagem)$/;
+  // Corregir hablando: «Cambia ocho por nueve», «Quita lo del pan», «Añade que lleve vino», «No a las ocho, sino a las nueve».
+  // Devuelve { v: texto corregido }, { miss: lo que no está en el mensaje } o null si no es una corrección.
+  // ask: respondiendo a «¿Lo envío?». Al dictar es más prudente: solo «cambia X por Y» con X en el mensaje, o «quita la palabra X»
+  const NUMW = {}; ['cero zero', 'uno una un one', 'dos dues two', 'tres three', 'cuatro quatre four', 'cinco cinc five', 'seis sis six', 'siete set seven', 'ocho vuit eight', 'nueve nou nine', 'diez deu ten', 'once onze eleven', 'doce dotze twelve', 'trece tretze thirteen', 'catorce catorze fourteen', 'quince quinze fifteen', 'dieciseis setze sixteen', 'diecisiete disset seventeen', 'dieciocho divuit eighteen', 'diecinueve dinou nineteen', 'veinte vint twenty', 'veintiuno', 'veintidos', 'veintitres', 'veinticuatro', 'veinticinco'].forEach((l, i) => l.split(' ').forEach((w) => { NUMW[w] = i; }));
+  ['treinta trenta thirty', 'cuarenta quaranta forty', 'cincuenta cinquanta fifty', 'sesenta seixanta sixty', 'cien cent hundred'].forEach((l, i) => l.split(' ').forEach((w) => { NUMW[w] = [30, 40, 50, 60, 100][i]; }));
+  const TOK = /\d+(?:[:.,]\d+)*|[\p{L}\p{N}]+/gu;
+  const toDigits = (x) => x.replace(/([\p{L}]+|\d+)\s+(?:y|i)\s+(media|mitja|cuarto|quart)(?![\p{L}])/giu, (m, h, q) => { const n = NUMW[plain(h)] ?? (/^\d+$/.test(h) ? +h : -1); return n > 0 && n < 25 ? n + (/^m/i.test(q) ? ':30' : ':15') : m; }).replace(/[\p{L}]+/gu, (w) => { const n = NUMW[plain(w)]; return n === undefined || (n === 1 && x.trim() !== w && !/^(?:a\s+)?(?:la|las|les)\s/i.test(x.trim())) ? w : String(n); });
+  function findIn(cur, what) {   // dónde está «what» en el mensaje: igual, con la hora en cifras o sonando igual
+    const toks = [...cur.matchAll(TOK)].map((m) => ({ i: m.index, e: m.index + m[0].length, w: m[0] }));
+    const key = (w) => { const p = /\d/.test(w) ? w.replace(/:00$/, '') : plain(w); return NUMW[p] === undefined ? p : String(NUMW[p]); };
+    const same = [(a, b) => key(a) === key(b), (a, b) => key(a) === key(b) || (/^\d+$/.test(key(b)) && /^\d+:\d\d$/.test(a) && key(a).split(':')[0] === key(b)), (a, b) => !/\d/.test(a + b) && phon(a) === phon(b), (a, b) => !/\d/.test(a + b) && b.length >= 5 && lev(phon(a), phon(b)) <= 1];
+    for (const eq of same) for (const x of [what, toDigits(what)]) {
+      const q = x.match(TOK) || []; if (!q.length) return null;
+      for (let k = toks.length - q.length; k >= 0; k--) if (q.every((w, j) => eq(toks[k + j].w, w))) return { i: toks[k].i, e: toks[k + q.length - 1].e, half: eq === same[1], w: cur.slice(toks[k].i, toks[k + q.length - 1].e) };   // desde el final: lo último que has dicho
+    }
+    return null;
+  }
+  const upStart = (v) => v.replace(/(^|[.!?…\n]\s*)([¿¡]?)([\p{Ll}])/gu, (m, a, o, c, i) => /\b(?:sr|sra|dr|dra|ee|uu|av|c|etc|p|n[uú]m)\.\s*$/i.test(v.slice(0, i + a.length)) || (a && !/\s$/.test(a) && a !== '\n') ? m : a + o + c.toUpperCase());
+  const LODE = /^(?:(?:la|the)\s+(?:palabra|paraula|word)\s+|lo\s+(?:de|del)\s+|el\s+(?:de|del)\s+(?=que\s)|això\s+(?:de|del)\s+)/iu;
+  function voiceEdit(raw, cur, ask) {
+    if (!cur.trim()) return null;
+    const x0 = raw.trim().replace(/[«»"“”]/g, '').replace(/[.!…]+$/, ''), x = x0.replace(/^(?:(?:no|s[ií]|vale|ok|espera|perdona|perd[oó]n|pero|per[oò]|mejor|millor|yes|but|wait|porfa|por favor)[,.\s]+)+/iu, '');
+    const put = (at, y) => { y = y.trim().replace(/^[,:]\s*/, ''); if (/\d/.test(at.w)) { y = toDigits(y); if (at.half) { const mm = (/(?<=\d):\d\d/.exec(at.w) || [''])[0]; if (!/\d:\d/.test(y)) y = y.replace(/\d+/, (d) => d + mm); } } return upStart(cur.slice(0, at.i) + y + cur.slice(at.e)); };
+    const swap = (list) => { for (const [a, b] of list) { const at = a && b && findIn(cur, a.replace(LODE, '')); if (at) return { v: put(at, b) }; } return null; };
+    let m, miss = '';
+    if ((m = /^(?:cambia(?:r|me)?|corrige|sustituye|reemplaza|canvia(?:r|'m)?|corregeix|substitueix|troca|substitui|sostituisci|remplace|change|replace|ersetze)\s+(.+)$/iu.exec(x))) {
+      const list = [...m[1].matchAll(/\s+(?:por|per|pel|to|with|for|con|par|durch)\s+/giu)].map((k) => [m[1].slice(0, k.index), m[1].slice(k.index + k[0].length)]);
+      const r = swap(list); if (r) return r; if (list.length) miss = list[0][0];
+    }
+    if (!miss && (m = /^(?:donde|on)\s+(?:pone|dice|posa|diu|he\s+dicho|he\s+dit)\s+(.+?),?\s+(?:pon|posa|di|digues)\s+(.+)$/iu.exec(x) || /^(?:en\s+vez\s+de|en\s+lugar\s+de|en\s+lloc\s+de|en\s+comptes\s+de|instead\s+of)\s+(.+?),?\s+(?:pon|posa|di|put|say)\s+(.+)$/iu.exec(x))) { const r = swap([[m[1], m[2]]]); if (r) return r; miss = m[1]; }
+    if (!miss && (m = /^(?:pon|posa|put|escribe|escriu)\s+(.+?),?\s+(?:en\s+vez\s+de|en\s+lugar\s+de|en\s+lloc\s+de|en\s+comptes\s+de|instead\s+of)\s+(.+)$/iu.exec(x))) { const r = swap([[m[2], m[1]]]); if (r) return r; miss = m[2]; }
+    if (!miss && (m = /^(?:quita(?:r|me)?|borra(?:r|me)?|elimina(?:r)?|treu(?:re)?|esborra(?:r)?|remove|delete|enl[eè]ve|supprime|togli|cancella|tira|apaga|l[oö]sche)\s+(.+)$/iu.exec(x)) && (ask || /^(?:la|the)\s+(?:palabra|paraula|word)\s/iu.test(m[1]))) {
+      const w = m[1].replace(LODE, ''), at = findIn(cur, w); if (!at) miss = w;
+      else { const v = (cur.slice(0, at.i) + cur.slice(at.e)).replace(/[ \t]{2,}/g, ' ').replace(/ +([,.;:?!…])/g, '$1').replace(/([,;:])\s*(?=[.?!…,;])/g, '').replace(/,\s+(?=(?:y|e|i|and|et|und)\s)/giu, ' ').replace(/\s+(?:y|e|i|and|et|und|con|amb|with)(?=\s*(?:[.!?…]|$))/giu, '').replace(/([.?!…])\s*\./g, '$1').replace(/^[\s,.;:]+/, '').replace(/[¿¡]\s*[?!]\s*/g, '').trim(); return { v: upStart(v) }; }
+    }
+    if (!ask) return null;
+    if (miss) return { miss: miss.replace(LODE, '') };
+    if ((m = /^(?:a[ñn]ade(?:le|me)?|agrega(?:le)?|afegeix(?:-hi)?|add|ajoute|aggiungi|adiciona|acrescenta)[,:]?\s+(?:(?:al\s+final|tamb[ií][eé]n|tamb[eé]|also|y|i)\s+)?(?:(?:que|that|che)\s+)?(.+)$/iu.exec(x))) { const c = cur.trim(); return { v: upStart(c + (/[.!?…:;,]$/.test(c) ? ' ' : '. ') + m[1].trim() + (/[?!]$/.test(m[1]) ? '' : '.')) }; }
+    if ((m = /^no,?\s+(?:(?:es|son|és|són|era)\s+)?(.+?),?\s+(?:sino|sin[oó]|es|son|és|són|era)\s+(.+)$/iu.exec(x0))) return swap([[m[1], m[2]]]);
+    return null;
+  }
+  // respuesta a «¿Lo envío?» que es una corrección: la hace, te lo lee otra vez y vuelve a preguntar
+  function answerEdit(alts) {
+    let miss = '';
+    for (const a of alts) { if (matchAsk(a, true)) continue; const r = voiceEdit(a, text.value, true); if (r && r.v && r.v !== text.value) { endAsk(); setText(r.v); toast('✏️ ' + t('Corregido')); askTries = 0; if (!askToSend(true)) speak(text.value.trim()); return true; } if (r && r.miss) miss = miss || r.miss; }
+    if (!miss) return false;
+    endAsk(); $('drive').classList.add('asking'); askUi(t('¿Lo envío?'), YESNO(), handleAnswer);
+    speakSeq([[t('No encuentro «{0}» en el mensaje.', miss) + ' ' + t('¿Lo envío?'), ui()]], listenAnswer); return true;
+  }
+  let editTo = '';
   function splitCommand(raw) {
     if (!on('optVoiceCmd') || !raw) return { text: raw, cmd: null };
     const only = matchToOnly(raw);
@@ -2505,6 +2556,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const cl = on('optVoiceCmd') && !text.value.trim() ? matchCall(raw) : null;
     if (cl) { if (cl.f) callWho = cl.f; else callMiss = cl.miss; return { text: '', cmd: cl.f ? 'call' : 'nocontact' }; }
     const whole = matchCmd(raw); if (whole) { editPending = /^(fix|formal|warm|short|emoji|clearer|tr:)/.test(whole); return { text: '', cmd: whole }; }
+    { const e = voiceEdit(raw, text.value, false); if (e && e.v && e.v !== text.value) { editTo = e.v; return { text: '', cmd: 'edit' }; } }
     const m = /^([\s\S]*[.!?…])\s*([^.!?…]+)[.!?…]?\s*$/.exec(raw.trim());
     if (m) {
       // al final de un dictado, «envíalo» puede ir dirigido a la otra persona («Revisa el presupuesto. Envíalo.»): solo cuenta como orden
@@ -2532,6 +2584,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (cmd === 'nocontact') { const m = t('No encuentro a {0} en tus contactos', callMiss); callMiss = ''; if (recording) stop(); speak(m, ui()); setStatus(m, true); return; }
     if (cmd === 'clear') { if (text.value) { saveHist(); setText(''); } say('clear'); toast('🗑️ ' + t('Borrado')); return; }
     if (cmd === 'undo') { $('undo').click(); say('undo'); return; }
+    if (cmd === 'edit') { const v = editTo; editTo = ''; if (v) { setText(v); toast('✏️ ' + t('Corregido')); setStatus('✓ ' + t('Corregido')); if (!recording && !askToSend() && driving()) speak(v); } return; }
     if (cmd === 'read') { speak(text.value.trim()); }
     if (cmd && cmd.startsWith('snip:')) { const sp = snips()[+cmd.slice(5)]; if (recording) stop(); if (sp) setTimeout(() => { const v = text.value.trim(), d = new Date(), tx = sp.t.replace(/\{fecha\}/gi, d.toLocaleDateString(LANGS[ui()] ? LANGS[ui()].sr : 'es-ES', { day: 'numeric', month: 'long', year: 'numeric' })).replace(/\{hora\}/gi, d.toLocaleTimeString(LANGS[ui()] ? LANGS[ui()].sr : 'es-ES', { hour: '2-digit', minute: '2-digit' })); setText(v ? v + ' ' + tx : tx); toast('✓ ' + sp.n); }, 350); return; }
     if (cmd === 'loc') { addLocation(); }
@@ -2616,6 +2669,7 @@ document.addEventListener('DOMContentLoaded', () => {
     speakSeq([[[prefix, q].filter(Boolean).join(' '), ui()]], () => listenOnce(hw, () => setStatus(t('Di «envíaselo a …» cuando quieras.'))));
   }
   function handleWho(alts, only, via, toOnly) {
+    if (!only && !toOnly && !alts.some((a) => matchSendTo(a)) && text.value.trim() && answerEdit(alts)) return;
     let k = null;
     for (const a of alts) {
       const n = normCmd(a), name = matchSendTo(a) || n.replace(/^(?:s[ií]|yes|oui|ja|sim|vale|ok|pues)\s+/, '');
@@ -2791,6 +2845,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const x = /^(?:no|nein|non|n[aã]o)\s+(?:mejor\s+|millor\s+|env[ií]aselo\s+|m[aá]ndaselo\s+)?(?:a|al|para|to|à|an|ao|per a|per)\s+(.+)$/.exec(normCmd(a)), r = x ? findFavs(x[1]) : [];
       if (r.length === 1) { endAsk(); confirmTo(r[0], 'wa'); return; }
     }
+    if (answerEdit(alts)) return;
     for (const a of alts) {
       const n = normCmd(a), m = /^(?:s[ií]|yes|oui|ja|sim|vale|ok)?\s*(?:a|al|para|to|à|au|an|ao|per a)\s+(.+)$/.exec(n);
       const name = matchSendTo(a) || (m && m[1]) || (whoQ && !matchAsk(a) ? n : '');
@@ -3466,7 +3521,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   function getWorker() {
     if (worker) return worker;
-    worker = new Worker('worker.js?v=2026.12.25-93', { type: 'module' });
+    worker = new Worker('worker.js?v=2026.12.25-94', { type: 'module' });
     worker.onerror = () => { if (busy && !recording) { busy = false; setMic('idle'); bar.style.display = 'none'; setStatus('El modelo del móvil ha fallado. Prueba otra vez o usa la nube.', true); } };
     worker.onmessage = ({ data }) => {
       if (model() === 'groq' && !offlinePrep && data.kind !== 'tr' && /progress|ready|status/.test(data.type)) { bar.style.display = 'none'; return; }
