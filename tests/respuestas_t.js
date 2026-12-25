@@ -33,5 +33,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? '  ✓ ' : '  ✗ ') + m)
   ok(f.opened.length === 1 && f.sent === 2, 'si Android no puede escuchar, el «sí» se oye por el plan B → ' + JSON.stringify([f.sent, f.opened, f.status, f.errs]));
   ok(!g.opened.length && g.sent === 2, 'y el «no» también → ' + JSON.stringify([g.sent, g.status]));
   ok(h.opened.length === 1, 'en navegadores sin reconocimiento de voz también se contesta hablando → ' + JSON.stringify([h.sent, h.opened, h.status, h.errs]));
+  const q = await run(['A Marta'], ['Envía un WhatsApp a Pedro diciendo que llego tarde.']);
+  ok(q.said.some((x) => /Llego tarde\. No encuentro a Pedro/.test(x)) && /34600111222.*Llego%20tarde/.test(q.opened[0] || ''), 'si Pedro no está guardado, te lo lee, lo avisa y pregunta a quién → ' + JSON.stringify([q.said, q.opened, q.errs]));
   console.log(fails ? `\n${fails} FALLOS` : '\nTODO OK'); await b.close(); process.exit(fails ? 1 : 0);
 })();

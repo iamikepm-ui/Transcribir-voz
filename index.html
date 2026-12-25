@@ -1050,7 +1050,7 @@
       <button class="btn primary" id="licGo">Activar</button>
     </div>
     <a class="wpriv" href="privacidad.html" target="_blank" rel="noopener">Privacidad y condiciones</a>
-    <small class="wver">v2026.12.25-90</small>
+    <small class="wver">v2026.12.25-91</small>
   </div>
 </div>
 
@@ -1132,7 +1132,7 @@
     <ul class="vclist">
       <li><b>«Dile a Marta que llego en diez minutos»</b><small>Escribe el mensaje para Marta y te pregunta si se lo envía</small></li>
       <li><b>«Envía un WhatsApp a Marta diciendo que…» · «Avisa a Marta de que…»</b><small>Dicho así también vale</small></li>
-      <li><b>«Sí, envíalo» · «No, espera» · «No, a Jordi»</b><small>Respuestas a «¿Lo envío?». Con un «no» nunca se envía</small></li>
+      <li><b>«Sí, envíalo» · «No, espera» · «No, a Jordi» · «Sigue»</b><small>Respuestas a «¿Lo envío?». Con un «no» nunca se envía</small></li>
       <li><b>«Respóndele que…» · «Envíaselo al mismo» · «Otra vez a Marta»</b><small>A la última persona a la que escribiste</small></li>
       <li><b>«Para Marta» · «Mejor a Jordi»</b><small>Elegir o cambiar a quién va, antes o después de dictar</small></li>
       <li><b>«Envíaselo a Marta» · «Envíalo por Telegram» · «Envíalo por SMS»</b><small>Enviar a un contacto o por otra app</small></li>
@@ -1146,7 +1146,6 @@
       <li><b>«Apunta comprar pan» · «Recuérdame llamar al taller»</b><small>Guarda una nota para ti (en el reloj de arriba, pestaña Notas)</small></li>
       <li><b>«Mi ubicación»</b><small>Añadir un enlace con dónde estás</small></li>
       <li><b>«Coma» · «Punto» · «Punto y aparte»</b><small>Puntuación (castellano y catalán)</small></li>
-      <li><b>«Sí» · «No» · «Sigue» · «A Jordi»</b><small>Respuestas cuando te pregunta «¿Lo envío?»</small></li>
       <li><b>«Enviar»</b><small>Si no dices a quién, te lo pregunta. Responde con el nombre o «elegir»</small></li>
     </ul>
   </div>
@@ -1352,7 +1351,7 @@
       <p>⚠️ Con el vehículo en marcha no manipules el móvil: usa la voz o el botón del casco, o detente en un lugar seguro. Respeta siempre las normas de tráfico.</p>
       <p>Consejo: menú ⋮ de Chrome → «Añadir a pantalla de inicio».</p>
       <p><a href="privacidad.html" target="_blank" rel="noopener">Privacidad y condiciones de uso</a></p>
-      <p style="opacity:.6">PerezApp v2026.12.25-90</p>
+      <p style="opacity:.6">PerezApp v2026.12.25-91</p>
     </div>
   </div>
 </div>
@@ -1360,9 +1359,9 @@
 <div class="toast" id="toast"></div>
 <div class="snack" id="snack" role="status"><span id="snackMsg"></span><button id="snackBtn">Deshacer</button></div>
 
-<script src="i18n.js?v=2026.12.25-90" defer></script>
-<script src="licencia.js?v=2026.12.25-90" defer></script>
-<script src="format.js?v=2026.12.25-90" defer></script>
+<script src="i18n.js?v=2026.12.25-91" defer></script>
+<script src="licencia.js?v=2026.12.25-91" defer></script>
+<script src="format.js?v=2026.12.25-91" defer></script>
 <script>
 // se ejecuta cuando ya se han cargado i18n.js, licencia.js y format.js (defer): la pantalla se pinta antes
 document.addEventListener('DOMContentLoaded', () => {
@@ -2210,6 +2209,15 @@ document.addEventListener('DOMContentLoaded', () => {
     for (const re of TOWHO) { const m = re.exec(x); if (m) { const f = findFav(m[1], true) || findFav(m[1].split(/\s+/)[0], true); if (f && m[2].trim()) return { f, rest: m[2].trim() }; } }
     return null;
   }
+  // «Envía un WhatsApp a Pedro diciendo que…» y Pedro no está en tus contactos: se escribe solo el mensaje y se pregunta a quién.
+  // Solo si pides un mensaje con todas las letras y suena a nombre propio: «Dile a Pedro que…» puede ser parte de lo que dictas
+  let missTo = '';
+  function unknownTo(str) {
+    const x = str.trim().replace(/^[¿¡"«]+/, '');
+    for (const i of [0, 2, 4]) { const m = TOWHO[i].exec(x); if (!m) continue; const n = (/^\p{Lu}[\p{L}]*(?:\s+\p{Lu}[\p{L}]*)?/u.exec(m[1]) || [])[0]; if (n && m[2].trim()) return { n, rest: m[2].trim() }; }
+    return null;
+  }
+  const unknownOnly = (str) => { const n = normCmd(str); for (const i of [0, 1, 2]) { const m = TOONLY[i].exec(n); if (!m || findFavs(m[1]).length) continue; const raw = /(?:^|\s)(\p{Lu}[\p{L}]*)(?:\s+(?:por favor|si us plau|please))?[.!]?\s*$/u.exec(str.trim()); if (raw && plain(m[1]).split(' ').includes(plain(raw[1]))) return raw[1]; } return ''; };
   var noteJust = false;
   const NOTE = /^(?:ap[uú]nta(?:me|lo)?|an[oó]ta(?:me|lo)?|toma nota|recu[eé]rdame|apunta'm|anota'm|recorda'm|make a note|take a note|note to self|remind me|note|rappelle-moi|prends note|annota|appunta|ricordami|notiere|notiz|erinnere mich|aponta|lembra-me)(?:\s+(?:que|de que|de|that|to|di|che|dass|an))?\s*[,:]?\s+(.{3,})$/iu;
   function finishChunk(raw, fromAI) { let s = raw.trim(); if (!s) return;
@@ -2218,7 +2226,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (nm) { noteJust = true; const body = nm[1].replace(/[.»"]+$/, ''); addNote(body); beep(988); if (driving()) speak(t('Apuntado'), ui());
         snack('📝 Apuntado en Notas', 'Al mensaje', () => { notes = notes.slice(1); store.set('notes', notes); drawNotes(); append(tidy(s, !fromAI)); }, 7000); return; }
     }
-    if (!text.value.trim() && on('optVoiceCmd')) { const m = matchRecipient(s); if (m) { toWho = m.f; s = m.rest.charAt(0).toUpperCase() + m.rest.slice(1); paintTo(); } } s = emojify(s); if (!fromAI && on('optPunct')) s = voiceCommands(s); bumpStat('w', (s.match(/[\p{L}\p{N}]+/gu) || []).length); append(tidy(s, !fromAI)); }
+    if (!text.value.trim() && on('optVoiceCmd')) { const m = matchRecipient(s); if (m) { toWho = m.f; s = m.rest.charAt(0).toUpperCase() + m.rest.slice(1); paintTo(); } else { const u = unknownTo(s); missTo = u ? u.n : ''; if (u) s = u.rest.charAt(0).toUpperCase() + u.rest.slice(1); } } s = emojify(s); if (!fromAI && on('optPunct')) s = voiceCommands(s); bumpStat('w', (s.match(/[\p{L}\p{N}]+/gu) || []).length); append(tidy(s, !fromAI)); }
   // «Qué hora es» → «¿Qué hora es?». Solo con la palabra que pregunta al principio y con su tilde: sin tilde puede no ser pregunta
   const ASKS = { es: /^(?:(?:oye|hola|perdona|y|pero)[,\s]+)?(?:(?:a|de|con|para|por|en|desde|hasta)\s+)?(?:qué(?!\s+(?:bien|mal|guay|bueno|buena|buenos|buenas|pena|rico|rica|bonito|bonita|alegría|guapo|guapa|va|suerte|lástima|asco|risa|fuerte|ilusión|susto|rollo|frío|calor|sueño|hambre|ganas|sé|tontería|maravilla)(?![\p{L}]))|quién|quiénes|cuál|cuáles|dónde|adónde|cuándo|cómo(?!\s+(?:me|nos)\s+(?:alegro|alegra|alegramos|gusta))|cuánt[oa]s?(?!\s+(?:me\s+alegro|tiempo\s+(?:sin|hace)|tiempo\s*$|lo\s+siento)))(?![\p{L}])/iu,
     ca: /^(?:(?:ei|hola|perdona|i|però)[,\s]+)?(?:(?:a|de|amb|per)\s+)?(?:què(?!\s+(?:bé|va|bo|bona)(?![\p{L}]))|qui\s+(?:és|ve|ha|vol)|quin(?:a|s|es)?\s+\p{L}+\s+(?:és|tens|vols|fas)|on\s+(?:ets|és|esteu|vas|sou)|quan\s+(?:arribes|vens|véns|ve|arribeu|surts)|quant\s+(?:val|costa|falta|trigues))(?![\p{L}])/iu };
@@ -2469,6 +2477,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!on('optVoiceCmd') || !raw) return { text: raw, cmd: null };
     const only = matchToOnly(raw);
     if (only) { toPick = only; return { text: '', cmd: 'to' }; }
+    { const u = unknownOnly(raw); if (u) { callMiss = u; return { text: '', cmd: 'nocontact' }; } }   // «Envía un WhatsApp a Pedro» sin tenerlo guardado
     const cl = on('optVoiceCmd') && !text.value.trim() ? matchCall(raw) : null;
     if (cl) { if (cl.f) callWho = cl.f; else callMiss = cl.miss; return { text: '', cmd: cl.f ? 'call' : 'nocontact' }; }
     const whole = matchCmd(raw); if (whole) { editPending = /^(fix|formal|warm|short|emoji|clearer|tr:)/.test(whole); return { text: '', cmd: whole }; }
@@ -2688,6 +2697,8 @@ document.addEventListener('DOMContentLoaded', () => {
   function askToSend(again) {
     if (!(driving() || toWho || on('optAskAlways')) || !on('optAsk') || !SRQ || !text.value.trim()) return false;
     if (!again) askTries = 0;
+    if (missTo && !toWho && favs().length) { const n = missTo; missTo = ''; askWho(text.value.trim() + ' ' + t('No encuentro a {0} en tus contactos.', n), null, 'wa'); return true; }
+    missTo = '';
     $('drive').classList.add('asking'); setStatus('🗣️ ¿Lo envío? Di «sí», «no», «léelo» o «sigue».');
     const fl = favsByUse(), one = toWho || (fl.length === 1 ? fl[0] : null);
     const q = one ? t('¿Se lo envío a {0}?', one.n) : fl.length > 1 ? (fl.length <= 4 ? t('¿A quién se lo envío? ¿{0}?', listOf(fl.map((f) => f.n), 'disjunction')) : t('¿A quién se lo envío?')) : t('¿Lo envío?');
@@ -3431,7 +3442,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   function getWorker() {
     if (worker) return worker;
-    worker = new Worker('worker.js?v=2026.12.25-90', { type: 'module' });
+    worker = new Worker('worker.js?v=2026.12.25-91', { type: 'module' });
     worker.onerror = () => { if (busy && !recording) { busy = false; setMic('idle'); bar.style.display = 'none'; setStatus('El modelo del móvil ha fallado. Prueba otra vez o usa la nube.', true); } };
     worker.onmessage = ({ data }) => {
       if (model() === 'groq' && !offlinePrep && data.kind !== 'tr' && /progress|ready|status/.test(data.type)) { bar.style.display = 'none'; return; }
