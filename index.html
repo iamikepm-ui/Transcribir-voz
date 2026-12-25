@@ -1050,7 +1050,7 @@
       <button class="btn primary" id="licGo">Activar</button>
     </div>
     <a class="wpriv" href="privacidad.html" target="_blank" rel="noopener">Privacidad y condiciones</a>
-    <small class="wver">v2026.12.25-94</small>
+    <small class="wver">v2026.12.25-95</small>
   </div>
 </div>
 
@@ -1302,6 +1302,7 @@
       <label class="opt"><div class="lbl">Órdenes por voz<small>Di «enviar», «borrar todo», «deshacer», «léelo» o «para»</small></div><span class="switch"><input type="checkbox" id="optVoiceCmd"><span></span></span></label>
       <label class="opt"><div class="lbl">Preguntar «¿Lo envío?»<small>En modo conducción te lee el mensaje y respondes «sí», «no», «léelo» o «sigue»</small></div><span class="switch"><input type="checkbox" id="optAsk"><span></span></span></label>
       <label class="opt"><div class="lbl">Preguntar siempre<small>También fuera del modo conducción: al terminar de dictar te lee el mensaje y pregunta si lo envía</small></div><span class="switch"><input type="checkbox" id="optAskAlways"><span></span></span></label>
+      <label class="opt"><div class="lbl">Preguntar «¿Otro mensaje?»<small>En modo conducción, cuando el mensaje se ha enviado solo. Di «sí», «a Marta» o «no»</small></div><span class="switch"><input type="checkbox" id="optMore"><span></span></span></label>
       <label class="opt"><div class="lbl">Escucha continua en conducción<small>Con la pantalla encendida, di «Mensaje para Marta…» o «PerezApp» sin tocar nada. Gasta más batería y en algunos móviles suena un aviso cada pocos segundos</small></div><span class="switch"><input type="checkbox" id="optWake"><span></span></span></label>
       <label class="opt"><div class="lbl">Modo conducción automático<small>Se activa solo al ponerte en marcha (más de 20 km/h). Usa el GPS mientras la app está abierta</small></div><span class="switch"><input type="checkbox" id="optAutoDrive"><span></span></span></label>
       <label class="opt"><div class="lbl">Modo guantes<small>Botones extra grandes para usar con guantes (moto)</small></div><span class="switch"><input type="checkbox" id="optGloves"><span></span></span></label>
@@ -1352,7 +1353,7 @@
       <p>⚠️ Con el vehículo en marcha no manipules el móvil: usa la voz o el botón del casco, o detente en un lugar seguro. Respeta siempre las normas de tráfico.</p>
       <p>Consejo: menú ⋮ de Chrome → «Añadir a pantalla de inicio».</p>
       <p><a href="privacidad.html" target="_blank" rel="noopener">Privacidad y condiciones de uso</a></p>
-      <p style="opacity:.6">PerezApp v2026.12.25-94</p>
+      <p style="opacity:.6">PerezApp v2026.12.25-95</p>
     </div>
   </div>
 </div>
@@ -1360,9 +1361,9 @@
 <div class="toast" id="toast"></div>
 <div class="snack" id="snack" role="status"><span id="snackMsg"></span><button id="snackBtn">Deshacer</button></div>
 
-<script src="i18n.js?v=2026.12.25-94" defer></script>
-<script src="licencia.js?v=2026.12.25-94" defer></script>
-<script src="format.js?v=2026.12.25-94" defer></script>
+<script src="i18n.js?v=2026.12.25-95" defer></script>
+<script src="licencia.js?v=2026.12.25-95" defer></script>
+<script src="format.js?v=2026.12.25-95" defer></script>
 <script>
 // se ejecuta cuando ya se han cargado i18n.js, licencia.js y format.js (defer): la pantalla se pinta antes
 document.addEventListener('DOMContentLoaded', () => {
@@ -1433,7 +1434,7 @@ document.addEventListener('DOMContentLoaded', () => {
   window.addEventListener('resize', () => { segSet($('modeSeg'), engine); });
 
   // ---------- ajustes ----------
-  const CHECKS = { optGloves: true, optVoiceCmd: true, optAskAlways: true, optNavPad: false, optHeadset: false, optAiFix: true, optGpu: !isMobile, optFormat: true, optPunct: true, optBeep: true, optAwake: false, optAutoCopy: true, optReadBack: false, optAutoWa: false, optAsk: true, optFresh: true, optAutoDrive: false, optWake: false };
+  const CHECKS = { optGloves: true, optVoiceCmd: true, optAskAlways: true, optNavPad: false, optHeadset: false, optAiFix: true, optGpu: !isMobile, optFormat: true, optPunct: true, optBeep: true, optAwake: false, optAutoCopy: true, optReadBack: false, optAutoWa: false, optAsk: true, optFresh: true, optAutoDrive: false, optWake: false, optMore: true };
   for (const [id, def] of Object.entries(CHECKS)) { $(id).checked = store.get(id, def); $(id).onchange = () => { store.set(id, $(id).checked); if (id === 'optAwake') keepAwake(); }; }
   const on = (id) => $(id).checked;
   $('optNavPad').addEventListener('change', () => setTimeout(navPad, 0));
@@ -2605,7 +2606,39 @@ document.addEventListener('DOMContentLoaded', () => {
     const m = okSent ? (outName ? t('Enviado a {0}', outName) : t('Enviado')) : t('No se ha enviado. Míralo en WhatsApp.');
     setStatus((okSent ? '✓ ' : '') + m, !okSent); if (!okSent) sendQueue = [];
     if (!okSent || !sendQueue.length) speak(m, ui());
+    if (!okSent) { sentMark = null; const o = outLast; if (o && !recording && (!text.value.trim() || text.value === o.v)) { setText(o.v, false); toWho = o.f || toWho; refresh(); $('bubble').classList.remove('sent'); } }   // no ha salido: el mensaje no se borra
+    if (okSent ? driving() && on('optMore') && !on('optWake') && !sendQueue.length : driving() || on('optAskAlways')) whenBack(okSent ? askMore : askRetry, okSent ? 15000 : 180000);
   };
+  // al volver de WhatsApp, sin tocar: «¿Otro mensaje?», o «¿Lo intento otra vez?» si no ha salido
+  let outLast = null, backT = 0;
+  function whenBack(fn, ms) {
+    clearInterval(backT); const end = Date.now() + ms, v0 = outLast;
+    backT = setInterval(() => {
+      if (Date.now() > end || recording || busy || outLast !== v0) { clearInterval(backT); return; }
+      if (document.hidden || talking() || asking || $('drive').classList.contains('asking')) return;
+      clearInterval(backT); fn();
+    }, 400);
+  }
+  function askShort(q, cb) {
+    $('drive').classList.add('asking'); setStatus('🗣️ ' + q); askUi(q, YESNO(), cb);
+    speakSeq([[q, ui()]], () => { if ($('drive').classList.contains('asking')) listenOnce(cb, () => setStatus('')); });
+  }
+  function askMore() { askShort(t('¿Otro mensaje?'), handleMore); }
+  function handleMore(alts) {
+    endAsk(); setStatus('');
+    for (const a of alts) {   // «Dile a Jordi que…», «Mensaje para Marta», «Sí, a Jordi»
+      if (wakeHeard([a])) return;
+      const m = /^(?:s[ií]|yes|oui|ja|sim|vale|ok)?\s*(?:a|al|para|to|à|au|an|ao|per a|per)\s+(.+)$/.exec(normCmd(a)), r = m ? findFavs(m[1]) : [];
+      if (r.length) { setRecipient(r); return; }
+    }
+    if (alts.some((a) => ['yes', 'send', 'more'].includes(matchAsk(a)))) start();   // el micro ya avisa con un pitido
+  }
+  function askRetry() { if (outLast && text.value === outLast.v) askShort(t('No se ha enviado. ¿Lo intento otra vez?'), handleRetry); }
+  function handleRetry(alts) {
+    endAsk(); const o = outLast, k = alts.map((a) => matchAsk(a)).find(Boolean);
+    if (o && text.value === o.v && (k === 'yes' || k === 'send')) { autoSendUntil = Date.now() + 30000; deliver(o.f, 'wa', o.pick); return; }
+    const m = t('Vale, no lo envío.'); speak(m, ui()); setStatus(m);
+  }
   document.addEventListener('visibilitychange', () => { if (document.hidden || !needPerm) return; needPerm = false; setTimeout(() => snack('Para que se envíe solo falta un permiso', 'Activar', () => { openSheet(true); setTimeout(() => $('autoRow').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' }), 450); }, 12000), 900); });
   function openOut(url, label, nav) {
     try {
@@ -2709,7 +2742,7 @@ document.addEventListener('DOMContentLoaded', () => {
   function nextInQueue() {
     if (!sendQueue.length || document.hidden || recording || $('outRoot').classList.contains('open')) return;
     const [f, url, via] = sendQueue.shift(); noteTo(f);
-    if (via === 'wa' && canAuto()) { const m = t('Enviando a {0}', f.n); outName = f.n; setStatus(m); speak(m, ui()); autoSendUntil = Date.now() + 30000; setTimeout(() => openOut(url, '💬 ' + t('WhatsApp a {0}', f.n)), 700); return; }   // con el permiso, el segundo también sale solo
+    if (via === 'wa' && canAuto()) { const m = t('Enviando a {0}', f.n); outName = f.n; outLast = { f, v: (outLast && outLast.v) || text.value }; setStatus(m); speak(m, ui()); autoSendUntil = Date.now() + 30000; setTimeout(() => openOut(url, '💬 ' + t('WhatsApp a {0}', f.n)), 700); return; }   // con el permiso, el segundo también sale solo
     $('outHint').textContent = t('Ahora a {0}. Toca el botón:', f.n);
     $('outGo').textContent = '💬 ' + t(via === 'sms' ? 'SMS a {0}' : 'WhatsApp a {0}', f.n); $('outGo').href = url;
     if (/^https?:/.test(url)) $('outGo').target = '_blank'; else $('outGo').removeAttribute('target');
@@ -2722,7 +2755,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (f && (via === 'wa' || via === 'sms')) noteTo(f);
     saveHist(); markSent(); flyPlane();
     const app = { wa: 'WhatsApp', tg: 'Telegram', sms: 'SMS', mail: t('correo') }[via];
-    outName = f ? f.n : '';
+    outName = f ? f.n : ''; if (via === 'wa') outLast = { f, v: text.value, pick };
     const msg = NAT && via === 'wa' && !canAuto() ? t('Abro WhatsApp. Falta que toques Enviar.') : f && (via === 'wa' || via === 'sms') ? t('Enviando a {0}', f.n) + (via === 'sms' ? ' · SMS' : '') : t('Abriendo {0}', app);
     speak(msg, ui()); setStatus(msg);
     const enc = encodeURIComponent(text.value.trim());
@@ -3521,7 +3554,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   function getWorker() {
     if (worker) return worker;
-    worker = new Worker('worker.js?v=2026.12.25-94', { type: 'module' });
+    worker = new Worker('worker.js?v=2026.12.25-95', { type: 'module' });
     worker.onerror = () => { if (busy && !recording) { busy = false; setMic('idle'); bar.style.display = 'none'; setStatus('El modelo del móvil ha fallado. Prueba otra vez o usa la nube.', true); } };
     worker.onmessage = ({ data }) => {
       if (model() === 'groq' && !offlinePrep && data.kind !== 'tr' && /progress|ready|status/.test(data.type)) { bar.style.display = 'none'; return; }
