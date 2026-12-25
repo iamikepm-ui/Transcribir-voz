@@ -37,6 +37,15 @@ let fails = 0; const ok = (c, m) => { console.log((c ? '  ✓ ' : '  ✗ ') + m)
   ok(await p.evaluate(() => { const r = document.getElementById('autoSteps').getBoundingClientRect(); return r.height > 0 && r.top >= 0 && r.bottom <= innerHeight; }), '«Activar» lleva a los pasos del permiso'); await p.screenshot({ path: 'out/permiso.png' });
   await p.click('#autoBtn'); await p.click('#autoApp'); ok((await p.evaluate(() => __acc.join())) === 'acc,app', 'los dos botones abren su pantalla del móvil');
   ok(!p.errs.length, 'sin errores ' + p.errs.join(' | ')); await p.ctx.close();
+  // el aviso del permiso está a la vista en la pantalla principal, y conduciendo la pregunta no tapa el mensaje
+  for (const perm of [false, true]) {
+    p = await mk(perm, 'Marta: 600111222', 'Llego tarde.', 'sí'); ok(await p.locator('#autoChip').isVisible() === !perm, perm ? 'con permiso, sin aviso' : 'sin permiso, aviso en la pantalla principal');
+    if (perm) { await p.click('#driveBtn'); for (const [w, h] of [[390, 844], [320, 568], [740, 360]]) { await p.evaluate(() => document.fullscreenElement && document.exitFullscreen()); await p.waitForTimeout(300); await p.setViewportSize({ width: w, height: h });
+      const r = await p.evaluate(async () => { const x = document.getElementById('text'); x.value = 'Hola Marta,\nLlego a las ocho y media, hay atasco en la ronda y no sé si podré pasar por el pan.'; x.dispatchEvent(new Event('input')); document.getElementById('drive').classList.add('asking'); document.getElementById('askQ').textContent = '¿Se lo envío a Marta?'; document.getElementById('askBtns').innerHTML = '<button class="yes">Sí</button><button class="no">No</button>'; document.getElementById('askBar').hidden = false; await new Promise((f) => setTimeout(f, 700));
+        const m = document.querySelector('#dtext .dmsg').getBoundingClientRect(), a = document.getElementById('askBar').getBoundingClientRect(); return { over: m.right > a.left && m.left < a.right && m.bottom > a.top + 1 && m.top < a.bottom, in: a.bottom <= innerHeight && a.top >= 0, m: [m.top, m.bottom], a: [a.top, a.bottom] }; }); ok(!r.over && r.in, `la pregunta no tapa el mensaje a ${w}×${h} → ` + JSON.stringify(r)); } }
+    else { await p.click('#autoChip'); await p.waitForTimeout(1200); ok(await p.locator('#autoBtn').isVisible(), '«Activar» lleva al permiso'); }
+    await p.ctx.close();
+  }
   p = await mk(true, 'Marta: 600111222\nJordi: 611222333', 'Llego tarde. Envíaselo a Marta y a Jordi.', 'sí'); await dictate(p);
   await p.evaluate(() => { window.__pzSent(true); window.__hide(false); }); await p.waitForTimeout(2200); s = await p.st();
   ok(s.armed.length === 2 && /34611222333/.test(s.opened[1] || ''), 'a dos personas: el segundo también se envía solo → ' + JSON.stringify([s.armed, s.opened.map((u) => u.slice(0, 26)), s.said]));

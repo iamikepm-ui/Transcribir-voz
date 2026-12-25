@@ -720,6 +720,14 @@
   #askBar { position:fixed; left:12px; right:12px; top:calc(env(safe-area-inset-top) + 76px); z-index:60; max-width:536px; margin:0 auto; padding:14px; border-radius:22px;
     background:color-mix(in srgb,var(--bg2) 94%,transparent); border:2px solid #ffb547; box-shadow:0 18px 50px rgba(0,0,0,.45); backdrop-filter:blur(10px); display:flex; flex-direction:column; gap:10px; animation:rise .25s ease both; }
   #askBar[hidden] { display:none; }
+  /* conduciendo va abajo: arriba tapaba justo el mensaje que tienes que confirmar */
+  body.driving #askBar { top:auto; bottom:calc(env(safe-area-inset-bottom) + 14px); background:var(--bg2); }
+  @media (max-height:720px) and (orientation:portrait) { body.driving .drive.asking .mic-wrap { display:none; } body.driving .drive.asking .dact, body.driving .drive.asking .dact.off { min-height:210px; } }
+  @media (orientation:landscape) and (max-height:600px) { body.driving #askBar { left:auto; right:calc(env(safe-area-inset-right) + 12px); width:min(46vw,420px); } }
+  #autoChip { display:flex; align-items:center; gap:10px; width:100%; max-width:340px; margin:14px auto 0; padding:10px 14px; min-height:52px; border-radius:16px; border:1px solid color-mix(in srgb,#ffb547 55%,transparent); background:color-mix(in srgb,#ffb547 12%,transparent); color:var(--txt); font:600 14px/1.25 inherit; font-family:inherit; text-align:left; }
+  #autoChip { grid-column:1 / -1; } #hint.compact #autoChip, .hint.compact #autoChip { margin-top:0; }
+  @media (max-height:720px) { #autoChip { min-height:48px; margin-top:0; padding:6px 12px; font-size:13px; max-width:none; } #autoChip b { font-size:13px; } }
+  #autoChip[hidden] { display:none; } #autoChip b { margin-left:auto; color:var(--a1); font-size:14px; white-space:nowrap; }
   #askQ { font-size:18px; font-weight:800; text-align:center; color:var(--txt); }
   #askBtns { display:flex; flex-wrap:wrap; gap:8px; }
   #askBtns button { flex:1 1 40%; min-height:58px; font-size:18px; font-weight:800; border-radius:16px; border:1px solid var(--line); background:var(--glass); color:var(--txt); font-family:inherit; padding:8px 10px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
@@ -952,7 +960,7 @@
   <div class="chat" id="chat">
     <div class="scroll" id="scroll">
       <div class="dayrow"><div class="day" id="sub"></div><div class="langseg" role="group" aria-label="Idioma del mensaje"><button data-l="es">Castellano</button><button data-l="ca">Català</button><button data-l="more" id="langPill" aria-label="Otros idiomas" title="Otros idiomas">⋯</button></div></div>
-      <div class="empty-hint" id="hint"><img src="logo.svg" alt=""><b>Pulsa el micro y habla</b><span>Tu mensaje aparecerá aquí, bien escrito y listo para enviar.</span><div class="hintrow"><button class="hintwrite" id="hintWrite"><svg class="ic" aria-hidden="true"><use href="#i-pen"/></svg><span>Escribir</span></button><button class="hintwrite" id="hintVoice"><svg class="ic" aria-hidden="true"><use href="#i-talk"/></svg><span>Qué puedo decir</span></button></div><div class="topick" id="toPick" hidden role="group" aria-label="Destinatarios habituales"></div><button class="trialchip" id="trialChip" hidden></button></div>
+      <div class="empty-hint" id="hint"><img src="logo.svg" alt=""><b>Pulsa el micro y habla</b><span>Tu mensaje aparecerá aquí, bien escrito y listo para enviar.</span><div class="hintrow"><button class="hintwrite" id="hintWrite"><svg class="ic" aria-hidden="true"><use href="#i-pen"/></svg><span>Escribir</span></button><button class="hintwrite" id="hintVoice"><svg class="ic" aria-hidden="true"><use href="#i-talk"/></svg><span>Qué puedo decir</span></button></div><button id="autoChip" hidden><span>Para enviar sin tocar falta un permiso</span><b>Activar</b></button><div class="topick" id="toPick" hidden role="group" aria-label="Destinatarios habituales"></div><button class="trialchip" id="trialChip" hidden></button></div>
       <div class="bubble paper" id="bubble">
         <div class="tochip" id="toChip" hidden><span class="av" id="toAv"></span><span id="toName"></span><button id="toClear" aria-label="Quitar destinatario" title="Quitar destinatario">✕</button></div>
         <textarea id="text" rows="1" placeholder="Escribe o dicta…"></textarea>
@@ -1050,7 +1058,7 @@
       <button class="btn primary" id="licGo">Activar</button>
     </div>
     <a class="wpriv" href="privacidad.html" target="_blank" rel="noopener">Privacidad y condiciones</a>
-    <small class="wver">v2026.12.25-95</small>
+    <small class="wver">v2026.12.25-96</small>
   </div>
 </div>
 
@@ -1353,7 +1361,7 @@
       <p>⚠️ Con el vehículo en marcha no manipules el móvil: usa la voz o el botón del casco, o detente en un lugar seguro. Respeta siempre las normas de tráfico.</p>
       <p>Consejo: menú ⋮ de Chrome → «Añadir a pantalla de inicio».</p>
       <p><a href="privacidad.html" target="_blank" rel="noopener">Privacidad y condiciones de uso</a></p>
-      <p style="opacity:.6">PerezApp v2026.12.25-95</p>
+      <p style="opacity:.6">PerezApp v2026.12.25-96</p>
     </div>
   </div>
 </div>
@@ -1361,9 +1369,9 @@
 <div class="toast" id="toast"></div>
 <div class="snack" id="snack" role="status"><span id="snackMsg"></span><button id="snackBtn">Deshacer</button></div>
 
-<script src="i18n.js?v=2026.12.25-95" defer></script>
-<script src="licencia.js?v=2026.12.25-95" defer></script>
-<script src="format.js?v=2026.12.25-95" defer></script>
+<script src="i18n.js?v=2026.12.25-96" defer></script>
+<script src="licencia.js?v=2026.12.25-96" defer></script>
+<script src="format.js?v=2026.12.25-96" defer></script>
 <script>
 // se ejecuta cuando ya se han cargado i18n.js, licencia.js y format.js (defer): la pantalla se pinta antes
 document.addEventListener('DOMContentLoaded', () => {
@@ -1910,7 +1918,7 @@ document.addEventListener('DOMContentLoaded', () => {
       d.append(m); const L = (v + live).length; d.style.setProperty('--dfs', L < 60 ? '34px' : L < 120 ? '29px' : L < 200 ? '25px' : L < 320 ? '22px' : '19px'); }
     else {
       d.textContent = ''; const ol = document.createElement('ol'); ol.className = 'dguide';
-      for (const g of ['Toca el botón y di tu mensaje', 'Cuando dejes de hablar, te lo leo en voz alta', on('optAsk') && SRQ ? 'Di «sí» y se abre WhatsApp para enviarlo' : 'Pulsa WhatsApp para enviarlo']) { const li = document.createElement('li'); li.textContent = t(g); ol.append(li); }
+      for (const g of ['Toca el botón y di tu mensaje', 'Cuando dejes de hablar, te lo leo en voz alta', on('optAsk') && SRQ ? (canAuto() ? 'Di «sí» y se envía solo' : 'Di «sí» y se abre WhatsApp para enviarlo') : 'Pulsa WhatsApp para enviarlo']) { const li = document.createElement('li'); li.textContent = t(g); ol.append(li); }
       d.append(ol);
     }
     requestAnimationFrame(fitDrive);
@@ -2639,7 +2647,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (o && text.value === o.v && (k === 'yes' || k === 'send')) { autoSendUntil = Date.now() + 30000; deliver(o.f, 'wa', o.pick); return; }
     const m = t('Vale, no lo envío.'); speak(m, ui()); setStatus(m);
   }
-  document.addEventListener('visibilitychange', () => { if (document.hidden || !needPerm) return; needPerm = false; setTimeout(() => snack('Para que se envíe solo falta un permiso', 'Activar', () => { openSheet(true); setTimeout(() => $('autoRow').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' }), 450); }, 12000), 900); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden || !needPerm) return; needPerm = false; setTimeout(() => snack('Para que se envíe solo falta un permiso', 'Activar', () => showAuto(), 12000), 900); });
   function openOut(url, label, nav) {
     try {
       if (window.PerezNative && PerezNative.armSend && /^https:\/\/wa\.me\//.test(url) && Date.now() < autoSendUntil) {
@@ -3400,9 +3408,12 @@ document.addEventListener('DOMContentLoaded', () => {
   const NAT = window.PerezNative && PerezNative.canAutoSend ? PerezNative : null;
   function paintAuto() {
     if (!NAT) return; let on_ = false; try { on_ = !!NAT.canAutoSend(); } catch {}
+    $('autoChip').hidden = on_;
     $('autoRow').hidden = false; $('autoBtn').hidden = $('autoSteps').hidden = on_; $('autoApp').hidden = on_ || !NAT.openAppInfo; [...$('autoSteps').children].forEach((li, i) => { li.hidden = i > 0 && !NAT.openAppInfo; });
     $('autoInfo').textContent = t(on_ ? '✓ Activado: al decir «sí» se envía solo' : 'Desactivado: abre WhatsApp, pero tienes que tocar Enviar tú');
   }
+  const showAuto = () => { openSheet(true); setTimeout(() => $('autoRow').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' }), 450); };
+  $('autoChip').onclick = showAuto; setTimeout(paintAuto, 0);
   $('autoBtn').onclick = () => { try { NAT.openAccessibility(); } catch {} };
   $('autoApp').onclick = () => { try { NAT.openAppInfo(); } catch {} };
   document.addEventListener('visibilitychange', () => { if (!document.hidden) paintAuto(); });
@@ -3554,7 +3565,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   function getWorker() {
     if (worker) return worker;
-    worker = new Worker('worker.js?v=2026.12.25-95', { type: 'module' });
+    worker = new Worker('worker.js?v=2026.12.25-96', { type: 'module' });
     worker.onerror = () => { if (busy && !recording) { busy = false; setMic('idle'); bar.style.display = 'none'; setStatus('El modelo del móvil ha fallado. Prueba otra vez o usa la nube.', true); } };
     worker.onmessage = ({ data }) => {
       if (model() === 'groq' && !offlinePrep && data.kind !== 'tr' && /progress|ready|status/.test(data.type)) { bar.style.display = 'none'; return; }
