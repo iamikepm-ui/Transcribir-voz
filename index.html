@@ -724,6 +724,10 @@
   body.driving #askBar { top:auto; bottom:calc(env(safe-area-inset-bottom) + 14px); background:var(--bg2); }
   @media (max-height:720px) and (orientation:portrait) { body.driving .drive.asking .mic-wrap { display:none; } body.driving .drive.asking .dact, body.driving .drive.asking .dact.off { min-height:210px; } }
   @media (orientation:landscape) and (max-height:600px) { body.driving #askBar { left:auto; right:calc(env(safe-area-inset-right) + 12px); width:min(46vw,420px); } }
+  .hfl { list-style:none; margin:10px 0 2px; padding:0; display:flex; flex-direction:column; gap:8px; }
+  .hfl li { display:flex; align-items:flex-start; gap:10px; font-size:15px; line-height:1.35; } .hfl li::before { content:'…'; flex:none; width:24px; height:24px; border-radius:50%; display:grid; place-items:center; font-weight:800; font-size:14px; background:var(--glass); }
+  .hfl li.ok::before { content:'✓'; background:var(--a1); color:#04210f; } .hfl li.bad::before { content:'!'; background:#ffb547; color:#2b1a00; }
+  .hfl li span { flex:1; min-width:0; } .hfl li button { flex:none; }
   #autoChip { display:flex; align-items:center; gap:10px; width:100%; max-width:340px; margin:14px auto 0; padding:10px 14px; min-height:52px; border-radius:16px; border:1px solid color-mix(in srgb,#ffb547 55%,transparent); background:color-mix(in srgb,#ffb547 12%,transparent); color:var(--txt); font:600 14px/1.25 inherit; font-family:inherit; text-align:left; }
   #autoChip { grid-column:1 / -1; } #hint.compact #autoChip, .hint.compact #autoChip { margin-top:0; }
   @media (max-height:720px) { #autoChip { min-height:48px; margin-top:0; padding:6px 12px; font-size:13px; max-width:none; } #autoChip b { font-size:13px; } }
@@ -1058,7 +1062,7 @@
       <button class="btn primary" id="licGo">Activar</button>
     </div>
     <a class="wpriv" href="privacidad.html" target="_blank" rel="noopener">Privacidad y condiciones</a>
-    <small class="wver">v2026.12.26-98</small>
+    <small class="wver">v2026.12.26-99</small>
   </div>
 </div>
 
@@ -1306,6 +1310,7 @@
 
     <h3>Manos libres · coche y moto</h3>
     <div class="group">
+      <div class="opt col" id="hfRow"><div class="lbl">Probar manos libres<small>Te hablo, me contestas «sí» y te digo qué funciona y qué falta en tu móvil</small></div><ul class="hfl" id="hfList" aria-live="polite" hidden></ul><div class="cbtns"><button class="btn primary small" id="hfBtn">Probar ahora</button></div></div>
       <div class="opt col" id="autoRow" hidden><div class="lbl">Enviar sin tocar la pantalla<small id="autoInfo"></small></div><ol class="steps" id="autoSteps" hidden><li>Pulsa <b>Abrir accesibilidad</b>, entra en «PerezApp: enviar por voz» y actívalo.</li><li>Si sale «Ajuste restringido», acéptalo y vuelve aquí. Pulsa <b>Ficha de la app</b>, luego los tres puntos de arriba y «Permitir ajustes restringidos».</li><li>Repite el paso 1. Esa opción solo aparece si antes lo has intentado.</li></ol><div class="cbtns"><button class="btn ghost small" id="autoBtn">Abrir accesibilidad</button><button class="btn ghost small" id="autoApp" hidden>Ficha de la app</button></div></div>
       <label class="opt"><div class="lbl">Órdenes por voz<small>Di «enviar», «borrar todo», «deshacer», «léelo» o «para»</small></div><span class="switch"><input type="checkbox" id="optVoiceCmd"><span></span></span></label>
       <label class="opt"><div class="lbl">Preguntar «¿Lo envío?»<small>En modo conducción te lee el mensaje y respondes «sí», «no», «léelo» o «sigue»</small></div><span class="switch"><input type="checkbox" id="optAsk"><span></span></span></label>
@@ -1361,7 +1366,7 @@
       <p>⚠️ Con el vehículo en marcha no manipules el móvil: usa la voz o el botón del casco, o detente en un lugar seguro. Respeta siempre las normas de tráfico.</p>
       <p>Consejo: menú ⋮ de Chrome → «Añadir a pantalla de inicio».</p>
       <p><a href="privacidad.html" target="_blank" rel="noopener">Privacidad y condiciones de uso</a></p>
-      <p style="opacity:.6">PerezApp v2026.12.26-98</p>
+      <p style="opacity:.6">PerezApp v2026.12.26-99</p>
     </div>
   </div>
 </div>
@@ -1369,9 +1374,9 @@
 <div class="toast" id="toast"></div>
 <div class="snack" id="snack" role="status"><span id="snackMsg"></span><button id="snackBtn">Deshacer</button></div>
 
-<script src="i18n.js?v=2026.12.26-98" defer></script>
-<script src="licencia.js?v=2026.12.26-98" defer></script>
-<script src="format.js?v=2026.12.26-98" defer></script>
+<script src="i18n.js?v=2026.12.26-99" defer></script>
+<script src="licencia.js?v=2026.12.26-99" defer></script>
+<script src="format.js?v=2026.12.26-99" defer></script>
 <script>
 // se ejecuta cuando ya se han cargado i18n.js, licencia.js y format.js (defer): la pantalla se pinta antes
 document.addEventListener('DOMContentLoaded', () => {
@@ -3443,6 +3448,31 @@ document.addEventListener('DOMContentLoaded', () => {
   const showAuto = () => { openSheet(true); setTimeout(() => $('autoRow').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' }), 450); };
   $('autoChip').onclick = showAuto; setTimeout(paintAuto, 0);
   $('autoBtn').onclick = () => { try { NAT.openAccessibility(); } catch {} };
+  // prueba guiada: voz, oído, permiso, contactos e internet, con lo que falta dicho en claro
+  let hfRun = 0;
+  async function handsFree() {
+    if (recording || busy) { toast(t('Espera un momento…')); return; }
+    const run = ++hfRun, box = $('hfList'), miss = []; box.textContent = ''; box.hidden = false; $('hfBtn').disabled = true;
+    const row = (x) => { const li = document.createElement('li'), sp = document.createElement('span'); sp.textContent = x; li.append(sp); box.append(li);
+      return (okk, msg, label, fn) => { li.className = okk ? 'ok' : 'bad'; sp.textContent = msg; if (!okk) miss.push(msg); if (label) { const b = document.createElement('button'); b.className = 'btn ghost small'; b.textContent = label; b.onclick = fn; li.append(b); } }; };
+    const cap = (p, ms, v) => Promise.race([p, new Promise((r) => setTimeout(() => r(v), ms))]);
+    try {
+      const say = t('Prueba de manos libres. Si me oyes, di sí.'), r1 = row('🔊 ' + t('Te estoy hablando…')), t0 = Date.now();
+      await cap(new Promise((r) => speakSeq([[say, ui()]], r)), 9000); const ms = Date.now() - t0;
+      const spoke = ms > 900 && (NT || (window.speechSynthesis && speechSynthesis.getVoices().length > 0));
+      r1(spoke, spoke ? t('La voz del móvil funciona. Si no la has oído, sube el volumen') : t('El móvil no puede hablar: instala o activa la voz de Google'));
+      const r2 = row('🎙️ ' + t('Te escucho: di «sí»…')); $('drive').classList.add('asking');
+      const heard = await cap(new Promise((r) => listenOnce((a) => r(a), () => r(null))), 16000, null); endAsk();
+      if (heard) { const y = heard.some((a) => ['yes', 'send'].includes(matchAsk(a))); r2(y, y ? t('Te he oído decir «sí»') : t('He oído «{0}» en vez de «sí»', heard[0])); }
+      else r2(false, SRQ ? t('No te he oído. Revisa el permiso del micrófono') : t('Este navegador no puede escuchar tu respuesta'));
+      let auto = false; try { auto = !!(NAT && NAT.canAutoSend()); } catch {}
+      row('')(auto, auto ? t('Envío sin tocar: activado') : NAT ? t('Falta el permiso para enviar sin tocar') : t('Estás en la versión web: para enviar sin tocar hace falta la app Android'), auto || !NAT ? '' : t('Activar'), showAuto);
+      const n = favs().length; row('')(n > 0, n ? t('Contactos guardados: {0}', n) : t('No tienes contactos guardados'), n ? '' : t('Añadir'), () => { openSheet(true); setTimeout(() => $('favBox').scrollIntoView({ block: 'start' }), 300); });
+      row('')(navigator.onLine, navigator.onLine ? t('Hay internet') : t('Ahora no hay internet'));
+      if (run === hfRun) speak(miss.length ? t('Hay {0} cosas por revisar. Las tienes en la pantalla.', miss.length).replace(/^(\S+) 1 cosas por revisar\. Las tienes/, '$1 una cosa por revisar. La tienes') : t('Todo funciona. Ya puedes enviar sin tocar.'), ui());
+    } finally { $('hfBtn').disabled = false; $('hfBtn').textContent = t('Repetir la prueba'); }
+  }
+  $('hfBtn').onclick = handsFree;
   $('autoApp').onclick = () => { try { NAT.openAppInfo(); } catch {} };
   document.addEventListener('visibilitychange', () => { if (!document.hidden) paintAuto(); });
   const openSheet = (o) => { $('sheetRoot').classList.toggle('open', o); if (o) { storageInfo(); paintAuto(); drawSetNav(); closeFav(); drawFavs(); } };
@@ -3593,7 +3623,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   function getWorker() {
     if (worker) return worker;
-    worker = new Worker('worker.js?v=2026.12.26-98', { type: 'module' });
+    worker = new Worker('worker.js?v=2026.12.26-99', { type: 'module' });
     worker.onerror = () => { if (busy && !recording) { busy = false; setMic('idle'); bar.style.display = 'none'; setStatus('El modelo del móvil ha fallado. Prueba otra vez o usa la nube.', true); } };
     worker.onmessage = ({ data }) => {
       if (model() === 'groq' && !offlinePrep && data.kind !== 'tr' && /progress|ready|status/.test(data.type)) { bar.style.display = 'none'; return; }
