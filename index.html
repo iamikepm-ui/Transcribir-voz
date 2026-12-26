@@ -1062,7 +1062,7 @@
       <button class="btn primary" id="licGo">Activar</button>
     </div>
     <a class="wpriv" href="privacidad.html" target="_blank" rel="noopener">Privacidad y condiciones</a>
-    <small class="wver">v2026.12.26-99</small>
+    <small class="wver">v2026.12.26-100</small>
   </div>
 </div>
 
@@ -1366,7 +1366,7 @@
       <p>⚠️ Con el vehículo en marcha no manipules el móvil: usa la voz o el botón del casco, o detente en un lugar seguro. Respeta siempre las normas de tráfico.</p>
       <p>Consejo: menú ⋮ de Chrome → «Añadir a pantalla de inicio».</p>
       <p><a href="privacidad.html" target="_blank" rel="noopener">Privacidad y condiciones de uso</a></p>
-      <p style="opacity:.6">PerezApp v2026.12.26-99</p>
+      <p style="opacity:.6">PerezApp v2026.12.26-100</p>
     </div>
   </div>
 </div>
@@ -1374,9 +1374,9 @@
 <div class="toast" id="toast"></div>
 <div class="snack" id="snack" role="status"><span id="snackMsg"></span><button id="snackBtn">Deshacer</button></div>
 
-<script src="i18n.js?v=2026.12.26-99" defer></script>
-<script src="licencia.js?v=2026.12.26-99" defer></script>
-<script src="format.js?v=2026.12.26-99" defer></script>
+<script src="i18n.js?v=2026.12.26-100" defer></script>
+<script src="licencia.js?v=2026.12.26-100" defer></script>
+<script src="format.js?v=2026.12.26-100" defer></script>
 <script>
 // se ejecuta cuando ya se han cargado i18n.js, licencia.js y format.js (defer): la pantalla se pinta antes
 document.addEventListener('DOMContentLoaded', () => {
@@ -2650,7 +2650,7 @@ document.addEventListener('DOMContentLoaded', () => {
     $('drive').classList.add('asking'); setStatus('🗣️ ' + q); askUi(q, YESNO(), cb);
     speakSeq([[q, ui()]], () => { if ($('drive').classList.contains('asking')) listenOnce(cb, () => setStatus('')); });
   }
-  function askMore() { askShort(t('¿Otro mensaje?'), handleMore); }
+  function askMore() { askShort(t('¿Otro mensaje?'), handleMore); quiet = 9; }
   function handleMore(alts) {
     endAsk(); setStatus('');
     for (const a of alts) {   // «Dile a Jordi que…», «Mensaje para Marta», «Sí, a Jordi»
@@ -2824,7 +2824,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // la misma pregunta, en pantalla: botones grandes que valen igual que contestar con la voz
   let askCb = null;
   function askUi(q, opts, cb) {
-    askList = opts.length > 2;   // se pregunta entre varias personas
+    quiet = 0; askList = opts.length > 2;   // se pregunta entre varias personas
     askCb = cb; $('askQ').textContent = q; const box = $('askBtns'); box.textContent = '';
     for (const [label, val, cls] of opts) { const b = document.createElement('button'); b.textContent = label; if (cls) b.className = cls;
       b.onclick = () => { const f = askCb; shush(); endAsk(); if (f) f([val]); }; box.append(b); }
@@ -2893,6 +2893,15 @@ document.addEventListener('DOMContentLoaded', () => {
     const q = ' ' + plain(lastSaid), a = plain(alts[0] || '');
     return !!a && Date.now() - lisAt < 1800 && q.endsWith(' ' + a);
   }
+  // conduciendo puedes no contestar a la primera (una rotonda, ruido…): repite la pregunta corta dos veces y, si no, lo dice
+  let quiet = 0;   // veces que se ha quedado sin respuesta; 9 = no insistir
+  function askAgain(got1, none) {
+    if (!driving() || !askCb || quiet > 2 || recording || document.hidden || !$('drive').classList.contains('asking')) return false;
+    const cb = askCb;
+    if (++quiet > 2) { quiet = 9; $('drive').classList.remove('asking'); none && none(); speak(t('No te oigo. Lo dejo sin enviar y el mensaje se queda aquí.'), ui()); return true; }
+    speakSeq([[$('askQ').textContent, ui()]], () => { if (askCb === cb && !asking && $('drive').classList.contains('asking')) listenOnce(got1, none); });
+    return true;
+  }
   function listenOnce(got1, none, ear) {
     if (!SRQ || recording) { $('drive').classList.remove('asking'); none && none(); return; }
     stopWake(); const C = ear || (earBad > 1 && earOk() ? EarCloud : SRQ), r = new C(); asking = r;
@@ -2909,7 +2918,9 @@ document.addEventListener('DOMContentLoaded', () => {
     };
     r.onerror = (e) => { err = (e && e.error) || 'error'; };
     r.onend = () => { clearTimeout(to); $('askBar').classList.remove('listen'); if (asking === r) asking = null;
-      if (!got && C !== EarCloud && err && err !== 'aborted' && (NSR || err !== 'no-speech') && earOk() && $('drive').classList.contains('asking')) { earBad++; listenOnce(got1, none, EarCloud); return; } if (!got) { $('drive').classList.remove('asking'); none && none(); } };
+      if (!got && C !== EarCloud && err && err !== 'aborted' && (NSR || err !== 'no-speech') && earOk() && $('drive').classList.contains('asking')) { earBad++; listenOnce(got1, none, EarCloud); return; }
+      if (!got && askAgain(got1, none)) return;
+      if (!got) { $('drive').classList.remove('asking'); none && none(); } };
     const go = () => { if (asking !== r) { clearTimeout(to); return; } lisAt = Date.now(); try { r.start(); $('askQ').dataset.l = '🎙️ ' + t('Te escucho…'); $('askBar').classList.add('listen'); if (navigator.vibrate) navigator.vibrate(30); } catch { $('drive').classList.remove('asking'); } };
     if (NSR && C !== EarCloud && warm) { dropMic(); setTimeout(go, 250); } else go();   // Android deja en silencio al reconocedor si la app aún tiene el micro abierto
   }
@@ -2938,7 +2949,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (k === 'clear' || k === 'undo') { runCmd(k); return; }
     if (k === 'stop' || k === 'no') { speak(t('Vale, no lo envío.'), ui()); setStatus('Vale, no lo envío. Pulsa WhatsApp o di «enviar» cuando quieras.'); return; }
     if (whoQ && askTries < 2) { askTries++; askWho(t('No te he entendido.'), null, 'wa', true); return; }
-    if (++askTries < 2) { $('drive').classList.add('asking'); askUi(t('¿Lo envío?'), YESNO(), handleAnswer); speakSeq([[t('No te he entendido. ¿Lo envío?'), ui()]], listenAnswer); return; }
+    if (++askTries < (driving() ? 3 : 2)) { $('drive').classList.add('asking'); askUi(t('¿Lo envío?'), YESNO(), handleAnswer); speakSeq([[t('No te he entendido. ¿Lo envío?'), ui()]], listenAnswer); return; }
     speak(t('No te he entendido.'), ui()); setStatus('Pulsa WhatsApp o di «enviar» cuando quieras.');
   }
 
@@ -3623,7 +3634,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   function getWorker() {
     if (worker) return worker;
-    worker = new Worker('worker.js?v=2026.12.26-99', { type: 'module' });
+    worker = new Worker('worker.js?v=2026.12.26-100', { type: 'module' });
     worker.onerror = () => { if (busy && !recording) { busy = false; setMic('idle'); bar.style.display = 'none'; setStatus('El modelo del móvil ha fallado. Prueba otra vez o usa la nube.', true); } };
     worker.onmessage = ({ data }) => {
       if (model() === 'groq' && !offlinePrep && data.kind !== 'tr' && /progress|ready|status/.test(data.type)) { bar.style.display = 'none'; return; }
@@ -3909,7 +3920,7 @@ document.addEventListener('DOMContentLoaded', () => {
     replyAny = false;
     $('drive').classList.add('asking'); setStatus('🗣️ ' + t('Di «sí», «no», «otra vez» o directamente tu respuesta'));
     askUi(t('¿Quieres responder?'), [['↩️ ' + t('Responder'), 'sí', 'yes'], ['🔁 ' + t('Otra vez'), 'otra vez', ''], ...phrases().slice(0, 2).map((f) => ['⚡ ' + f, '\u0001' + f, 'qr']), ['✕ ' + t('No'), 'no', 'no']], replyAns);
-    listenOnce(replyAns, () => setStatus('Pulsa el micro cuando quieras responder.'));
+    quiet = 9; listenOnce(replyAns, () => setStatus('Pulsa el micro cuando quieras responder.'));
   }
   // «dile que llego en diez minutos»: la respuesta va directa, sin pasar por «sí» y volver a dictar
   const REPLYPRE = /^(?:s[ií],?\s+)?(?:resp[oó]ndele|responde|cont[eé]stale|contesta|dile|dígale|respon-li|respon|contesta-li|digues-li|reply|answer|tell (?:him|her|them)|r[eé]ponds(?:-lui)?|dis-lui|rispondi(?:gli)?|digli|antworte|sag (?:ihm|ihr)|responde-lhe|diz-lhe)\s*:?\s+(?:que\s+|that\s+|qu'\s*|dass\s+|che\s+)?(.{2,})$/i;
