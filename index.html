@@ -1058,7 +1058,7 @@
       <button class="btn primary" id="licGo">Activar</button>
     </div>
     <a class="wpriv" href="privacidad.html" target="_blank" rel="noopener">Privacidad y condiciones</a>
-    <small class="wver">v2026.12.25-96</small>
+    <small class="wver">v2026.12.26-97</small>
   </div>
 </div>
 
@@ -1361,7 +1361,7 @@
       <p>⚠️ Con el vehículo en marcha no manipules el móvil: usa la voz o el botón del casco, o detente en un lugar seguro. Respeta siempre las normas de tráfico.</p>
       <p>Consejo: menú ⋮ de Chrome → «Añadir a pantalla de inicio».</p>
       <p><a href="privacidad.html" target="_blank" rel="noopener">Privacidad y condiciones de uso</a></p>
-      <p style="opacity:.6">PerezApp v2026.12.25-96</p>
+      <p style="opacity:.6">PerezApp v2026.12.26-97</p>
     </div>
   </div>
 </div>
@@ -1369,9 +1369,9 @@
 <div class="toast" id="toast"></div>
 <div class="snack" id="snack" role="status"><span id="snackMsg"></span><button id="snackBtn">Deshacer</button></div>
 
-<script src="i18n.js?v=2026.12.25-96" defer></script>
-<script src="licencia.js?v=2026.12.25-96" defer></script>
-<script src="format.js?v=2026.12.25-96" defer></script>
+<script src="i18n.js?v=2026.12.26-97" defer></script>
+<script src="licencia.js?v=2026.12.26-97" defer></script>
+<script src="format.js?v=2026.12.26-97" defer></script>
 <script>
 // se ejecuta cuando ya se han cargado i18n.js, licencia.js y format.js (defer): la pantalla se pinta antes
 document.addEventListener('DOMContentLoaded', () => {
@@ -1993,15 +1993,26 @@ document.addEventListener('DOMContentLoaded', () => {
   window.__pzTTS = { end(id) { const f = ntCb[id]; delete ntCb[id]; ntLeft = Math.max(0, ntLeft - 1); f && f(); } };
   const talking = () => ntLeft > 0 || !!(window.speechSynthesis && speechSynthesis.speaking);
   const shush = () => { speakGen++; if (NT) { try { NT.ttsStop(); } catch {} ntCb = {}; ntLeft = 0; } if ('speechSynthesis' in window) speechSynthesis.cancel(); };
+  // lo que se oye no es lo que se escribe: ni «https dos puntos barra barra…», ni nombres de emojis, ni un móvil leído como «seiscientos doce millones»
+  function sayable(x) {
+    const v = String(x || '')
+      .replace(/https?:\/\/(?:www\.)?([^\s/?#]+)\S*/gi, (m, h) => /^(?:maps\.google\.|maps\.app\.goo\.gl|goo\.gl)|google\.[a-z.]+\/maps/i.test(m.replace(/^https?:\/\/(?:www\.)?/i, '')) ? t('enlace con tu ubicación') : t('enlace de {0}', h))
+      .replace(/(?:\p{Extended_Pictographic}|\p{Regional_Indicator}|[\u{1F3FB}-\u{1F3FF}\u200D\uFE0F\u20E3])+/gu, ' ')
+      .replace(/(^|[\s(])[*_~]+(?=\S)|(\S)[*_~]+(?=[\s).,;:!?]|$)/g, '$1$2')
+      .replace(/(^|[^\d.,])(\+\d{2} ?)?([6789]\d{2}) ?(\d{3}) ?(\d{3})(?![\d.,]?\d)/g, (m, a, c, x1, x2, x3) => a + (c ? c.trim() + ', ' : '') + [x1, x2, x3].join(', '))
+      .replace(/([^\s.,;:!?…])[ \t]*\n+/g, '$1. ').replace(/\s+/g, ' ').replace(/ ([.,;:!?])/g, '$1').trim();
+    return /[\p{L}\p{N}]/u.test(v) ? v : x ? t('solo emojis') : '';
+  }
+  let lastSaid = '', echoN = 0;
   function speakSeq(parts, done) {
-    parts = parts.filter((x) => x[0]);
+    parts = parts.filter((x) => x[0]).map(([a, b]) => [sayable(a), b]); lastSaid = parts.length ? parts[parts.length - 1][0] : ''; echoN = 0;
     if ((!NT && !('speechSynthesis' in window)) || !parts.length) { done && done(); return; }
     shush(); stopWake();
     const gen = speakGen; let left = parts.length, fired = false;
     const fin = () => { if (!fired && gen === speakGen) { fired = true; clearTimeout(guard); done && done(); } };
-    const guard = done ? setTimeout(fin, 2500 + parts.reduce((n, x) => n + x[0].length, 0) * 85) : 0;   // por si el móvil no avisa al terminar
+    const guard = done ? setTimeout(fin, 2500 + parts.reduce((n, x) => n + x[0].length + (x[0].match(/\d/g) || []).length * 5, 0) * 85) : 0;   // por si el móvil no avisa al terminar
     if (NT) {
-      parts.forEach(([say, inLang], i) => { const id = gen + '_' + i; ntLeft++; ntCb[id] = () => { if (--left === 0) fin(); }; NT.ttsSpeak(say, (LANGS[inLang || lang] || LANGS.es).sr, id); });
+      parts.forEach(([say, inLang], i) => { const id = gen + '_' + i; ntLeft++; ntCb[id] = () => { if (--left === 0) setTimeout(fin, 250); }; NT.ttsSpeak(say, (LANGS[inLang || lang] || LANGS.es).sr, id); });
       return;
     }
     for (const [say, inLang] of parts) {
@@ -2716,7 +2727,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const n = normCmd(a), name = matchSendTo(a) || n.replace(/^(?:s[ií]|yes|oui|ja|sim|vale|ok|pues)\s+/, '');
       let r = findFavs(name); const sc = favScore; if (only) r = r.filter((f) => only.some((o) => o.t === f.t));
       if (!r.length && !only && (LASTREF.test(n) || REPLY.test(n)) && lastTo()) r = [lastTo()];
-      if (r.length === 1) { endAsk(); if (toOnly) setRecipient(r); else if (sc && sc < 75 && !only) confirmTo(r[0], via); else deliver(r[0], via); return; }
+      if (r.length === 1) { endAsk(); if (toOnly) setRecipient(r); else if ((sc && sc < 75 && !only) || echoName) confirmTo(r[0], via); else deliver(r[0], via); return; }
       if (r.length > 1) { endAsk(); askWho('', r, via, true, toOnly); return; }
       if (!toOnly && PICK.test(n)) { endAsk(); deliver(null, via, true); return; }
       k = k || matchAsk(a);
@@ -2805,6 +2816,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // la misma pregunta, en pantalla: botones grandes que valen igual que contestar con la voz
   let askCb = null;
   function askUi(q, opts, cb) {
+    askList = opts.length > 2;   // se pregunta entre varias personas
     askCb = cb; $('askQ').textContent = q; const box = $('askBtns'); box.textContent = '';
     for (const [label, val, cls] of opts) { const b = document.createElement('button'); b.textContent = label; if (cls) b.className = cls;
       b.onclick = () => { const f = askCb; shush(); endAsk(); if (f) f([val]); }; box.append(b); }
@@ -2867,17 +2879,30 @@ document.addEventListener('DOMContentLoaded', () => {
     try { const r = await fetch('https://api.groq.com/openai/v1/audio/transcriptions', { method: 'POST', signal: ctl.signal, headers: { Authorization: 'Bearer ' + store.get('groqKey', '') }, body: fd }); if (!r.ok) throw new Error(r.status); return String((await r.json()).text || ''); }
     finally { clearTimeout(to); }
   }
+  // con cascos Bluetooth la voz llega con retraso y el micro puede oír el final de la pregunta («…a Marta?»): eso no es tu respuesta
+  let lisAt = 0, askList = false, echoName = false;
+  function isEcho(alts) {
+    const q = ' ' + plain(lastSaid), a = plain(alts[0] || '');
+    return !!a && Date.now() - lisAt < 1800 && q.endsWith(' ' + a);
+  }
   function listenOnce(got1, none, ear) {
     if (!SRQ || recording) { $('drive').classList.remove('asking'); none && none(); return; }
     stopWake(); const C = ear || (earBad > 1 && earOk() ? EarCloud : SRQ), r = new C(); asking = r;
     r.lang = (LANGS[ui()] || LANGS[lang]).sr; r.interimResults = false; r.continuous = false; r.maxAlternatives = 4;
     let got = false, err = '';
     const to = setTimeout(() => { try { r.stop(); } catch {} }, 7000);
-    r.onresult = (e) => { got = true; if (C !== EarCloud) earBad = 0; const res = e.results[0]; got1([...Array(res.length)].map((_, i) => res[i].transcript)); };
+    r.onresult = (e) => {
+      if (got) return; got = true; if (C !== EarCloud) earBad = 0; const res = e.results[0], al = [...Array(res.length)].map((_, i) => res[i].transcript); echoName = false;
+      if (isEcho(al)) {
+        if (askList && findFavs(al[0]).length === 1) echoName = true;   // «¿Marta o Jordi?» → «Jordi»: puede ser tu respuesta, así que se confirma
+        else if (echoN++ < 2) { clearTimeout(to); r.onend = r.onerror = null; try { r.abort ? r.abort() : r.stop(); } catch {} if (asking === r) asking = null; setTimeout(() => { if ($('drive').classList.contains('asking') && !asking) listenOnce(got1, none, ear); }, 300); return; }
+      }
+      got1(al);
+    };
     r.onerror = (e) => { err = (e && e.error) || 'error'; };
     r.onend = () => { clearTimeout(to); $('askBar').classList.remove('listen'); if (asking === r) asking = null;
       if (!got && C !== EarCloud && err && err !== 'aborted' && (NSR || err !== 'no-speech') && earOk() && $('drive').classList.contains('asking')) { earBad++; listenOnce(got1, none, EarCloud); return; } if (!got) { $('drive').classList.remove('asking'); none && none(); } };
-    const go = () => { if (asking !== r) { clearTimeout(to); return; } try { r.start(); $('askQ').dataset.l = '🎙️ ' + t('Te escucho…'); $('askBar').classList.add('listen'); if (navigator.vibrate) navigator.vibrate(30); } catch { $('drive').classList.remove('asking'); } };
+    const go = () => { if (asking !== r) { clearTimeout(to); return; } lisAt = Date.now(); try { r.start(); $('askQ').dataset.l = '🎙️ ' + t('Te escucho…'); $('askBar').classList.add('listen'); if (navigator.vibrate) navigator.vibrate(30); } catch { $('drive').classList.remove('asking'); } };
     if (NSR && C !== EarCloud && warm) { dropMic(); setTimeout(go, 250); } else go();   // Android deja en silencio al reconocedor si la app aún tiene el micro abierto
   }
   function handleAnswer(alts) {
@@ -2892,7 +2917,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const name = matchSendTo(a) || (m && m[1]) || (whoQ && !matchAsk(a) ? n : '');
       let r = name ? findFavs(name) : []; const sc = favScore;
       if (!r.length && (LASTREF.test(n) || REPLY.test(n)) && lastTo()) r = [lastTo()];
-      if (r.length === 1) { endAsk(); if (sc && sc < 75) confirmTo(r[0], 'wa'); else { sendWho = r[0]; doSend(); } return; }
+      if (r.length === 1) { endAsk(); if ((sc && sc < 75) || echoName) confirmTo(r[0], 'wa'); else { sendWho = r[0]; doSend(); } return; }
       if (r.length > 1) { endAsk(); askWho('', r, 'wa', true); return; }
       if (PICK.test(n)) { endAsk(); deliver(null, 'wa', true); return; }
     }
@@ -3565,7 +3590,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   function getWorker() {
     if (worker) return worker;
-    worker = new Worker('worker.js?v=2026.12.25-96', { type: 'module' });
+    worker = new Worker('worker.js?v=2026.12.26-97', { type: 'module' });
     worker.onerror = () => { if (busy && !recording) { busy = false; setMic('idle'); bar.style.display = 'none'; setStatus('El modelo del móvil ha fallado. Prueba otra vez o usa la nube.', true); } };
     worker.onmessage = ({ data }) => {
       if (model() === 'groq' && !offlinePrep && data.kind !== 'tr' && /progress|ready|status/.test(data.type)) { bar.style.display = 'none'; return; }
