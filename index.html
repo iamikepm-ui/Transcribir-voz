@@ -1068,7 +1068,7 @@
       <button class="btn primary" id="licGo">Activar</button>
     </div>
     <a class="wpriv" href="privacidad.html" target="_blank" rel="noopener">Privacidad y condiciones</a>
-    <small class="wver">v2026.12.28-108</small>
+    <small class="wver">v2026.12.28-109</small>
   </div>
 </div>
 
@@ -1397,7 +1397,7 @@
       <p>⚠️ Con el vehículo en marcha no manipules el móvil: usa la voz o el botón del casco, o detente en un lugar seguro. Respeta siempre las normas de tráfico.</p>
       <p>Consejo: menú ⋮ de Chrome → «Añadir a pantalla de inicio».</p>
       <p><a href="privacidad.html" target="_blank" rel="noopener">Privacidad y condiciones de uso</a></p>
-      <p style="opacity:.6">PerezApp v2026.12.28-108</p>
+      <p style="opacity:.6">PerezApp v2026.12.28-109</p>
     </div>
   </div>
 </div>
@@ -1405,9 +1405,9 @@
 <div class="toast" id="toast"></div>
 <div class="snack" id="snack" role="status"><span id="snackMsg"></span><button id="snackBtn">Deshacer</button></div>
 
-<script src="i18n.js?v=2026.12.28-108" defer></script>
-<script src="licencia.js?v=2026.12.28-108" defer></script>
-<script src="format.js?v=2026.12.28-108" defer></script>
+<script src="i18n.js?v=2026.12.28-109" defer></script>
+<script src="licencia.js?v=2026.12.28-109" defer></script>
+<script src="format.js?v=2026.12.28-109" defer></script>
 <script>
 // se ejecuta cuando ya se han cargado i18n.js, licencia.js y format.js (defer): la pantalla se pinta antes
 document.addEventListener('DOMContentLoaded', () => {
@@ -1894,8 +1894,8 @@ document.addEventListener('DOMContentLoaded', () => {
   function stamp() { $('btime').textContent = new Date().toLocaleTimeString(I.locale(), { hour: '2-digit', minute: '2-digit' }); }
   function markSent(sent) { $('bubble').classList.add('sent'); if (sent !== false) noteSent(); }
   // al volver de WhatsApp (o Telegram, SMS…) la pantalla queda lista para el siguiente mensaje; «Recuperar» por si no llegaste a enviarlo
-  var sentMark = null, hiddenAt = 0;
-  function noteSent() { if (!text.value.trim()) return; if (!sentMark || sentMark.v !== text.value) bumpStat('m', 1); sentMark = { v: text.value, who: toWho }; }
+  var sentMark = null, hiddenAt = 0, sentAt = 0;
+  function noteSent() { if (!text.value.trim()) return; if (!sentMark || sentMark.v !== text.value) bumpStat('m', 1); sentMark = { v: text.value, who: toWho }; sentAt = Date.now(); }
   function freshAfterSend() {
     const prev = sentMark; sentMark = null;
     if (!prev || !on('optFresh') || recording || busy || text.value !== prev.v) return false;
@@ -1903,7 +1903,7 @@ document.addEventListener('DOMContentLoaded', () => {
     snack('✓ ' + t('Listo para el siguiente mensaje'), 'Recuperar', () => { setText(prev.v, false); toWho = prev.who; refresh(); }, 6000);
     return true;
   }
-  document.addEventListener('visibilitychange', () => { if (document.hidden) hiddenAt = Date.now(); else { if (sentMark && Date.now() - hiddenAt > 1200) { freshAfterSend(); if (nextSaid && !canAuto() && !sendQueue.length) setTimeout(runNext, 900); } if (trial) { if (!trialLeft()) endTrial(); else { paintTrial(); trialSync(); } } } });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) hiddenAt = Date.now(); else { if (sentMark && Date.now() - hiddenAt > 1200) { freshAfterSend(); if (waiting() && !canAuto() && !sendQueue.length) setTimeout(runNext, 900); } if (trial) { if (!trialLeft()) endTrial(); else { paintTrial(); trialSync(); } } } });
   // estadísticas: mensajes enviados y palabras dictadas
   function bumpStat(k, n) { const st = store.get('stats', { m: 0, w: 0 }); st[k] = (st[k] || 0) + n; store.set('stats', st); paintStats(); }
   function paintStats() {
@@ -2427,11 +2427,13 @@ document.addEventListener('DOMContentLoaded', () => {
     const a = matchRecipient(m[1]), b = a && a.f && matchRecipient(m[3]); if (!b || !b.f || people(a.f).some((f) => f.t === b.f.t)) return null;
     return [m[1].replace(/[.,;]$/, '') + (/[!?]$/.test(m[1]) ? '' : '.'), m[3]];
   }
+  const waiting = () => !!nextSaid || (audioQueue.length > 0 && navigator.onLine);   // queda otro mensaje: dicho en la misma frase o dictado sin cobertura
   function runNext() {
+    if (!nextSaid && waiting() && !recording && !busy) { if (driving() && !sameDraft(audioQueue[0])) { if (text.value.trim()) saveHist(); setText(''); toWho = null; toHold = false; refresh(); } flushAudio(); return; }
     if (!nextSaid || recording || busy) return; const x = nextSaid; nextSaid = '';
     if (text.value.trim()) saveHist(); setText(''); toWho = null; toHold = false; finishChunk(x, true); afterDictation(text.value.trim());
   }
-  function laterNext() { if (!nextSaid) return; const end = Date.now() + 9000, go = () => { if (talking() && Date.now() < end) setTimeout(go, 200); else runNext(); }; setTimeout(go, 500); }   // cuando termine de hablar
+  function laterNext() { if (!waiting()) return; const end = Date.now() + 9000, go = () => { if (talking() && Date.now() < end) setTimeout(go, 200); else runNext(); }; setTimeout(go, 500); }   // cuando termine de hablar
   var noteJust = false;
   const NOTE = /^(?:ap[uú]nta(?:me|lo)?|an[oó]ta(?:me|lo)?|toma nota|recu[eé]rdame|apunta'm|anota'm|recorda'm|make a note|take a note|note to self|remind me|note|rappelle-moi|prends note|annota|appunta|ricordami|notiere|notiz|erinnere mich|aponta|lembra-me)(?:\s+(?:que|de que|de|that|to|di|che|dass|an))?\s*[,:]?\s+(.{3,})$/iu;
   function finishChunk(raw, fromAI) { let s = raw.trim(); if (!s) return;
@@ -2898,7 +2900,7 @@ document.addEventListener('DOMContentLoaded', () => {
     setStatus((okSent ? '✓ ' : '') + m, !okSent); if (!okSent) sendQueue = [];
     if (!okSent || !sendQueue.length) speak(m, ui());
     if (!okSent) { sentMark = null; const o = outLast; if (o && !recording && (!text.value.trim() || text.value === o.v)) { setText(o.v, false); toWho = o.f || toWho; refresh(); $('bubble').classList.remove('sent'); } }   // no ha salido: el mensaje no se borra
-    if (okSent && nextSaid && !sendQueue.length) whenBack(runNext, 60000);
+    if (okSent && waiting() && !sendQueue.length) whenBack(runNext, 60000);
     else if (okSent ? driving() && on('optMore') && !on('optWake') && !sendQueue.length : driving() || on('optAskAlways')) whenBack(okSent ? askMore : askRetry, okSent ? 15000 : 180000);
   };
   // al volver de WhatsApp, sin tocar: «¿Otro mensaje?», o «¿Lo intento otra vez?» si no ha salido
@@ -3174,7 +3176,7 @@ document.addEventListener('DOMContentLoaded', () => {
   function askAgain(got1, none) {
     if (!driving() || !askCb || quiet > 2 || recording || document.hidden || !$('drive').classList.contains('asking')) return false;
     const cb = askCb;
-    if (++quiet > 2) { quiet = 9; $('drive').classList.remove('asking'); none && none(); speak(t('No te oigo. Lo dejo sin enviar y el mensaje se queda aquí.'), ui()); if (nextSaid) snack('Falta el otro mensaje', 'Seguir', runNext, 60000); return true; }
+    if (++quiet > 2) { quiet = 9; $('drive').classList.remove('asking'); none && none(); speak(t('No te oigo. Lo dejo sin enviar y el mensaje se queda aquí.'), ui()); if (waiting()) snack('Falta el otro mensaje', 'Seguir', runNext, 60000); return true; }
     speakSeq([[$('askQ').textContent, ui()]], () => { if (askCb === cb && !asking && $('drive').classList.contains('asking')) listenOnce(got1, none); });
     return true;
   }
@@ -3963,7 +3965,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   function getWorker() {
     if (worker) return worker;
-    worker = new Worker('worker.js?v=2026.12.28-108', { type: 'module' });
+    worker = new Worker('worker.js?v=2026.12.28-109', { type: 'module' });
     worker.onerror = () => { if (busy && !recording) { busy = false; setMic('idle'); bar.style.display = 'none'; setStatus('El modelo del móvil ha fallado. Prueba otra vez o usa la nube.', true); } };
     worker.onmessage = ({ data }) => {
       if (model() === 'groq' && !offlinePrep && data.kind !== 'tr' && /progress|ready|status/.test(data.type)) { bar.style.display = 'none'; return; }
@@ -3999,21 +4001,30 @@ document.addEventListener('DOMContentLoaded', () => {
     try { const rq = indexedDB.open('perezapp', 1); rq.onupgradeneeded = () => rq.result.createObjectStore('audio', { keyPath: 'id', autoIncrement: true }); rq.onsuccess = () => ok(rq.result); rq.onerror = () => no(rq.error); } catch (e) { no(e); }
   })); })();
   async function qPut(it) {
-    try { const db = await qdb(); it.id = await new Promise((ok, no) => { const tx = db.transaction('audio', 'readwrite'), rq = tx.objectStore('audio').add({ blob: it.blob, mime: it.mime, ts: Date.now() }); rq.onsuccess = () => ok(rq.result); tx.onerror = () => no(tx.error); }); if (it.gone) qDel(it.id); } catch {}
+    try { const db = await qdb(); it.id = await new Promise((ok, no) => { const tx = db.transaction('audio', 'readwrite'), rq = tx.objectStore('audio').add({ blob: it.blob, mime: it.mime, ts: it.ts, base: it.base, imp: it.imp }); rq.onsuccess = () => ok(rq.result); tx.onerror = () => no(tx.error); }); if (it.gone) qDel(it.id); } catch {}
   }
   async function qDel(id) { if (id == null) return; try { (await qdb()).transaction('audio', 'readwrite').objectStore('audio').delete(id); } catch {} }
   async function qAll() { try { const db = await qdb(); return await new Promise((ok) => { const rq = db.transaction('audio').objectStore('audio').getAll(); rq.onsuccess = () => ok(rq.result || []); rq.onerror = () => ok([]); }); } catch { return []; } }
   function queueAudio(blob, mime, done, tries, msg) {
-    const it = { blob, mime, tries: tries || 0, imp: importMode }; audioQueue.push(it); qPut(it);   // imp: audio recibido, no dictado tuyo
+    const f = flushing && flushIt, it = { blob, mime, tries: tries || 0, imp: importMode, base: f ? f.base : text.value, ts: f ? f.ts : Date.now() };   // imp: audio recibido, no dictado tuyo
+    if (f) audioQueue.unshift(it); else audioQueue.push(it); qPut(it);   // un reintento que falla vuelve a su sitio: los mensajes no cambian de orden
     while (audioQueue.length > 10) { const old = audioQueue.shift(); old.gone = true; qDel(old.id); }   // como mucho 10
     const net = !navigator.onLine;
     done(msg ? t(msg) : !net ? 'No llego al servidor: guardo lo que has dicho y lo reintento solo.' : '📶 Sin cobertura: guardo lo que has dicho y lo escribo en cuanto vuelva la señal.');
     if (driving() && !flushing) speak(t(net ? 'Sin cobertura. Lo escribo cuando vuelva la señal.' : 'No llego al servidor. Lo guardo y lo reintento solo.'), ui());   // en los reintentos no se repite
   }
-  let flushing = false, flushWait = 0, flushAt = 0;   // si el servidor sigue sin responder, cada vez espera más (hasta 2 minutos)
+  // ¿es continuación de lo que hay escrito? Si no, es otro mensaje y espera su turno: nunca se junta con el de otra persona
+  const sameDraft = (it) => !!(it.base || '').trim() && it.base.trim() === text.value.trim();
+  function holdAudio(it) {
+    if (nextSaid || sendQueue.length || $('drive').classList.contains('asking') || talking()) return true;
+    if (!driving() || !text.value.trim() || sameDraft(it)) return false;
+    if ($('bubble').classList.contains('sent') && !document.hidden && Date.now() - sentAt > 8000) { setText(''); toWho = null; refresh(); return false; }   // el anterior ya salió
+    return true;
+  }
+  let flushIt = null, flushing = false, flushWait = 0, flushAt = 0;   // si el servidor sigue sin responder, cada vez espera más (hasta 2 minutos)
   function flushAudio() {
-    if (!audioQueue.length || !navigator.onLine || busy || recording || Date.now() < flushAt) return;
-    const it = audioQueue.shift(), { blob, mime } = it; it.gone = true; qDel(it.id);   // si vuelve a fallar, se guarda otra vez
+    if (!audioQueue.length || !navigator.onLine || busy || recording || Date.now() < flushAt || holdAudio(audioQueue[0])) return;
+    const it = flushIt = audioQueue.shift(), { blob, mime } = it; it.gone = true; qDel(it.id);   // si vuelve a fallar, se guarda otra vez
     busy = true; setMic('busy'); importMode = !!it.imp; toast('📶 Ha vuelto la cobertura: escribiendo tu mensaje…', 3000);
     flushing = true; const left = audioQueue.length;
     Promise.resolve(cloudTranscribe(blob, mime, it.tries)).finally(() => { flushing = false; if (audioQueue.length > left) { flushWait = Math.min(120000, Math.max(15000, flushWait * 2)); flushAt = Date.now() + flushWait; } else { flushWait = 0; setTimeout(flushAudio, 800); } });
@@ -4021,13 +4032,13 @@ document.addEventListener('DOMContentLoaded', () => {
   addEventListener('online', () => { flushAt = flushWait = 0; setTimeout(flushAudio, 1500); });
   addEventListener('offline', () => toast('Sin cobertura. Se usará el modo del móvil si lo tienes preparado.', 3500));
   addEventListener('online', () => toast('Cobertura recuperada.', 1800));
-  setInterval(flushAudio, 15000);   // por si el móvil no avisa al recuperar la señal
+  setInterval(flushAudio, 5000);   // por si el móvil no avisa al recuperar la señal, o esperaba a que contestaras
   // al abrir la app: recupera lo que quedó guardado sin cobertura (de hasta 7 días)
   setTimeout(async () => {
-    const items = await qAll(), now = Date.now();
+    const items = (await qAll()).sort((a, b) => (a.ts || 0) - (b.ts || 0)), now = Date.now();
     for (const x of items) {
       if (now - (x.ts || 0) > 7 * 86400000 || !hasKey()) { if (now - (x.ts || 0) > 7 * 86400000) qDel(x.id); continue; }
-      if (!audioQueue.some((q) => q.id === x.id)) audioQueue.push({ blob: x.blob, mime: x.mime, id: x.id });
+      if (!audioQueue.some((q) => q.id === x.id)) audioQueue.push({ blob: x.blob, mime: x.mime, id: x.id, ts: x.ts, imp: x.imp });
     }
     if (audioQueue.length) { setStatus('📶 Sin cobertura: guardo lo que has dicho y lo escribo en cuanto vuelva la señal.'); setTimeout(flushAudio, 1200); }
   }, 2500);
@@ -4085,6 +4096,9 @@ document.addEventListener('DOMContentLoaded', () => {
     if (diag.take && curTake && curTake.t0) { diag.take.ms = Date.now() - curTake.t0; diag.take.words = (heard.match(/\S+/g) || []).length; }
     if (!heard) { setStatus('No se ha oído nada. Prueba otra vez.', true); return; }
     detectFrom(heard);
+    if (flushing && text.value.trim() && on('optVoiceCmd') && !sameDraft(flushIt)) {   // parado: si va para alguien, es otro mensaje
+      const m = matchRecipient(heard); if (m && m.f) { nextSaid = heard; setStatus('Falta el otro mensaje'); snack('Falta el otro mensaje', 'Seguir', runNext, 60000); return; }
+    }
     const { text: said, cmd } = splitCommand(heard);
     if (cmd === 'send') pendingSend = true;
     if (said) {
