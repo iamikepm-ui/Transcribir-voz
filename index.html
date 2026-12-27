@@ -4010,6 +4010,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (f) audioQueue.unshift(it); else audioQueue.push(it); qPut(it);   // un reintento que falla vuelve a su sitio: los mensajes no cambian de orden
     while (audioQueue.length > 10) { const old = audioQueue.shift(); old.gone = true; qDel(old.id); }   // como mucho 10
     const net = !navigator.onLine;
+    if (!net && !f) flushAt = Math.max(flushAt, Date.now() + 10000);   // el servidor acaba de fallar: no se insiste enseguida
     done(msg ? t(msg) : !net ? 'No llego al servidor: guardo lo que has dicho y lo reintento solo.' : '📶 Sin cobertura: guardo lo que has dicho y lo escribo en cuanto vuelva la señal.');
     if (driving() && !flushing) speak(t(net ? 'Sin cobertura. Lo escribo cuando vuelva la señal.' : 'No llego al servidor. Lo guardo y lo reintento solo.'), ui());   // en los reintentos no se repite
   }
