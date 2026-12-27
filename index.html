@@ -989,6 +989,10 @@
   .hist li:not(.empty) { flex-wrap:nowrap; align-items:stretch; padding:0; overflow:hidden; } .hist li:not(.empty) .t { display:block; flex:1 1 0; min-width:0; padding:7px 0 7px 12px; cursor:pointer; } .hist li:not(.empty) .t > span { -webkit-line-clamp:2; padding:0; font-size:14.5px; line-height:1.27; } .hist li.open .t > span { -webkit-line-clamp:none; }
   .hist li:not(.empty) .t small { margin-top:2px; line-height:1.3; } .hist .who .av { width:16px; height:16px; font-size:8.5px; } .hist li .t + .chip { margin:0; }
   .hist li .chip { display:none; align-self:center; flex:none; } .hist li .chip.hmore { display:flex; width:44px; min-height:48px; padding:0; justify-content:center; font-size:20px; color:var(--mut); order:9; } .hist li.open { flex-wrap:wrap; gap:0; } .hist li.open .t { flex:1 1 calc(100% - 46px); max-width:calc(100% - 44px); } .hist li.open .chip.hmore { order:1; align-self:flex-start; } .hist li.open .chip:not(.hmore) { display:flex; order:2; flex:1 1 0; justify-content:center; border-top:1px solid var(--line); border-radius:0; } .hist li:not(.open).pin .t small::before { content:'★ '; color:#ffc94d; }
+  /* grupos de contactos */
+  .cbtns .btn[hidden] { display:none; } #cAddRow .btn { padding:6px; gap:6px; font-size:14px; }
+  .gav { background:var(--tint); color:var(--acc); } #cAddRow { flex-wrap:wrap; } #gForm small { font-size:12.5px; line-height:1.3; color:var(--mut); } #gForm p { margin:0; font-size:14px; font-weight:650; color:#ff8aa0; } [data-theme="light"] #gForm p { color:#b3123a; } #gForm p:empty { display:none; }
+  .gpick { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px; } .gpick button { display:flex; align-items:center; gap:8px; min-height:46px; padding:4px 8px; border:0; border-radius:12px; background:var(--s2); color:var(--txt); font:inherit; font-size:15px; font-weight:700; text-align:left; } .gpick .av { width:30px; height:30px; font-size:13px; flex:none; } .gpick button span:last-child { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .gpick button.on { box-shadow:inset 0 0 0 2px var(--a1); background:var(--tint); }
 </style>
 </head>
 <body>
@@ -1117,7 +1121,7 @@
       <button class="btn primary" id="licGo">Activar</button>
     </div>
     <a class="wpriv" href="privacidad.html" target="_blank" rel="noopener">Privacidad y condiciones</a>
-    <small class="wver">v2026.12.28-115</small>
+    <small class="wver">v2026.12.28-116</small>
   </div>
 </div>
 
@@ -1219,6 +1223,7 @@
     <details class="vcg" name="vcg"><summary><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg><span>Varias personas o varios mensajes</span></summary>
     <ul class="vclist">
       <li><b>«Dile a Marta y a Jordi que…» · «Envíaselo a Marta y a Jordi»</b><small>El mismo mensaje a varias personas, una detrás de otra</small></li>
+      <li><b>«Dile a la familia que…» · «Avisa a todos de que…»</b><small>Crea el grupo en Ajustes → Mis contactos. Antes de enviar te digo los nombres</small></li>
       <li><b>«Dile a Marta que… y dile a Jordi que…»</b><small>Dos mensajes distintos: primero uno y luego el otro</small></li>
     </ul></details>
     <details class="vcg" name="vcg"><summary><svg class="ic" aria-hidden="true"><use href="#i-pin"/></svg><span>Dónde estás y cuánto te falta</span></summary>
@@ -1351,7 +1356,15 @@
           <div class="cbtns"><button class="btn primary" type="submit">Guardar</button><button class="btn ghost" type="button" id="cCancel">Cancelar</button></div>
           <div class="cbtns" id="cEdit" hidden><button class="btn ghost small" type="button" id="cFirst">Poner el primero</button><button class="btn ghost small danger" type="button" id="cDel">Borrar</button></div>
         </form>
-        <div class="cbtns" id="cAddRow"><button class="btn primary" type="button" id="cAdd"><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg><span>Añadir contacto</span></button><button class="btn ghost small" id="pickContacts" hidden>Desde la agenda</button></div>
+        <ul class="clist" id="gList" data-nobrand></ul>
+        <form class="cform" id="gForm" hidden autocomplete="off">
+          <label>Nombre del grupo<input id="gName" type="text" maxlength="30" enterkeyhint="done" autocapitalize="words" placeholder="Familia"></label>
+          <small>Toca quién está (de 2 a 5). Luego di «dile a la familia que…». Cada uno lo recibe en su chat.</small>
+          <div class="gpick" id="gPick" data-nobrand></div>
+          <p id="gMsg" role="alert"></p>
+          <div class="cbtns"><button class="btn primary" type="submit">Guardar</button><button class="btn ghost" type="button" id="gCancel">Cancelar</button><button class="btn ghost small danger" type="button" id="gDel">Borrar</button></div>
+        </form>
+        <div class="cbtns" id="cAddRow"><button class="btn primary" type="button" id="cAdd"><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg><span>Añadir contacto</span></button><button class="btn ghost small" id="pickContacts" hidden>Desde la agenda</button><button class="btn ghost small" type="button" id="gAdd">Crear grupo</button></div>
         <details class="craw"><summary>Editar la lista como texto</summary><small>Uno por línea: «Marta: 600 000 000». Con «/» le das otros nombres: «Jordi / Jefe: 611 111 111».</small><textarea id="optFavs" rows="3" placeholder="Marta: 600 000 000&#10;Jordi: +34 611 111 111" autocomplete="off" spellcheck="false"></textarea></details></div>
       <div class="opt col"><div class="lbl">Mis sitios<small>Guárdalos estando allí. Luego di «llego a casa» y calculo cuánto te falta</small></div><div class="places"><button class="btn ghost small" id="placeHome"></button><button class="btn ghost small" id="placeWork"></button></div></div>
       <div class="opt col"><div class="lbl">Frases rápidas<small>Una por línea</small></div><textarea id="optPhrases" rows="5" autocomplete="off" aria-label="Frases rápidas"></textarea></div>
@@ -1449,7 +1462,7 @@
       <p>⚠️ Con el vehículo en marcha no manipules el móvil: usa la voz o el botón del casco, o detente en un lugar seguro. Respeta siempre las normas de tráfico.</p>
       <p>Consejo: menú ⋮ de Chrome → «Añadir a pantalla de inicio».</p>
       <p><a href="privacidad.html" target="_blank" rel="noopener">Privacidad y condiciones de uso</a></p>
-      <p style="opacity:.6">PerezApp v2026.12.28-115</p>
+      <p style="opacity:.6">PerezApp v2026.12.28-116</p>
     </div>
   </div>
 </div>
@@ -1457,9 +1470,9 @@
 <div class="toast" id="toast"></div>
 <div class="snack" id="snack" role="status"><span id="snackMsg"></span><button id="snackBtn">Deshacer</button></div>
 
-<script src="i18n.js?v=2026.12.28-115" defer></script>
-<script src="licencia.js?v=2026.12.28-115" defer></script>
-<script src="format.js?v=2026.12.28-115" defer></script>
+<script src="i18n.js?v=2026.12.28-116" defer></script>
+<script src="licencia.js?v=2026.12.28-116" defer></script>
+<script src="format.js?v=2026.12.28-116" defer></script>
 <script>
 // se ejecuta cuando ya se han cargado i18n.js, licencia.js y format.js (defer): la pantalla se pinta antes
 document.addEventListener('DOMContentLoaded', () => {
@@ -1624,11 +1637,17 @@ document.addEventListener('DOMContentLoaded', () => {
   const people = (f) => f ? [f, ...(f.also || [])] : [];
   const nameOf = (f) => f && f.also && f.also.length ? listOf(people(f).map((x) => x.n)) : f ? f.n : '';
   function asGroup(l) { const u = l.filter((f, i) => l.findIndex((o) => o.t === f.t) === i).map(({ also, ...f }) => f); return !u.length ? null : u.length > 1 ? { ...u[0], also: u.slice(1) } : u[0]; }
+  // grupos con nombre: «Familia» = Marta, Laura y Papá. Se guardan los teléfonos; si borras un contacto, sale también del grupo
+  const groups = () => { const l = store.get('groups', []); return (Array.isArray(l) ? l : []).filter((g) => g && typeof g.n === 'string' && Array.isArray(g.t)); };
+  const gKey = (x) => phon(plain(x).replace(WHO_SFX, '').replace(WHO_PFX, '').replace(/^(?:(?:los|las|els|les|mis|toda|todos|tota|the) )+(?:(?:la|los|las|el|mi) )?/, '').replace(/^(?:grupo|grup|group)(?: (?:de(?: la| los| las| l)?|del|d))? /, '').trim());
+  function namedGroup(x) { const k = gKey(x); if (!k) return null; const g = groups().find((o) => gKey(o.n) === k); return g ? asGroup(g.t.map((t0) => favs().find((f) => f.t === t0)).filter(Boolean)) : null; }
+  const ALLW = '(?:todos|todas|todo el mundo|tots|totes|tothom|everyone|everybody)';
   const ANDS = /\s*,\s*(?:(?:y|i|e|and|et|und)\s+)?|\s+(?:y|i|e|and|et|und)\s+/i, NTH = { dos: 2, two: 2, deux: 2, due: 2, tres: 3, three: 3, trois: 3, tre: 3, cuatro: 4, quatre: 4, four: 4 };
   function findGroup(str, strict, among) {
     const x = str.trim().replace(/^(?:a|al|para|per a|to|à|an|ao)\s+/i, ''), n = plain(x), list = among || favs();
     const all = /^(?:todos|todas|todo el mundo|tots|totes|tothom|everyone|everybody|all|tous|tutti|alle)(?: ellos| ellas)?$/.test(n);
     const cnt = /^(?:ambos|ambas|both|tots dos|totes dues|beide|entrambi)$/.test(n) ? 2 : NTH[(/^(?:a )?(?:los|las|els|les|the|tous les|toutes les|tutti e|todos los|todas las) (\S+)$/.exec(n) || [])[1]] || 0;
+    if (!among) { const g = namedGroup(x); if (g) { favScore = 100; return g; } }
     if (!strict && (all || cnt) && list.length > 1 && list.length <= 5 && (all || cnt === list.length)) { favScore = cnt ? 100 : 60; return asGroup(list); }   // «a todos» siempre se confirma con los nombres
     if (!ANDS.test(x) || (findFavs(x, true).length && favScore >= 75)) return null;   // un contacto que se llama «Ana y Luis»
     const out = []; let low = 100;
@@ -1661,14 +1680,15 @@ document.addEventListener('DOMContentLoaded', () => {
       if (f && first) { first = false; const tag = document.createElement('i'); tag.textContent = t('Principal'); b.append(tag); }
       b.onclick = () => openFav(i); li.append(b); ul.append(li);
     });
+    drawGroups();
   }
   function openFav(i, back) {
     const l = i >= 0 ? favLines()[i] || '' : '', f = l && parseFav(l); cAt = i; cBack = !!back;
     $('cName').value = f ? f.n : l; $('cAlias').value = f ? f.a.slice(1).join(', ') : ''; $('cTel').value = f ? l.slice(l.search(/\+?[\d\s().-]{6,}\s*$/)).trim() : '';
-    $('cMsg').textContent = ''; $('cEdit').hidden = i < 0; $('cFirst').hidden = i <= 0; $('cForm').hidden = false; $('cAddRow').hidden = true; $('cList').hidden = true;
+    $('cMsg').textContent = ''; $('cEdit').hidden = i < 0; $('cFirst').hidden = i <= 0; $('cForm').hidden = false; $('cAddRow').hidden = true; $('cList').hidden = $('gList').hidden = true; $('gForm').hidden = true;
     $('favBox').scrollIntoView({ block: 'start', behavior: reduce ? 'auto' : 'smooth' }); (f || i < 0 ? $('cName') : $('cTel')).focus({ preventScroll: true });
   }
-  function closeFav() { $('cForm').hidden = true; $('cAddRow').hidden = false; $('cList').hidden = false; cAt = -1; if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); }
+  function closeFav() { $('cForm').hidden = true; $('cAddRow').hidden = false; $('cList').hidden = $('gList').hidden = false; cAt = -1; if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); }
   $('cAdd').onclick = () => openFav(-1); $('cCancel').onclick = closeFav;
   $('cForm').oninput = () => { $('cMsg').textContent = ''; };
   $('cForm').onsubmit = (e) => {
@@ -1678,13 +1698,36 @@ document.addEventListener('DOMContentLoaded', () => {
     if (num.length < 6 || !/^\+?[\d\s().-]+$/.test(tel)) { $('cMsg').textContent = t('Revisa el teléfono: faltan números.'); $('cTel').focus(); return; }
     const ls = favLines(), dup = ls.map(parseFav).find((f, i) => f && i !== cAt && cTail(f.t) === cTail(tel));
     if (dup) { $('cMsg').textContent = t('Ese teléfono ya lo tiene {0}.', dup.n); $('cTel').focus(); return; }
-    const line = names.join(' / ') + ': ' + tel; if (cAt >= 0) ls[cAt] = line; else ls.push(line);
+    const line = names.join(' / ') + ': ' + tel; if (cAt >= 0) { const o = parseFav(ls[cAt]), nw = parseFav(line); if (o && nw && o.t !== nw.t) store.set('groups', groups().map((g) => ({ ...g, t: g.t.map((x) => x === o.t ? nw.t : x) }))); ls[cAt] = line; } else ls.push(line);
     const back = cBack; closeFav(); saveFavLines(ls); toast(t('✓ {0} guardado', names[0])); if (back) openSheet(false);
   };
   $('cName').onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); $('cTel').focus(); } };
   $('cFirst').onclick = () => { const ls = favLines(), [l] = ls.splice(cAt, 1); ls.unshift(l); closeFav(); saveFavLines(ls); };
   $('cDel').onclick = () => { const ls = favLines(), at = cAt, [l] = ls.splice(at, 1), f = parseFav(l); closeFav(); saveFavLines(ls); if (f && toWho && toWho.t === f.t) { toWho = null; refresh(); }
     snack('Contacto borrado', 'Deshacer', () => { const x = favLines(); x.splice(Math.min(at, x.length), 0, l); saveFavLines(x); }); };
+  // ---------- grupos ----------
+  let gAt = -1, gSel = [];
+  const saveGroups = (l) => { store.set('groups', l); drawFavs(); };
+  function drawGroups() {
+    const ul = $('gList'), fl = favs(); ul.textContent = ''; $('gAdd').hidden = fl.length < 2;
+    groups().forEach((g, i) => { const li = document.createElement('li'), b = document.createElement('button'), av = document.createElement('span'), w = document.createElement('span'), nm = document.createElement('b'), sm = document.createElement('small');
+      const who = g.t.map((x) => fl.find((f) => f.t === x)).filter(Boolean); b.type = 'button'; b.className = 'crow' + (who.length < 2 ? ' bad' : ''); w.className = 'cw'; av.className = 'av gav'; av.textContent = who.length; nm.textContent = g.n; sm.textContent = who.map((f) => f.n).join(', '); w.append(nm, sm); b.append(av, w); b.onclick = () => openGroup(i); li.append(b); ul.append(li); });
+  }
+  function gShow(on) { $('gForm').hidden = !on; $('cAddRow').hidden = $('cList').hidden = $('gList').hidden = on; }
+  function openGroup(i) {
+    const g = i >= 0 ? groups()[i] : null; gAt = i; gSel = g ? g.t.filter((x) => favs().some((f) => f.t === x)) : []; $('gName').value = g ? g.n : ''; $('gMsg').textContent = ''; $('gDel').hidden = i < 0; const box = $('gPick'); box.textContent = '';
+    for (const f of favs()) { const b = document.createElement('button'), av = document.createElement('span'), n = document.createElement('span'); b.type = 'button'; av.className = 'av'; paintAv(av, f.n); n.textContent = f.n; b.append(av, n); const mark = () => { const y = gSel.includes(f.t); b.classList.toggle('on', y); b.setAttribute('aria-pressed', y); };
+      b.onclick = () => { gSel = gSel.includes(f.t) ? gSel.filter((x) => x !== f.t) : [...gSel, f.t]; $('gMsg').textContent = ''; mark(); }; mark(); box.append(b); }
+    gShow(true); $('favBox').scrollIntoView({ block: 'start', behavior: reduce ? 'auto' : 'smooth' });
+  }
+  $('gAdd').onclick = () => openGroup(-1); $('gCancel').onclick = () => gShow(false);
+  $('gForm').onsubmit = (e) => {
+    e.preventDefault(); const n = $('gName').value.replace(/[:=\/\n]/g, ' ').replace(/\s+/g, ' ').trim(), l = groups(), bad = (m) => { $('gMsg').textContent = t(m); };
+    if (!gKey(n)) { bad('Escribe el nombre del grupo.'); $('gName').focus(); return; } if (gSel.length < 2 || gSel.length > 5) return bad('Elige entre 2 y 5 personas.');
+    if (l.some((g, i) => i !== gAt && gKey(g.n) === gKey(n)) || favs().some((f) => f.a.some((x) => gKey(x) === gKey(n)))) return bad('Ya tienes un contacto o un grupo con ese nombre.');
+    const g = { n, t: gSel }; if (gAt >= 0) l[gAt] = g; else l.push(g); gShow(false); saveGroups(l); toast(t('✓ {0} guardado', n)); if (document.activeElement) document.activeElement.blur();
+  };
+  $('gDel').onclick = () => { const l = groups(), old = groups(); l.splice(gAt, 1); gShow(false); saveGroups(l); snack('Grupo borrado', 'Deshacer', () => saveGroups(old)); };
   $('toClear').onclick = () => { toWho = null; refresh(); };
   // añadir contactos desde la agenda del móvil (Chrome en Android)
   if ('contacts' in navigator && navigator.contacts && 'select' in navigator.contacts && !window.PerezNative) $('pickContacts').hidden = false;
@@ -2363,7 +2406,20 @@ document.addEventListener('DOMContentLoaded', () => {
   ].map((x) => new RegExp(x, 'iu'));
   // «Dile a Marta y a Jordi que…»: se busca la lista de nombres y la frase se lee como si solo estuviera el primero
   const GNM = '(?:(?:mis?|la|el|en|na|l\'|al)\\s*)?\\p{L}+(?:\\s+\\p{Lu}\\p{L}*)?', GLIST = new RegExp('((?:^|\\s)(?:[aA]|[aA]l|[pP]ara|[pP]er a|[tT]o|[tT]ell|à|an|[sS]ag)\\s+)(' + GNM + '(?:(?:\\s*,\\s*(?:(?:y|i|e|and|et|und)\\s+)?|\\s+(?:y|i|e|and|et|und)\\s+)(?:(?:a|al|para|per a|to|à|an)\\s+)?' + GNM + ')+)', 'u');
+  // «Dile a la familia que…», «Avisa a todos de que…»: el nombre del grupo hace de contacto. «A todos los del trabajo» no es «a todos»
+  function crowdIn(x) {
+    x = x.replace(/^avisa\s+(?=(?:la|els|les|tothom|tots|totes)\s)/iu, 'Avisa a ');
+    const names = groups().map((g) => plain(g.n)).filter(Boolean).sort((a, b) => b.length - a.length).map((n) => n.replace(/[aeioun]/g, (c) => ({ a: '[aàá]', e: '[eèé]', i: '[iíï]', o: '[oòó]', u: '[uúü]', n: '[nñ]' })[c]).replace(/ /g, '\\s+'));
+    const m = new RegExp('(^|\\s)(a|al|para|per a|als?|to)\\s+((?:(?:toda|tota)\\s+)?(?:(?:la|el|los|las|els|les|mis?|l\')\\s*)?(?:(?:grupo|grup)\\s+(?:de\\s+)?(?:(?:la|los|las)\\s+)?)?(?:' + [ALLW, ...names].join('|') + '))(?![\\p{L}])', 'iu').exec(x); if (!m || m.index > 45) return null;
+    const rest = x.slice(m.index + m[0].length), all = new RegExp('^' + ALLW + '$', 'i').test(m[3]); if (/^\s+(?:de(?!\s+que\s)|del|d')(?![\p{L}])/iu.test(rest) || (all && /^\s+(?:los|las|els|les|mis|tus)(?![\p{L}])/iu.test(rest))) return null;
+    const f = findGroup(m[3]); if (!f) return null; return { f, y: x.slice(0, m.index) + m[1] + 'a Zzz' + rest, rest: rest.trim(), head: x.slice(0, m.index).trim() };
+  }
   function groupIn(x) {
+    const c = crowdIn(x); if (c) {
+      for (const re of TOWHO) { const h = re.exec(c.y); if (h && /^zzz(?:\s|$)/i.test(h[1]) && h[2].trim()) return { f: c.f, rest: h[2].trim() }; }
+      if (/^preg[uú]nta(?:les?|-los|-li)?$/i.test(c.head) && ISQ.test(c.rest.replace(/^que\s+(?=si\s|qu|cu|d|c|a\s)/i, ''))) return { f: c.f, rest: askIt(c.rest.replace(/^que\s+(?=si\s|qu|cu|d|c|a\s)/i, ''), c.f) };
+      if (/^(?:dile|d[ií]gale|diles|av[ií]sa)$/i.test(c.head) && c.rest && !/^(?:que|y|e|i|o)(?:\s|$)/i.test(c.rest)) return { f: c.f, rest: c.rest.replace(/^[,.:;]\s*/, '') };
+    }
     const m0 = GLIST.exec(x); if (!m0 || m0.index > 45) return null; const m = [m0[2]]; m.index = m0.index + m0[1].length;
     const names = m[0].split(ANDS).map((w) => w.replace(/^(?:a|al|para|per a|to|à|an)\s+/i, ''));
     for (let k = names.length; k > 1; k--) {   // «Dile a Marta y a Jordi, llego tarde»: después de la coma ya puede ser el mensaje
@@ -2385,7 +2441,7 @@ document.addEventListener('DOMContentLoaded', () => {
     x = x.trim().replace(/^[¿¡"«]+/, '').replace(LEAD, '').replace(/^[¿¡"«]+/, '');
     x = x.replace(/^(?:(?:me gustar[ií]a|quer[ií]a|querr[ií]a|m'agradaria)\s+)(?=(?:env|mand|escrib|dec|avis|pregunt|dir|escriu|que\s+(?:le|li)\s))/iu, (w) => /^m'/i.test(w) ? 'vull ' : 'quiero ')
       .replace(/^(?:hazle|haz|fes(?:-li)?)\s+saber\s+(?=(?:a|al)\s)/iu, 'Dile ').replace(/^digue(?:u)?-li\s/iu, 'Digues-li ').replace(/^(digues(?:-li)?|avisa|escriu|envia|contesta|respon|pregunta(?:-li)?)\s+a\s+en\s/iu, '$1 al ')
-      .replace(/^av[ií]sales\s/iu, 'Avisa ');
+      .replace(/^av[ií]sales\s/iu, 'Avisa ').replace(/^(?:diles|d[ií]gales)\s+(?=(?:a|al)\s)/iu, 'Dile ').replace(/^(env[ií]a|m[aá]nda|escr[ií]be|preg[uú]nta|recu[eé]rda|cu[eé]nta|cont[eé]sta|resp[oó]nde)les\s/iu, '$1le ');
     { const m = /^(?:(?:un\s+)?(?:mensaje|missatge|whats ?app|wasap)\s+(?:a|al|para|per a)|a)\s+(.+)$/iu.exec(x), w = m && headWho(m[1]);   // «Mensaje a Marta llego tarde», «A Marta que llego tarde»
       if (w && w.rest && (!/^a\s/i.test(x) || /^que\s/i.test(w.rest)) && !/^(?:y|e|i|and)\s/i.test(w.rest)) x = (lang === 'ca' ? 'Digues-li' : 'Dile') + ' a ' + m[1].slice(0, m[1].length - w.rest.length).replace(/[\s,.:;]+$/, '') + ' ' + w.rest; }
     if (CAN.test(x)) x = x.replace(CAN, (m, d, a, q) => d ? 'Dile ' : a ? 'Avisa ' : q ? 'Pregúntale ' : 'Recuérdale ').replace(/\s*\?\s*$/, '.');
@@ -2415,7 +2471,18 @@ document.addEventListener('DOMContentLoaded', () => {
       .replace(/^((?:(?:no|ya|luego|ahora|despu[eé]s|mañana|tambi[eé]n)\s+){0,2})le\s+(?=(?:mando|env[ií]o|espero|digo|cuento|recojo|paso|debo|llevo|traigo|dejo|escribo|compro|confirmo|agradezco)(?![\p{L}]))/iu, '$1te ');
   }
   const canYou = (x) => lang === 'es' && /^si\s+(?:(?:me|nos)\s+)?puede\s+\p{L}+(?:ar|er|ir|me|nos|lo|la)(?![\p{L}])[^,]*$/iu.test(x) && !/\sque\s/i.test(x) && x.split(/\s+/).length <= 9;
+  // a varios: «que vengan» → «Venid»; «que no me esperen» → «No me esperéis»; «si vienen» → «¿Venís?»
+  const ALLDO = {}, ALLASK = {}; 'vengan venid|esperen esperad|llamen llamad|traigan traed|compren comprad|pasen pasad|salgan salid|recojan recoged|hagan haced|pongan poned|digan decid|avisen avisad|dejen dejad|abran abrid|suban subid|bajen bajad|preparen preparad|empiecen empezad|cenen cenad|coman comed|vayan id|lleven llevad|manden mandad|envíen enviad|contesten contestad|confirmen confirmad|entren entrad|vuelvan volved|descansen descansad|miren mirad|sigan seguid|escriban escribid|respondan responded'.split('|').forEach((l) => { const [a, b] = l.split(' '); ALLDO[a] = b; });
+  'vienen venís|llegan llegáis|quieren queréis|pueden podéis|están estáis|van vais|han habéis|tienen tenéis|saben sabéis|cenan cenáis|comen coméis|necesitan necesitáis|salen salís|hacen hacéis|vuelven volvéis|prefieren preferís|traen traéis|quedan quedáis'.split('|').forEach((l) => { const [a, b] = l.split(' '); ALLASK[a] = b; });
+  const third = (z) => /^\s+(?:(?:el|la|los|las|mis?|tus?|sus?)\s|\p{Lu})/u.test(z);
+  function doAll(x) {
+    const m = /^(no\s+)?((?:(?:me|nos|lo|la|los|las)\s+){0,2})(\p{L}+)(?![\p{L}])/iu.exec(x), v = m && m[3].toLowerCase(), z = m && x.slice(m[0].length); if (!m || (!ALLDO[v] && !/^(?:preocupen|tarden|olviden)$/.test(v))) return x;
+    if (/^(?:vengan|pasen|salgan|vayan|llamen|entren|suban|bajen|vuelvan|empiecen)$/.test(v) && third(z)) return x;   // «que vengan los niños»: habla de otros
+    if (m[1]) { const k = v.replace(/^vuelvan$/, 'volvan').replace(/^empiecen$/, 'empecen'); return 'no ' + m[2].toLowerCase() + (/en$/.test(k) ? k.slice(0, -2) + 'éis' : k.slice(0, -2) + 'áis') + z; }
+    return ALLDO[v] ? ALLDO[v] + m[2].toLowerCase().replace(/\s+/g, '') + z : x;
+  }
   function doIt(x, f) {
+    if (lang === 'es' && f && f.also) return doAll(x);
     if (!tuOk(f)) return x; if (/^(?:le|li)\s+(?:vaya|aproveche|salga|vagi|surti)(?![\p{L}])/iu.test(x)) return (lang === 'ca' ? 'que et ' : 'que te ') + x.slice(3); if (canYou(x)) return askIt(x, f); { const y = toYou(x); if (y !== x) return y; }
     if (lang === 'ca') return doItCa(x); let m = /^se d[eé] prisa(?![\p{L}])/iu.exec(x); if (m) return 'date prisa' + x.slice(m[0].length);
     if ((m = /^no\s+((?:(?:me|nos|se|lo|la|los|las|le|les)\s+){0,2})(\p{L}+)(?![\p{L}])/iu.exec(x))) { const v = m[2].toLowerCase(), a = x.slice(m[0].length); return (IMP[v] || /^(?:esté|preocupe|olvide|corra|tarde|enfade)$/.test(v)) && !other(v, a) && !/^\s+(?:para|en)\s+venir/.test(a) ? 'no ' + m[1].toLowerCase().replace(/\bse\b/, 'te') + v + 's' + a : x; }
@@ -2431,6 +2498,7 @@ document.addEventListener('DOMContentLoaded', () => {
   function askIt(x, f) {   // «si quiere que compre pan» → «¿Quieres que compre pan?»
     x = x.trim().replace(/^¿/, '').replace(/[.?!…]+$/, ''); const ca = lang === 'ca', m = ISQ.exec(x), head = /^si\s/i.test(m[0]) ? '' : m[0].trim().toLowerCase().replace(/\p{L}+/gu, (w) => (!ca && QTIL[w]) || w); let b = x.slice(m[0].length).trim();
     if (ca && tuOk(f)) b = b.replace(/^((?:no\s+)?)li(?=\s+(?:va|ve|sembla|agrada|importa|falta)(?![\p{L}]))/iu, '$1et').replace(/^((?:no\s+)?(?:(?:em|ens|ho|el|la|els|les)\s+)?)(\p{L}+)(?![\p{L}])/iu, (w, a, v, i, all) => { const k = YOUCA[v.toLowerCase()], z = all.slice(i + w.length); return !k || otherCa(v.toLowerCase(), z) || /^\s+(?:falta|fred|calor|sol|bé)(?![\p{L}])/iu.test(z) ? w : a + k; });
+    else if (f && f.also) b = b.replace(/^((?:no\s+)?(?:(?:me|nos|lo|la|los|las)\s+)?)(\p{L}+)(?![\p{L}])/iu, (w, a, v, i, al) => { const k = ALLASK[v.toLowerCase()]; return !k || third(al.slice(i + w.length)) ? w : a + k; });
     else if (tuOk(f)) {
       b = b.replace(/^((?:no\s+)?)le(?=\s+(?:va|viene|parece|gusta|gustar[ií]a|apetece|importa|falta|queda)(?![\p{L}]))/iu, '$1te');
       b = b.replace(/^((?:no\s+)?(?:(?:me|nos|se|lo|la|los|las|le)\s+)?)(\p{L}+)(?![\p{L}])/iu, (w, a, v, i, all) => { const k = YOU[v.toLowerCase()], z = all.slice(i + w.length); return !k || other(v.toLowerCase(), z) || /^\s+(?:falta|fr[ií]o|calor|sol|viento|bien)(?![\p{L}])/iu.test(z) ? w : a.replace(/\bse\s/i, 'te ') + k; });
@@ -2440,7 +2508,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // nombre (o nombres) al principio y lo que sigue: «mi mujer si llega tarde» → [mi mujer, «si llega tarde»]
   function headWho(str) {
     const ws = [...str.matchAll(/\S+/g)];
-    for (let k = Math.min(7, ws.length); k > 0; k--) { const e = ws[k - 1].index + ws[k - 1][0].length, r = pickFavs(str.slice(0, e).replace(/[,.:;!?]+$/, ''), true); if (r.length === 1 && favScore >= 70) return { f: r[0], rest: str.slice(e).replace(/^[\s,.:;]+/, '').trim() }; }
+    for (let k = Math.min(7, ws.length); k > 0; k--) { const e = ws[k - 1].index + ws[k - 1][0].length, r = pickFavs(str.slice(0, e).replace(/[,.:;!?]+$/, ''), true); if (r.length === 1 && r[0].also && /^\s+(?:de\s(?!que\s)|del\s|d')/i.test(str.slice(e))) return null; if (r.length === 1 && favScore >= 70) return { f: r[0], rest: str.slice(e).replace(/^[\s,.:;]+/, '').trim() }; }
     return null;
   }
   const HI = { 'buenos dias': 'Buenos días.', 'buenas tardes': 'Buenas tardes.', 'buenas noches': 'Buenas noches.', 'bon dia': 'Bon dia.', 'bona tarda': 'Bona tarda.', 'bona nit': 'Bona nit.' };
@@ -2470,7 +2538,7 @@ document.addEventListener('DOMContentLoaded', () => {
   function matchRecipient(str) {
     const x0 = clean(str), m = whoFor(x0) || saidTo(x0); if (!m) return null;
     if (ENDSEND.test(m.rest) && m.rest.replace(ENDSEND, '').trim()) m.rest = m.rest.replace(ENDSEND, '').trim() + '.';
-    if (m.f) m.rest = doIt(m.rest, m.said ? m.f : null);
+    if (m.f) m.rest = doIt(m.rest, m.said || (m.f.also && /\sque\s/i.test(x0)) ? m.f : null);
     return m;
   }
   // «Marta, llego tarde»: el mensaje se queda como está, pero ya se sabe a quién va
@@ -2719,13 +2787,14 @@ document.addEventListener('DOMContentLoaded', () => {
   const PICK = /^(?:(?:a |que )?(?:lo )?(?:elijo|elegir|elige|eligir|escoger|escojo|cualquiera|otro|otra|otra persona|alguien m[aá]s|ninguno)(?: yo)?(?: en whatsapp)?|en whatsapp|whatsapp|tria(?:r|-ho)?|un altre|choose|i ll choose|pick|someone else|other|choisir|je choisis|autre|scegli(?:o)?|altro|wählen|ich wähle|andere|escolher|escolho|outro)$/;
   // «Llama a Marta» → llamada (por el manos libres del coche o el intercomunicador)
   const CALL = /^(?:(?:por favor )?(?:(?:quiero|puedes|necesito) )?(?:ll[aá]ma(?:le|la|lo|me)?|llamar(?:le)?)|telefonea(?:le)?|truca(?:-li)?|trucar|call|phone|ring|appelle(?:r)?|chiama(?:re)?|telefona(?:re)?|ruf(?:e)?|anrufen|liga(?:r)?(?:-lhe)?)\s+(.+?)(?:\s+an)?$/;
+  var callWa = false;   // pidió la llamada «por WhatsApp»: desde aquí no se puede, se llama por teléfono y se dice
   function matchCall(x) {
-    const m = CALL.exec(normCmd(x)); if (!m || m[1].split(' ').length > 4) return null;
+    const nx = normCmd(x), viaWa = /\s(?:por|per|via|vía|on|by) (?:whats ?app|wasap)$/.test(nx), m = CALL.exec(nx.replace(/\s(?:(?:por|per|via|vía|on|by) (?:whats ?app|wasap|tel[eé]fono|tel[eè]fon|phone)|al (?:m[oó]vil|m[oò]bil))$/, '')); callWa = viaWa; if (!m || m[1].split(' ').length > 4) return null;
     const f0 = findFav(m[1]), f = (f0 && (favScore >= 70 || m[1].split(' ').length <= 3) ? f0 : null) || (m[1].split(' ').length <= 3 ? findFav(m[1].split(' ').slice(-1)[0]) : null);
     if (f) return { f };
     // nombre que no está en contactos: solo si suena a nombre propio («Llama a Pedro»); «Llama cuando puedas» se escribe tal cual
     const who = m[1].replace(/^(?:(?:a|al|para|to|à|ao|per a)\s+)?(?:(?:la|el|en|na|o|a)\s+)?/, '');
-    const raw = new RegExp('(?:^|\\s)(\\p{Lu}[\\p{L}]*)[.!?]?\\s*$', 'u').exec(x.trim());
+    const raw = new RegExp('(?:^|\\s)(\\p{Lu}[\\p{L}]*)[.!?]?\\s*$', 'u').exec(x.trim().replace(/\s+(?:por|per|al)\s+(?:whats ?app|wasap|tel[eé]fono|m[oó]vil)[.!?]*$/i, ''));
     return who.split(' ').length === 1 && raw && plain(raw[1]) === plain(who) ? { miss: raw[1] } : null;
   }
   const VIA = /\s*(?:por|v[ií]a|per|by|par|über|pelo|pela|com)\s+(whatsapp|telegram|sms|mensaje de texto|missatge de text|text message|correo|correu|email|e-mail|mail|courriel)$/;
@@ -2764,6 +2833,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const g = findGroup(to, true);
       if (g && favScore >= 75) { sendWho = g; sendMore = g.also; sendSure = true; sendVia = via; return 'send'; }
     }
+    if (to) { const g = namedGroup(to) || findGroup(to), sure = favScore >= 75 || !!namedGroup(to); if (g) { sendWho = g; sendMore = g.also || []; sendSure = sure; sendVia = via; return 'send'; } }   // «envíaselo a la familia»; «a todos» se confirma con los nombres
     if (to) {
       const r = findFavs(to);
       if (r.length === 1) { sendWho = r[0]; sendSure = favScore >= 75; sendVia = via; return 'send'; }
@@ -2995,7 +3065,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (cmd === 'send') { pendingSend = true; if (recording) stop(); else doSend(); return; }
     if (cmd === 'stop') { if (recording) stop(); return; }
     if (cmd === 'to') { const r = toPick; toPick = null; if (r) setRecipient(r); return; }
-    if (cmd === 'call') { const f = callWho; callWho = null; if (!f) return; if (recording) stop(); const m = t('Llamando a {0}', f.n); speak(m, ui()); setStatus(m); setTimeout(() => openOut('tel:' + intlTel(f.t), '📞 ' + t('Llamar a {0}', f.n), true), 1100); return; }
+    if (cmd === 'call') { const f = callWho; callWho = null; if (!f) return; if (recording) stop(); const m = (callWa ? t('Por WhatsApp no puedo llamar.') + ' ' : '') + t('Llamando a {0}', f.n); speak(m, ui()); setStatus(m); setTimeout(() => openOut('tel:' + intlTel(f.t), '📞 ' + t('Llamar a {0}', f.n), true), 1100); return; }
     if (cmd === 'nocontact') { const m = t('No encuentro a {0} en tus contactos', callMiss); callMiss = ''; if (recording) stop(); speak(m, ui()); setStatus(m, true); return; }
     if (cmd === 'clear') { if (text.value) { saveHist(); setText(''); } say('clear'); toast('🗑️ ' + t('Borrado')); return; }
     if (cmd === 'undo') { $('undo').click(); say('undo'); return; }
@@ -3401,7 +3471,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (PICK.test(n)) { endAsk(); deliver(null, 'wa', true); return; }
     }
     const miss = whoMiss(alts); if (miss && favs().length) { endAsk(); askWho(t('No encuentro a {0} en tus contactos.', miss), null, 'wa'); return; }
-    if (toWho) for (const a of alts) { const n = normCmd(a).replace(/^(?:s[ií]|no|mejor|solo) /, ''), r = n.split(' ').length <= 2 && !matchAsk(n) ? findFavs(n, true) : []; if (r.length === 1 && favScore >= 75) { endAsk(); confirmTo(r[0], 'wa'); return; } }   // «Jordi», a secas
+    if (toWho) for (const a of alts) { const n = normCmd(a).replace(/^(?:s[ií]|no|mejor|solo) /, ''), r = (n.split(' ').length <= 2 || namedGroup(n)) && !matchAsk(n) ? pickFavs(n, true) : []; if (r.length === 1 && favScore >= 75) { endAsk(); confirmTo(r[0], 'wa'); return; } }   // «Jordi», a secas
     let k = null; for (const a of alts) { k = matchAsk(a); if (k) break; }
     endAsk();
     if (/^(?:fix|formal|warm|short|emoji|clearer|tr:)/.test(k || '')) {   // «Más corto», «Tradúcelo al inglés»: lo hace, te lo lee y vuelve a preguntar
@@ -4130,7 +4200,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   function getWorker() {
     if (worker) return worker;
-    worker = new Worker('worker.js?v=2026.12.28-115', { type: 'module' });
+    worker = new Worker('worker.js?v=2026.12.28-116', { type: 'module' });
     worker.onerror = () => { if (busy && !recording) { busy = false; setMic('idle'); bar.style.display = 'none'; setStatus('El modelo del móvil ha fallado. Prueba otra vez o usa la nube.', true); } };
     worker.onmessage = ({ data }) => {
       if (model() === 'groq' && !offlinePrep && data.kind !== 'tr' && /progress|ready|status/.test(data.type)) { bar.style.display = 'none'; return; }
