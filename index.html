@@ -1121,7 +1121,7 @@
       <button class="btn primary" id="licGo">Activar</button>
     </div>
     <a class="wpriv" href="privacidad.html" target="_blank" rel="noopener">Privacidad y condiciones</a>
-    <small class="wver">v2026.12.28-116</small>
+    <small class="wver">v2026.12.28-117</small>
   </div>
 </div>
 
@@ -1462,7 +1462,7 @@
       <p>⚠️ Con el vehículo en marcha no manipules el móvil: usa la voz o el botón del casco, o detente en un lugar seguro. Respeta siempre las normas de tráfico.</p>
       <p>Consejo: menú ⋮ de Chrome → «Añadir a pantalla de inicio».</p>
       <p><a href="privacidad.html" target="_blank" rel="noopener">Privacidad y condiciones de uso</a></p>
-      <p style="opacity:.6">PerezApp v2026.12.28-116</p>
+      <p style="opacity:.6">PerezApp v2026.12.28-117</p>
     </div>
   </div>
 </div>
@@ -1470,9 +1470,9 @@
 <div class="toast" id="toast"></div>
 <div class="snack" id="snack" role="status"><span id="snackMsg"></span><button id="snackBtn">Deshacer</button></div>
 
-<script src="i18n.js?v=2026.12.28-116" defer></script>
-<script src="licencia.js?v=2026.12.28-116" defer></script>
-<script src="format.js?v=2026.12.28-116" defer></script>
+<script src="i18n.js?v=2026.12.28-117" defer></script>
+<script src="licencia.js?v=2026.12.28-117" defer></script>
+<script src="format.js?v=2026.12.28-117" defer></script>
 <script>
 // se ejecuta cuando ya se han cargado i18n.js, licencia.js y format.js (defer): la pantalla se pinta antes
 document.addEventListener('DOMContentLoaded', () => {
@@ -2434,7 +2434,7 @@ document.addEventListener('DOMContentLoaded', () => {
     return null;
   }
   // Lo que se dice alrededor de la orden: «Oye,», «¿Puedes decirle a…?», «por favor», «por WhatsApp». Se quita solo para entenderla
-  const ORD = '(?:d[ií]le|diles|d[ií]gale|env[ií]a|m[aá]nda|escr[ií]b|av[ií]sa|preg[uú]nta|recu[eé]rda|cu[eé]nta|com[eé]nta|cont[eé]sta|resp[oó]nde|felic[ií]ta|dale|hazle|haz|fes|digue|digues|envia|escriu|recorda|respon|dona|tell|send|text|ask|un mensaje|mensaje|un missatge|missatge|un whats ?app|whats ?app)';
+  const ORD = '(?:d[ií]le|diles|d[ií]gale|env[ií]a|m[aá]nda|escr[ií]b|av[ií]sa|preg[uú]nta|recu[eé]rda|cu[eé]nta|com[eé]nta|cont[eé]sta|resp[oó]nde|felic[ií]ta|p[ií]de|demana|conf[ií]rma|inv[ií]ta|prop[oó]n|dale|hazle|haz|fes|digue|digues|envia|escriu|recorda|respon|dona|tell|send|text|ask|un mensaje|mensaje|un missatge|missatge|un whats ?app|whats ?app)';
   const LEAD = new RegExp('^(?:(?:oye|pues|perdona|doncs|va|apa|vale|eh|ey|hey|ok|okay|hola|bueno|venga|a ver|mira|escucha|escolta|por favor|porfa|si us plau|please|p[eé]rez\\s?app|p[eé]rez)\\s*[,.!:]*\\s+)+(?=[¿¡]?(?:' + ORD + '|(?:me |le )?(?:puedes|podr[ií]as|quiero|quisiera|querr[ií]a|necesito|gustar[ií]a|agradaria|pots|vull)))', 'iu');
   const CAN = /^(?:(?:me|le)\s+)?(?:puedes|podr[ií]as|quiero|quisiera|necesito|pots|podries|vull)\s+(?:(que\s+le\s+digas|decir(?:le|les)?|dir(?:-li)?)|(avisar(?:le|-la|-lo)?)|(preguntar(?:le|les|-li)?)|(recordar(?:le|les|-li)?))\s+(?=(?:a|al)\s)/iu;
   function clean(x) {
@@ -2444,22 +2444,36 @@ document.addEventListener('DOMContentLoaded', () => {
       .replace(/^av[ií]sales\s/iu, 'Avisa ').replace(/^(?:diles|d[ií]gales)\s+(?=(?:a|al)\s)/iu, 'Dile ').replace(/^(env[ií]a|m[aá]nda|escr[ií]be|preg[uú]nta|recu[eé]rda|cu[eé]nta|cont[eé]sta|resp[oó]nde)les\s/iu, '$1le ');
     { const m = /^(?:(?:un\s+)?(?:mensaje|missatge|whats ?app|wasap)\s+(?:a|al|para|per a)|a)\s+(.+)$/iu.exec(x), w = m && headWho(m[1]);   // «Mensaje a Marta llego tarde», «A Marta que llego tarde»
       if (w && w.rest && (!/^a\s/i.test(x) || /^que\s/i.test(w.rest)) && !/^(?:y|e|i|and)\s/i.test(w.rest)) x = (lang === 'ca' ? 'Digues-li' : 'Dile') + ' a ' + m[1].slice(0, m[1].length - w.rest.length).replace(/[\s,.:;]+$/, '') + ' ' + w.rest; }
+    { const m = /^(?:(p[ií]de(?:le|les)?|demana(?:-li)?|recuerda|recorda)|(?:conf[ií]rma|asegura|aseg[uú]ra|promete|prom[eé]te|expl[ií]ca|anuncia|an[uú]ncia|comun[ií]ca|confirma|promet|explica)(?:le|les|-li)?)\s+((?:a|al)\s+.+)$/iu.exec(x), w = m && headWho(m[2].replace(/^al?\s+/i, ''));   // «Pídele a Marta que me espere», «Confírmale a Marta que voy»
+      if (w && /^(?:de\s+)?que\s/i.test(w.rest)) x = (/^rec/i.test(m[1] || '') ? (lang === 'ca' ? 'Recorda-li ' : 'Recuérdale ') : lang === 'ca' ? 'Digues-li ' : 'Dile ') + m[2]; }
     if (CAN.test(x)) x = x.replace(CAN, (m, d, a, q) => d ? 'Dile ' : a ? 'Avisa ' : q ? 'Pregúntale ' : 'Recuérdale ').replace(/\s*\?\s*$/, '.');
     return x.replace(new RegExp('^(' + ORD + '[\\p{L}\\-]*(?:\\s+(?:a|al)\\s+\\S+(?:\\s+\\S+)?)?),?\\s+(?:por favor|si us plau|(?:por|en|per)\\s+(?:whats ?app|w[ah]?t?sap+))(?=,?\\s+(?:a|al|que|si)\\s|\\s*[:,.])', 'iu'), '$1');
   }
   // «que compre pan» → «Compra pan»; «que no me espere» → «No me esperes»; «si llega tarde» → «¿Llegas tarde?». Lo que no es seguro se deja como lo has dicho
-  const IMP = {}; 'venga ven ven|compre compra cómpra|llame llama lláma|traiga trae tráe|espere espera espéra|pase pasa pása|recoja recoge recóge|salga sal sál|vaya ve ve|haga haz ház|ponga pon pón|diga di dí|mire mira míra|avise avisa avísa|deje deja déja|abra abre ábre|baje baja bája|suba sube súbe|prepare prepara prepára|pida pide píde|coja coge cóge|lleve lleva lléva|mande manda mánda|envíe envía envía|conteste contesta contésta|responda responde respónde|escriba escribe escríbe|busque busca búsca|guarde guarda guárda|cierre cierra ciérra|saque saca sáca|reserve reserva resérva|revise revisa revísa|apague apaga apága|encienda enciende enciénde|cuide cuida cuída|compruebe comprueba compruéba|entre entra éntra|vuelva vuelve vuélve|empiece empieza empiéza|recuerde recuerda recuérda|ayude ayuda ayúda|explique explica explíca|descanse descansa descánsa|disfrute disfruta disfrúta|cene cena céna|coma come cóme|siga sigue sígue|cambie cambia cámbia|confirme confirma confírma|aparque aparca apárca|limpie limpia límpia|quite quita quíta|meta mete méte'.split('|').forEach((l) => { const [a, b, c] = l.split(' '); IMP[a] = [b, c]; });
+  const IMP = {}; 'venga ven ven|compre compra cómpra|llame llama lláma|traiga trae tráe|espere espera espéra|pase pasa pása|recoja recoge recóge|salga sal sál|vaya ve ve|haga haz ház|ponga pon pón|diga di dí|mire mira míra|avise avisa avísa|deje deja déja|abra abre ábre|baje baja bája|suba sube súbe|prepare prepara prepára|pida pide píde|coja coge cóge|lleve lleva lléva|mande manda mánda|envíe envía envía|conteste contesta contésta|responda responde respónde|escriba escribe escríbe|busque busca búsca|guarde guarda guárda|cierre cierra ciérra|saque saca sáca|reserve reserva resérva|revise revisa revísa|apague apaga apága|encienda enciende enciénde|cuide cuida cuída|compruebe comprueba compruéba|entre entra éntra|vuelva vuelve vuélve|empiece empieza empiéza|recuerde recuerda recuérda|ayude ayuda ayúda|explique explica explíca|descanse descansa descánsa|disfrute disfruta disfrúta|cene cena céna|coma come cóme|siga sigue sígue|cambie cambia cámbia|confirme confirma confírma|aparque aparca apárca|limpie limpia límpia|quite quita quíta|meta mete méte|perdone perdona perdóna|dé da da|pruebe prueba pruéba|piense piensa piénsa|elija elige elíge|pague paga pága|aguante aguanta aguánta'.split('|').forEach((l) => { const [a, b, c] = l.split(' '); IMP[a] = [b, c]; });
   const SOLO = /^(?:venga|pase|salga|vaya|llame|entre|suba|baje|espere|vuelva|empiece|llega|viene|está|va|sale|vuelve|tarda)$/;   // «que venga el técnico»: habla de otro
-  const YOU = {}; 'llega llegas|viene vienes|quiere quieres|puede puedes|tiene tienes|está estás|va vas|sale sales|necesita necesitas|ha has|sabe sabes|hace haces|come comes|cena cenas|trae traes|recoge recoges|vuelve vuelves|piensa piensas|tarda tardas|compra compras|prefiere prefieres|recuerda recuerdas|conoce conoces|trabaja trabajas'.split('|').forEach((l) => { const [a, b] = l.split(' '); YOU[a] = b; });
+  const YOU = {}; 'llega llegas|viene vienes|quiere quieres|puede puedes|tiene tienes|está estás|va vas|sale sales|necesita necesitas|ha has|sabe sabes|hace haces|come comes|cena cenas|trae traes|recoge recoges|vuelve vuelves|piensa piensas|tarda tardas|compra compras|prefiere prefieres|recuerda recuerdas|conoce conoces|trabaja trabajas|contesta contestas|responde respondes|escucha escuchas|oye oyes|encuentra encuentras|acuerda acuerdas|duerme duermes|conduce conduces|coge coges|lleva llevas|manda mandas|da das|dice dices|queda quedas'.split('|').forEach((l) => { const [a, b] = l.split(' '); YOU[a] = b; });
+  // «que se ponga guapa» → «Ponte guapa»; «que se quede en casa» → «Quédate en casa»
+  const SEDO = {}; 'acuerde acuérdate|ponga ponte|espere espérate|quede quédate|calme cálmate|cuide cuídate|vaya vete|venga vente|levante levántate|siente siéntate|abrigue abrígate|fije fíjate|lleve llévate|olvide olvídate|prepare prepárate|despierte despiértate|tranquilice tranquilízate|anime anímate|mejore mejórate|tome tómate|apunte apúntate|baje bájate|suba súbete|pase pásate'.split('|').forEach((l) => { const [a, b] = l.split(' '); SEDO[a] = b; });
+  const ADV = '(?:(?:ya|a[uú]n|todav[ií]a|hoy|ma[ñn]ana|luego|tambi[eé]n|al final|esta (?:tarde|noche|ma[ñn]ana)|este (?:lunes|martes|mi[eé]rcoles|jueves|viernes|s[aá]bado|domingo)|el (?:lunes|martes|mi[eé]rcoles|jueves|viernes|s[aá]bado|domingo))\\s+)*';
+  // lo que se cuenta de esa persona, solo cuando está claro: «que tiene razón» → «Tienes razón»; «que su madre ha llamado» → «Tu madre ha llamado»
+  function aboutYou(x) {
+    if (lang === 'ca') return x.replace(/^té(?=\s+(?:raó|tota la raó))/iu, 'tens').replace(/^(?:és)(?=\s+(?:el|la)\s+millor[.!]*$)/iu, 'ets').replace(/^està(?=\s+(?:molt\s+)?(?:guap[ao]|convida(?:t|da)|perdona(?:t|da)))/iu, 'estàs').replace(/^(la|el|els|les)\s+(seva|seu|seus|seves)(?![\p{L}])/iu, (w, a, b) => a + ' ' + b.replace(/^s/i, 't'));
+    let y = x.replace(/^((?:no\s+)?)tiene(?=\s+(?:(?:toda la\s+)?raz[oó]n|que\s+\p{L}+(?:ar|er|ir|[aei]rse)(?![\p{L}])|(?:una?\s+)?(?:cita|reuni[oó]n|m[eé]dico|dentista)(?![\p{L}])))/iu, '$1tienes').replace(/^((?:no\s+)?)es(?=\s+(?:(?:el|la)\s+mejor[.!]*$|una?\s+(?:sol|crack|genio|m[aá]quina|sant[oa]|cielo|amor|artista)(?![\p{L}])))/iu, '$1eres')
+      .replace(/^est[aá](?=\s+(?:muy\s+)?(?:guap[oa]|loc[oa]|perdonad[oa]|invitad[oa]|despedid[oa])(?![\p{L}]))/iu, 'estás').replace(/^((?:no\s+)?)puede(?=\s+(?!llover|haber|ser|pasar|estar|que)\p{L}+(?:ar|er|ir)(?:me|nos|l[oae]s?|se)?(?![\p{L}]))/iu, '$1puedes');
+    if (/^(?:no\s+)?(?:puedes|tienes)\s/i.test(y)) y = y.replace(/(\s(?:cuando|como|donde|si)\s+)(quiera|pueda)(?=[\s.,]|$)/iu, '$1$2s').replace(/((?:ar|er|ir))se(?![\p{L}])/iu, '$1te');
+    const su = /(^|\s)su(s?)(?=\s+\p{L})/iu.exec(y); if (su && (!su.index && !su[1] || /^(?:(?:no|ya|luego|ahora|hoy|mañana)\s+)*(?:he|hemos|tengo|tenemos|estoy|estamos|voy|vamos|nos|paso|dejo|llevo|cojo|recojo|traigo|veo|quiero|necesito|me)\s/iu.test(y)) && !/\p{Lu}/u.test(y.slice(1, su.index + 1))) y = y.slice(0, su.index) + su[1] + (/S/.test(su[0].trim()[0]) ? 'Tu' : 'tu') + su[2] + y.slice(su.index + su[0].length);
+    return y;
+  }
   const other = (v, after) => { const w = (/^\s+(\S+)/.exec(after) || [])[1] || ''; return (SOLO.test(v) && /^(?:el|la|los|las|mi|tu|su|un|una|alguien)$/i.test(w)) || (/^\p{Lu}/u.test(w) && findFavs(w.replace(/[.,;!?]+$/, ''), true).length > 0); };
   const tuOk = (f) => (lang === 'es' || lang === 'ca') && f && !f.also && !/^(?:sr|sra|srta|don|do[ñn]a|dr|dra|doctor|doctora|se[ñn]or|se[ñn]ora)(?:[.\s]|$)/i.test(f.n);
-  const IMPCA = {}, YOUCA = {}; 'compri compra|truqui truca|vingui vine|esperi espera|porti porta|passi passa|agafi agafa|surti surt|vagi ves|faci fes|posi posa|digui digues|miri mira|avisi avisa|deixi deixa|obri obre|baixi baixa|pugi puja|prepari prepara|demani demana|enviï envia|contesti contesta|respongui respon|escrigui escriu|busqui busca|guardi guarda|tanqui tanca|tregui treu|reservi reserva|revisi revisa|encengui encén|torni torna|recordi recorda|ajudi ajuda|reculli recull|cuidi cuida'.split('|').forEach((l) => { const [a, b] = l.split(' '); IMPCA[a] = b; });
+  const IMPCA = {}, YOUCA = {}; 'compri compra|truqui truca|vingui vine|esperi espera|porti porta|passi passa|agafi agafa|surti surt|vagi ves|faci fes|posi posa|digui digues|miri mira|avisi avisa|deixi deixa|obri obre|baixi baixa|pugi puja|prepari prepara|demani demana|enviï envia|contesti contesta|respongui respon|escrigui escriu|busqui busca|guardi guarda|tanqui tanca|tregui treu|reservi reserva|revisi revisa|encengui encén|torni torna|recordi recorda|ajudi ajuda|reculli recull|cuidi cuida|perdoni perdona|preocupi preocupa|oblidi oblida|confirmi confirma|canviï canvia|apagui apaga|entri entra|descansi descansa|provi prova'.split('|').forEach((l) => { const [a, b] = l.split(' '); IMPCA[a] = b; });
   'arriba arribes|ve véns|vol vols|pot pots|té tens|és ets|està estàs|va vas|surt surts|necessita necessites|ha has|sap saps|fa fas|menja menges|sopa sopes|dina dines|porta portes|recull reculls|torna tornes|compra compres|prefereix prefereixes|triga trigues|coneix coneixes|treballa treballes'.split('|').forEach((l) => { const [a, b] = l.split(' '); YOUCA[a] = b; });
   const otherCa = (v, after) => { const w = (/^\s+(\S+)/.exec(after) || [])[1] || ''; return (/^(?:vingui|passi|surti|vagi|truqui|baixi|pugi|esperi|torni|arriba|ve|és|està|va|surt|torna|triga)$/.test(v) && /^(?:el|la|els|les|l'\p{L}+|un|una)$/iu.test(w)) || (/^\p{Lu}/u.test(w) && findFavs(w.replace(/[.,;!?]+$/, ''), true).length > 0); };
   function doItCa(x) {   // «que em truqui quan pugui» → «Truca'm quan puguis»; «que no m'esperi» → «No m'esperis»
-    const m = /^(no\s+)?(m'|em\s+|ens\s+|ho\s+)?(\p{L}+)(?![\p{L}])/iu.exec(x.replace(/’/g, "'")); if (!m) return x;
+    const m = /^(no\s+)?(m'|em\s+|ens\s+|ho\s+|es\s+|s'\s*)?(\p{L}+)(?![\p{L}])/iu.exec(x.replace(/’/g, "'")); if (!m) return x;
     const v = m[3].toLowerCase(), a = x.slice(m[0].length), c = (m[2] || '').trim().toLowerCase(); if (!IMPCA[v] || otherCa(v, a)) return x;
-    if (m[1]) return 'no ' + (m[2] || '').toLowerCase() + v + 's' + a;
+    if (m[1]) return 'no ' + (m[2] || '').toLowerCase().replace(/^es\s/, 'et ').replace(/^s'/, "t'") + v + 's' + a; if (/^(?:es|s')$/.test((m[2] || '').trim().toLowerCase())) return x;
     const i = IMPCA[v], vo = /[ae]$/.test(i) && v !== 'vingui';
     return i + (!c ? '' : c === 'ho' ? '-ho' : c === 'ens' ? (vo ? "'ns" : '-nos') : vo ? "'m" : '-me') + a.replace(/(\s(?:quan|si)\s+)(pugui|vulgui|arribi|surti|acabi|torni|vingui)(?=[\s.,]|$)/gi, '$1$2s').replace(/(\ssi\s+)(pot|vol)(?=[\s.,]|$)/gi, '$1$2s').replace(/(\s+i\s+)(\p{L}+)(?![\p{L}])/iu, (w, j, z) => IMPCA[z.toLowerCase()] ? j + IMPCA[z.toLowerCase()] : w);
   }
@@ -2483,11 +2497,13 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   function doIt(x, f) {
     if (lang === 'es' && f && f.also) return doAll(x);
-    if (!tuOk(f)) return x; if (/^(?:le|li)\s+(?:vaya|aproveche|salga|vagi|surti)(?![\p{L}])/iu.test(x)) return (lang === 'ca' ? 'que et ' : 'que te ') + x.slice(3); if (canYou(x)) return askIt(x, f); { const y = toYou(x); if (y !== x) return y; }
+    if (!tuOk(f)) return x; if (/^(?:le|li)\s+(?:vaya|aproveche|salga|vagi|surti)(?![\p{L}])/iu.test(x)) return (lang === 'ca' ? 'que et ' : 'que te ') + x.slice(3); if (canYou(x)) return askIt(x, f); { const y = toYou(x); if (y !== x) return y; } { const y = aboutYou(x); if (y !== x) return y; }
+    if (lang === 'es' && ASKS.es.test(x) && !/^(?:oye|hola|perdona|y|pero)[,\s]/i.test(x)) return askIt(x, f);   // «que cuándo viene» → «¿Cuándo vienes?»
+    if (lang === 'es' && /^si\s+viene(?:\s+(?:a\s+(?:cenar|comer|dormir|casa|buscarme|recogerme)|conmigo|hoy|ma[ñn]ana|esta\s+(?:tarde|noche)))*[.?]*$/i.test(x)) return askIt(x, f);
     if (lang === 'ca') return doItCa(x); let m = /^se d[eé] prisa(?![\p{L}])/iu.exec(x); if (m) return 'date prisa' + x.slice(m[0].length);
     if ((m = /^no\s+((?:(?:me|nos|se|lo|la|los|las|le|les)\s+){0,2})(\p{L}+)(?![\p{L}])/iu.exec(x))) { const v = m[2].toLowerCase(), a = x.slice(m[0].length); return (IMP[v] || /^(?:esté|preocupe|olvide|corra|tarde|enfade)$/.test(v)) && !other(v, a) && !/^\s+(?:para|en)\s+venir/.test(a) ? 'no ' + m[1].toLowerCase().replace(/\bse\b/, 'te') + v + 's' + a : x; }
     const V = /^((?:(?:me|nos|lo|la|los|las|le|les)\s+){0,2})(\p{L}+)(?![\p{L}])/iu;
-    const one = (y) => { const k = V.exec(y); if (!k) return null; const v = k[2].toLowerCase(), i = IMP[v], a = y.slice(k[0].length), c = k[1].toLowerCase().replace(/\s+/g, ''); if (!i || other(v, a) || /^\s+lo que/.test(a)) return null; return (!c ? i[0] : (/^(?:ven|haz|pon|di|sal|ve)$/.test(i[0]) && k[1].trim().split(/\s+/).length < 2 ? i[0] : i[1]) + c) + a; };
+    const one = (y) => { const se = /^se\s+(\p{L}+)(?![\p{L}])/iu.exec(y); if (se) { const g = SEDO[se[1].toLowerCase()], z = y.slice(se[0].length); return g && !/^\s+(?:(?:el|la)\s+(?:ni[ñn][oa]|perr[oa]|gat[oa]|abuel[oa])|los\s+ni|mi\s)/i.test(z) && !(/^\s+\p{Lu}/u.test(z)) ? g + z : null; } const k = V.exec(y); if (!k) return null; const v = k[2].toLowerCase(), i = IMP[v], a = y.slice(k[0].length), c = k[1].toLowerCase().replace(/\s+/g, ''); if (!i || other(v, a) || /^\s+lo que/.test(a)) return null; return (!c ? i[0] : (/^(?:ven|haz|pon|di|sal|ve)$/.test(i[0]) && k[1].trim().split(/\s+/).length < 2 ? i[0] : i[1]) + c) + a; };
     let y = one(x); if (y === null) return x;
     y = y.replace(/(\s(?:cuando|en cuanto)\s+)(pueda|quiera|llegue|salga|termine|acabe|vuelva|venga)(?=[\s.,]|$)(\s+\S+)?/giu, (w, j, v, z) => z && /^\s+(?:(?:el|la|los|las|mi|tu|su)$|\p{Lu})/u.test(z) ? w : j + v + 's' + (z || '')).replace(/(\ssi\s+)(puede|quiere)(?=[\s.,]|$)/gi, '$1$2s');
     return y.replace(/(\s+y\s+(?:que\s+)?)([\s\S]+)$/i, (w, j, z) => { const o = one(z); return o === null ? w : j.replace(/que\s+$/i, '') + o; });
@@ -2501,7 +2517,8 @@ document.addEventListener('DOMContentLoaded', () => {
     else if (f && f.also) b = b.replace(/^((?:no\s+)?(?:(?:me|nos|lo|la|los|las)\s+)?)(\p{L}+)(?![\p{L}])/iu, (w, a, v, i, al) => { const k = ALLASK[v.toLowerCase()]; return !k || third(al.slice(i + w.length)) ? w : a + k; });
     else if (tuOk(f)) {
       b = b.replace(/^((?:no\s+)?)le(?=\s+(?:va|viene|parece|gusta|gustar[ií]a|apetece|importa|falta|queda)(?![\p{L}]))/iu, '$1te');
-      b = b.replace(/^((?:no\s+)?(?:(?:me|nos|se|lo|la|los|las|le)\s+)?)(\p{L}+)(?![\p{L}])/iu, (w, a, v, i, all) => { const k = YOU[v.toLowerCase()], z = all.slice(i + w.length); return !k || other(v.toLowerCase(), z) || /^\s+(?:falta|fr[ií]o|calor|sol|viento|bien)(?![\p{L}])/iu.test(z) ? w : a.replace(/\bse\s/i, 'te ') + k; });
+      const b0 = b; b = b.replace(new RegExp('^(' + ADV + '(?:no\\s+)?(?:(?:me|nos|se|lo|la|los|las|le)\\s+)?)(\\p{L}+)(?![\\p{L}])', 'iu'), (w, a, v, i, all) => { const k = YOU[v.toLowerCase()], z = all.slice(i + w.length); return !k || other(v.toLowerCase(), z) || /^\s+(?:falta|fr[ií]o|calor|sol|viento|bien)(?![\p{L}])/iu.test(z) ? w : a.replace(/\bse\s/i, 'te ') + k; });
+      if (b !== b0) b = b.replace(/(\s+[yo]\s+)si\s+((?:no\s+)?)(\p{L}+)(?![\p{L}])/iu, (w, j, no, v, i, all) => { const k = YOU[v.toLowerCase()]; return k && !other(v.toLowerCase(), all.slice(i + w.length)) ? j + no + k : w; });
     }
     const q = (head + ' ' + b).trim(); return (ca ? '' : '¿') + q.charAt(0).toUpperCase() + q.slice(1) + '?';
   }
@@ -2515,19 +2532,24 @@ document.addEventListener('DOMContentLoaded', () => {
   function saidTo(x) {   // «Pregúntale a Marta si…», «Recuérdale a Marta que…», «Dale las gracias a Marta», «Dile a Marta llego tarde»
     let m, w; const A = '\\s+(?:a|al)\\s+(.+)$', has = (v) => (m = new RegExp('^' + v + A, 'iu').exec(x)) && (w = headWho(m[m.length - 1]));
     const end = (y) => y.replace(/[.]+$/, '') + (/[!?…]$/.test(y) ? '' : '.'), out = (y) => ({ f: w.f, rest: y });
-    if (has('preg[uú]nta(?:le|les|-li|-los)?')) { const y = w.rest.replace(/^que\s+(?=si\s|qu[eé]\s|cu|d[oó]nde|c[oó]mo|a\s+qu)/iu, ''); return y && ISQ.test(y) && y.split(/\s+/).length > 1 ? out(askIt(y, w.f)) : null; }
+    if (has('preg[uú]nta(?:le|les|-li|-los)?')) { const y = w.rest.replace(/^que\s+(?=si\s|qu[eé]\s|cu|d[oó]nde|c[oó]mo|a\s+qu)/iu, ''); return y && ISQ.test(y) && y.split(/\s+/).length > 1 ? out(askIt(y, w.f)) : lang === 'es' && /^sus?\s+\p{L}+/iu.test(y) && y.split(/\s+/).length < 6 ? out('¿Me dices ' + y.replace(/^su(s?)\s/i, 'tu$1 ').replace(/[.?!]+$/, '') + '?') : null; }
     if (has('(?:recu[eé]rda(?:le|les)|recorda(?:-li|-los))')) {
       if (!w.rest) return null; const ca = /^recorda/i.test(x), H = ca ? 'Recorda ' : 'Recuerda ', q = /^que\s+(.+)$/iu.exec(w.rest); if (!q) return out(end(H + w.rest.replace(/^de\s+/i, '')));
-      const d = doIt(q[1], w.f); if (d !== q[1]) return out(end(H.trim() + ': ' + d));
-      return out(end(H + 'que ' + (tuOk(w.f) ? q[1].replace(/^(tiene|ha|va|sale|té|surt)(?=\s)/i, (v) => (ca ? YOUCA : YOU)[v.toLowerCase()] || v) : q[1])));
+      const d = doIt(q[1], w.f); if (d !== q[1] && tuOk(w.f) && (d === aboutYou(q[1]) || d === toYou(q[1]))) return out(end(H + 'que ' + d)); if (d !== q[1]) return out(end(H.trim() + ': ' + d));
+      return out(end(H + 'que ' + (tuOk(w.f) ? q[1].replace(new RegExp('^(' + (ca ? '(?:dem[aà]\\s+|avui\\s+)?' : ADV) + ')(tiene|ha|va|sale|té|surt)(?=\\s)', 'iu'), (w, a, v) => a + ((ca ? YOUCA : YOU)[v.toLowerCase()] || v)) : q[1])));
     }
     if (has('(?:dale|dona(?:-li)?)\\s+(?:las\\s+|les\\s+)?(gracias|gr[aà]cies)')) { const g = /^gracias/i.test(m[1]) ? 'Gracias' : 'Gràcies'; return !w.rest ? out(g + '.') : /^(?:por|per|pel|pels)\s/i.test(w.rest) ? out(end(g + ' ' + w.rest)) : null; }
     if (has('(?:dale|dona(?:-li)?)\\s+(?:los\\s+|las\\s+|el\\s+|la\\s+)?(buenos d[ií]as|buenas tardes|buenas noches|bon dia|bona tarda|bona nit)')) return w.rest ? null : out(HI[plain(m[1])]);
     if (!text.value.trim() && !toWho && has('(?:env[ií]a|m[aá]nda|da|d[aó]na|envia)(?:le|-li)\\s+((?:un|una|unos|muchos|molts|moltes)\\s+)?(besos?|besitos?|abrazos?|saludos?|recuerdos|pet[oó](?:ns)?|abra[cç]ad(?:a|es)|records|salutacions)(\\s+(?:muy\\s+|molt\\s+)?(?:fuerte|grande|enorme|gran|forta))?') && !w.rest.replace(/^(?:de mi parte|de part meva|por favor|si us plau)[.!]*$/i, '').replace(/[.!]/g, '')) {
       const y = ((m[1] || '') + m[2] + (m[3] || '')).trim(); return out(y.charAt(0).toUpperCase() + y.slice(1) + '.'); }
+    if (lang === 'es' && has('p[ií]de(?:le)?')) { const q = /^((?:el|la|los|las|sus?|un|una)\s+.+?)[.?!]*$/iu.exec(w.rest); if (q && q[1].split(/\s+/).length <= 9) return out('¿Me pasas ' + q[1].replace(/^su(s?)\s/i, 'tu$1 ') + '?'); }
+    if (lang === 'es' && has('(?:p[ií]de(?:le)?)\\s+(perd[oó]n|disculpas)')) return w.rest && !/^por\s/i.test(w.rest) ? null : out(end((/^p/i.test(m[1]) ? 'Perdón' : 'Mis disculpas') + (w.rest ? ' ' + w.rest : '')));
+    if (lang === 'es' && has('inv[ií]ta(?:la|lo|le)?')) { const q = /^(a\s+.+?)[.?!]*$/iu.exec(w.rest); if (q && q[1].split(/\s+/).length <= 9) return out('¿Quieres venir ' + q[1] + '?'); }
+    if (lang === 'es' && has('prop[oó]n(?:le)?')) { const q = /^(\p{L}*(?:ar|er|ir)\s.+?)[.?!]*$/iu.exec(w.rest); if (q) return out('¿Te apetece ' + q[1] + '?'); }
     if (has('fel[ií]cita(?:le|-la|-lo)?') || (lang === 'ca' && (m = /^felicita\s+((?:la|el|en|l')\s*.+)$/iu.exec(x)) && (w = headWho(m[1])))) { const ca = lang === 'ca', q = /^(?:por|per|pel)\s+(.+?)[.!]*$/iu.exec(w.rest); return !w.rest ? out(ca ? 'Felicitats!' : '¡Felicidades!') : !q ? null : /^(?:su|el|l'|(?:el )?seu)?\s*(?:cumple(?:a[ñn]os)?|aniversari)$/iu.test(q[1]) ? out(ca ? 'Per molts anys!' : '¡Feliz cumpleaños!') : ca ? null : out('¡Felicidades por ' + q[1].replace(/^su\s/i, 'tu ') + '!'); }
     if (has('(?:d[ií]le|d[ií]gale|digues-li|av[ií]sa(?:le)?|escr[ií]bele|cont[eé]sta(?:le)?|resp[oó]nde(?:le)?)')) {   // el reconocedor se come a veces el «que»
       const y = w.rest; if (!y || /^(?:que|qu'|por favor|si us plau|y|o|e|i|a)(?:[\s.]|$)/i.test(y)) return null;
+      if (/^cuando\s+\p{L}+/iu.test(y) && !/^cu[aá]ndo\s+(?:llega|viene|sale|vuelve|quedamos|cenamos|es)/i.test(y)) return null;
       return out(ISQ.test(y) && y.split(/\s+/).length > 1 ? askIt(y, w.f) : tuOk(w.f) ? y.replace(/(\sy\s+que\s+)(descanse|duerma|tenga|disfrute|(?:lo\s+)?pase)(?![\p{L}])/iu, '$1$2s') : y);
     }
     if (has('(?:env[ií]a|m[aá]nda|escr[ií]be)(?:le)?')) { const q = /^(?:un\s+(?:mensaje|whats ?app|wasap)\s+)?(?:que\s+(?:diga|ponga)\s*:?\s*(?:que\s+)?|diciendo\s+(?:que\s+)?|lo\s+siguiente\s*[:,.]?\s*|que\s+)(.+)$/iu.exec(w.rest); return q ? out(doIt(q[1], w.f)) : null; }
@@ -2874,7 +2896,7 @@ document.addEventListener('DOMContentLoaded', () => {
   function voiceEdit(raw, cur, ask) {
     if (!cur.trim()) return null;
     const x0 = raw.trim().replace(/[«»"“”]/g, '').replace(/[.!…]+$/, ''), x = x0.replace(/^(?:(?:no|s[ií]|vale|ok|espera|perdona|perd[oó]n|pero|per[oò]|mejor|millor|yes|but|wait|porfa|por favor)[,.\s]+)+/iu, '');
-    const put = (at, y) => { y = y.trim().replace(/^[,:]\s*/, ''); if (/\d/.test(at.w)) { y = toDigits(y); if (at.half) { const mm = (/(?<=\d):\d\d/.exec(at.w) || [''])[0]; if (!/\d:\d/.test(y)) y = y.replace(/\d+/, (d) => d + mm); } } return upStart(cur.slice(0, at.i) + y + cur.slice(at.e)); };
+    const put = (at, y) => { y = y.trim().replace(/^[,:]\s*/, ''); if (/(?:^|\s)(?:y|i)\s+$/i.test(cur.slice(0, at.i))) y = y.replace(/^(?:y|i)\s+/i, ''); if (/\d/.test(at.w)) { y = toDigits(y); if (at.half) { const mm = (/(?<=\d):\d\d/.exec(at.w) || [''])[0]; if (!/\d:\d/.test(y)) y = y.replace(/\d+/, (d) => d + mm); } } return upStart(cur.slice(0, at.i) + y + cur.slice(at.e)); };
     const swap = (list) => { for (const [a, b] of list) { const at = a && b && findIn(cur, a.replace(LODE, '')); if (at) return { v: put(at, b) }; } return null; };
     let m, miss = '';
     if ((m = /^(?:cambia(?:r|me)?|corrige|sustituye|reemplaza|canvia(?:r|'m)?|corregeix|substitueix|troca|substitui|sostituisci|remplace|change|replace|ersetze)\s+(.+)$/iu.exec(x))) {
@@ -2898,7 +2920,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const HOURW = '(?:\\d{1,2}(?:[:.]\\d\\d)?|una|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|once|doce|dues|quatre|cinc|sis|set|vuit|nou|deu|onze|dotze)', TIMEW = '(?:a\\s+)?(?:las|la|les)\\s+' + HOURW + '(?:\\s+(?:y|i|menos|menys)\\s+(?:media|cuarto|pico|mitja|quart|cinco|diez|veinte|veinticinco|cinc|deu|vint))?(?:\\s+en\\s+punto?)?(?![\\p{L}\\d])';
   const DAYW = '(?:(?:el\\s+)?(?:lunes|martes|mi[eé]rcoles|jueves|viernes|s[aá]bado|domingo|dilluns|dimarts|dimecres|dijous|divendres|dissabte|diumenge)|hoy|ma[ñn]ana|pasado\\s+ma[ñn]ana|avui|dem[aà])(?![\\p{L}])';
   function fixOne(raw, cur) {
-    const x = raw.trim().replace(/[.!?…]+$/, '').replace(/^(?:(?:no|s[ií]|vale|perdona|perd[oó]n|espera|pero|per[oò]|que|he dicho|he dit|digo|quer[ií]a decir|volia dir|mejor|millor|es|son|és|són|era|eran|ser[aá]|sea|sigui|pon|posa)[,\s]+)+/iu, '').trim();
+    const x = raw.trim().replace(/[.!?…]+$/, '').replace(/^(?:(?:no|s[ií]|vale|perdona|perd[oó]n|espera|pero|per[oò]|que|he dicho|he dit|digo|quer[ií]a decir|volia dir|mejor|millor|es|son|és|són|era|eran|ser[aá]|sea|sigui|pon|posa)[,\s]+)+/iu, '').replace(/^(?:cambia|canvia)r?\s+(?:la\s+hora|l.hora|el\s+d[ií]a)\s+(?:(?:por|para|per)\s+)?(?=\p{L}|\d)/iu, '').replace(/^al\s+(?=(?:lunes|martes|mi|jueves|viernes|s[aá]bado|domingo|di))/iu, 'el ').trim();
     for (const [W, art] of [[TIMEW, true], [DAYW, false]]) {
       if (!new RegExp('^' + W + '$', 'iu').test(x)) continue; const l = [...cur.matchAll(new RegExp('(?:^|[^\\p{L}\\d])(' + W + ')', 'giu'))].filter((k) => !art || /^a\s|\d/i.test(k[1]) || /(?:de|desde|hasta|sobre|son|para|hacia|fins|cap|des)\s+$/i.test(cur.slice(0, k.index + 1))); if (l.length !== 1) return null;
       const w = l[0][1], i = l[0].index + l[0][0].length - w.length; let y = /\d/.test(w) ? toDigits(x) : x; if (art) { const a = /^a\s/i.test(w); y = y.replace(/^a\s+/i, ''); if (a) y = 'a ' + y; } else { const e = /^el\s/i.test(w); if (/^el\s/i.test(y) && !e && /^(?:ma|ho|av|de|pa)/i.test(w) === false) y = y.replace(/^el\s+/i, ''); }
@@ -2927,6 +2949,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     if ((m = /^en\s+(?:vez|lugar|lloc|comptes)\s+de\s+(.+?)(?:,|\s+(?:pon|posa|di|digues))\s*(?!(?:pon|posa|di|digues)\s)(.+)$/iu.exec(x)) || (m = new RegExp('^' + DELV + '\\s+(.+?),?\\s+(?:y|i)\\s+(?:p[oó]n|posa|a[ñn][aá]de)(?:le|lo)?\\s+(.+)$', 'iu').exec(x))) { const y = voiceEdit('cambia ' + m[1] + ' por ' + m[2], cur, true); return y && y.v ? y : null; }
     if ((m = new RegExp('^' + DELV + '\\s+(.+)$', 'iu').exec(x))) {
+      if (/^(?:la\s+hora|l.hora)$/i.test(m[1]) && !findIn(cur, 'hora')) { const h = [...cur.matchAll(new RegExp('(?:^|[^\\p{L}\\d])(' + TIMEW + ')', 'giu'))].filter((k) => /^a\s|\d/i.test(k[1])); if (h.length === 1) m[1] = h[0][1]; }
       const lo = LODE.test(m[1]) && !/^(?:la|the)\s/i.test(m[1]), w0 = m[1].replace(LODE, ''), w1 = w0.replace(/^(?:el|la|los|las|els|les)\s+(?=\p{L})/iu, ''), w = findIn(cur, w0) ? w0 : w1, tm = new RegExp('^' + TIMEW + '$', 'iu').test(w), at = findIn(cur, w); if (!at) return null;
       let i = at.i, e = at.e;
       if (tm) for (const k of cur.matchAll(new RegExp('(?:^|[^\\p{L}\\d])(' + TIMEW + ')', 'giu'))) { const b = k.index + k[0].length - k[1].length, f = b + k[1].length; if (b <= i && f >= i) { i = b; e = Math.max(e, f); } }   // la hora entera, con su «a» y su «y media»
@@ -2948,7 +2971,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const m = /^(?:p[oó]n(?:le)?|d[ií]le|digues(?:-li)?|posa(?:-hi)?|a[ñn][aá]de(?:le)?|afegeix(?:-hi)?)\s+(?:(?:tambi[eé]n|tamb[eé]|adem[aá]s|a m[eé]s)\s+)?que\s+(.+)$/iu.exec(x) || /^(?:tambi[eé]n|tamb[eé]|adem[aá]s|a m[eé]s)\s+que\s+(.+)$/iu.exec(x);
     if (m) { const c = cur.trim(); return { v: upStart(c + (/[.!?…:;,]$/.test(c) ? ' ' : '. ') + doIt(m[1].trim(), toWho) + '.') }; }
     const q = /^(?:sin|sense)\s+(.+)$/iu.exec(x); if (q) { const y = voiceEdit('quita ' + q[1], cur, true); if (y && y.v) return y; }
-    return fixOne(a, cur) || (x !== a.trim() ? voiceEdit(x, cur, true) : null);
+    const z = fixOne(a, cur) || voiceEdit(x, cur, true); if (z && z.v) z.v = z.v.replace(/(\s)([yi])\s+\2\s+(?=cuarto|media|pico|quart|mitja)/gi, '$1$2 '); return z && (z.v || x !== a.trim()) ? z : null;
   }
   function answerEdit(alts) {
     let miss = '';
@@ -2964,9 +2987,9 @@ document.addEventListener('DOMContentLoaded', () => {
   const G_ETA = '(?:cu[aá]nto (?:me )?(?:falta|queda)|cu[aá]nto tardo|a qu[eé] hora llego|cu[aá]ndo llego|quant (?:em )?(?:falta|queda)|quan arribo|a quina hora arribo|how long i have left|when i(?:\'ll| will)? (?:arrive|get there))(?:\\s+(?:para|per|en)?\\s*(?:llegar|arribar))?(?:\\s+(?:a|al|para|hasta|per a|fins a|to)?\\s*(?:la |el |mi |el meu |la meva )?(casa|trabajo|curro|oficina|feina|home|work))?';
   const G_V = '(?:(?:por favor|si us plau|please)\\s+)?(?:(?:y|i|and)\\s+)?(?:env[ií]a|m[aá]nda|p[aá]sa|comp[aá]rte|envia|passa|comparteix|send|share|envoie|partage|invia|manda|condividi|schicke?|teile|partilha)(?:r)?(?:le|les|-li|-los)?', G_D = '(?:dile|diles|d[ií]gale|av[ií]sa(?:le)?|digues(?:-li)?|avisa|tell|dis|di|sag|diz)', G_TO = '(?:a|al|para|per a|to|à|an|ao)';
   const GEO = [
-    [new RegExp('^' + G_V + '\\s+' + G_LOC + '\\s+' + G_TO + '\\s+(.+)$', 'iu'), 'loc'],
+    [new RegExp('^' + G_V + '\\s+' + G_LOC + '\\s+(?:' + G_TO + '|con|amb|with)\\s+(.+)$', 'iu'), 'loc'],
     [new RegExp('^' + G_V + '\\s+' + G_TO + '\\s+(.+?)\\s+' + G_LOC + '$', 'iu'), 'loc'],
-    [new RegExp('^' + G_D + '\\s+(?:' + G_TO + '\\s+)?(.+?)\\s+(?:de\\s+)?' + G_AT + '$', 'iu'), 'loc'],
+    [new RegExp('^(?:' + G_D + '|' + G_V + ')\\s+(?:' + G_TO + '\\s+)?(.+?)\\s+(?:de\\s+)?' + G_AT + '$', 'iu'), 'loc'],
     [new RegExp('^(?:' + G_D + '|' + G_V + ')\\s+(?:' + G_TO + '\\s+)?(.+?)\\s+(?:de\\s+)?' + G_ETA + '$', 'iu'), 'eta'],
   ];
   const GEOTAIL = new RegExp('^([\\s\\S]+?)[,.;]?\\s+(?:(?:y|i|and)\\s+)?(?:' + G_V + '|a[ñn][aá]de(?:le)?|p[oó]n(?:le)?|afegeix(?:-hi)?|add)\\s+' + G_LOC + '$', 'iu');
@@ -3263,8 +3286,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // ---------- manos libres en conducción: te lee el mensaje y pregunta «¿Lo envío?» ----------
   const ASK = {
-    es: { yes: /^(s[ií]|s[ií] s[ií]|vale|ok|okay|claro|venga|env[ií]a(lo)?|enviar|manda(lo)?|adelante|perfecto|correcto)$/, no: /^(no|no no|cancela(r)?|d[eé]jalo|espera)$/, more: /^(sigue|seguir|contin[uú]a|a[ñn]ade|a[ñn]adir|m[aá]s)$/, again: /^(rep[ií]te(lo)?|otra vez|l[eé]e(lo)?( otra vez)?|l[eé]emelo)$/ },
-    ca: { yes: /^(s[ií]|val|d'acord|ok|endavant|envia(-ho|'l)?|enviar)$/, no: /^(no|cancel·la|deixa-ho|espera)$/, more: /^(continua|segueix|afegeix|m[eé]s)$/, again: /^(repeteix(-ho)?|un altre cop|llegeix(-ho)?)$/ },
+    es: { yes: /^(s[ií]|s[ií] s[ií]|vale|ok|okay|claro|venga|env[ií]a(lo)?|enviar|manda(lo)?|adelante|perfecto|correcto|hecho)$/, no: /^(no|no no|casi que no|cancela(r)?|d[eé]jalo|espera)$/, more: /^(sigue|seguir|contin[uú]a|a[ñn]ade|a[ñn]adir|m[aá]s)$/, again: /^(rep[ií]te(lo)?|otra vez|l[eé]e(lo)?( otra vez)?|l[eé]emelo)$/ },
+    ca: { yes: /^(s[ií]|va envia|va envia-ho|fet|val|d'acord|ok|endavant|envia(-ho|'l)?|enviar)$/, no: /^(no|cancel·la|deixa-ho|espera)$/, more: /^(continua|segueix|afegeix|m[eé]s)$/, again: /^(repeteix(-ho)?|un altre cop|llegeix(-ho)?|torna(-ho)? a llegir(-ho)?|torna-m'ho a llegir)$/ },
     en: { yes: /^(yes|yeah|yep|ok|okay|sure|send|send it|go ahead)$/, no: /^(no|nope|cancel|wait)$/, more: /^(continue|keep going|add more|more)$/, again: /^(repeat|again|read it( again)?)$/ },
     fr: { yes: /^(oui|ouais|ok|d'accord|vas-y|envoie|envoyer)$/, no: /^(non|annule|attends)$/, more: /^(continue|ajoute|encore)$/, again: /^(répète|encore une fois|relis|lis-le)$/ },
     it: { yes: /^(s[ìi]|ok|va bene|certo|invia|invialo|manda)$/, no: /^(no|annulla|aspetta)$/, more: /^(continua|aggiungi|ancora)$/, again: /^(ripeti|di nuovo|rileggi|leggilo)$/ },
@@ -3471,7 +3494,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (PICK.test(n)) { endAsk(); deliver(null, 'wa', true); return; }
     }
     const miss = whoMiss(alts); if (miss && favs().length) { endAsk(); askWho(t('No encuentro a {0} en tus contactos.', miss), null, 'wa'); return; }
-    if (toWho) for (const a of alts) { const n = normCmd(a).replace(/^(?:s[ií]|no|mejor|solo) /, ''), r = (n.split(' ').length <= 2 || namedGroup(n)) && !matchAsk(n) ? pickFavs(n, true) : []; if (r.length === 1 && favScore >= 75) { endAsk(); confirmTo(r[0], 'wa'); return; } }   // «Jordi», a secas
+    if (toWho) for (const a of alts) { const n = normCmd(a).replace(/^(?:s[ií]|no|mejor|solo|millor|nom[eé]s) /, ''), r = (n.split(' ').length <= 2 || namedGroup(n)) && !matchAsk(n) ? pickFavs(n, true) : []; if (r.length === 1 && favScore >= 75) { endAsk(); confirmTo(r[0], 'wa'); return; } }   // «Jordi», a secas
     let k = null; for (const a of alts) { k = matchAsk(a); if (k) break; }
     endAsk();
     if (/^(?:fix|formal|warm|short|emoji|clearer|tr:)/.test(k || '')) {   // «Más corto», «Tradúcelo al inglés»: lo hace, te lo lee y vuelve a preguntar
@@ -4200,7 +4223,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   function getWorker() {
     if (worker) return worker;
-    worker = new Worker('worker.js?v=2026.12.28-116', { type: 'module' });
+    worker = new Worker('worker.js?v=2026.12.28-117', { type: 'module' });
     worker.onerror = () => { if (busy && !recording) { busy = false; setMic('idle'); bar.style.display = 'none'; setStatus('El modelo del móvil ha fallado. Prueba otra vez o usa la nube.', true); } };
     worker.onmessage = ({ data }) => {
       if (model() === 'groq' && !offlinePrep && data.kind !== 'tr' && /progress|ready|status/.test(data.type)) { bar.style.display = 'none'; return; }
