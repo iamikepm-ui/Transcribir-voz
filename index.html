@@ -1062,7 +1062,7 @@
       <button class="btn primary" id="licGo">Activar</button>
     </div>
     <a class="wpriv" href="privacidad.html" target="_blank" rel="noopener">Privacidad y condiciones</a>
-    <small class="wver">v2026.12.26-100</small>
+    <small class="wver">v2026.12.27-101</small>
   </div>
 </div>
 
@@ -1149,7 +1149,8 @@
       <li><b>«Respóndele que…» · «Envíaselo al mismo» · «Otra vez a Marta»</b><small>A la última persona a la que escribiste</small></li>
       <li><b>«Para Marta» · «Mejor a Jordi»</b><small>Elegir o cambiar a quién va, antes o después de dictar</small></li>
       <li><b>«Envíaselo a Marta» · «Envíalo por Telegram» · «Envíalo por SMS»</b><small>Enviar a un contacto o por otra app</small></li>
-      <li><b>«Envíaselo a Marta y a Jordi»</b><small>El mismo mensaje a varias personas, una detrás de otra</small></li>
+      <li><b>«Dile a Marta y a Jordi que…» · «Envíaselo a Marta y a Jordi»</b><small>El mismo mensaje a varias personas, una detrás de otra</small></li>
+      <li><b>«Y también a Jordi» · «Solo a Marta» · «A los dos»</b><small>Sumar o quitar personas cuando te pregunta «¿Lo envío?»</small></li>
       <li><b>«Llego a casa» · «Llego al trabajo»</b><small>Escribe en cuántos minutos llegas (guarda antes el sitio en Ajustes)</small></li>
       <li><b>«Llama a Marta»</b><small>Llamar a un contacto (por el manos libres)</small></li>
       <li><b>«Corrígelo» · «Más formal» · «Más corto» · «Añade emojis»</b><small>Retocar el mensaje con la IA</small></li>
@@ -1366,7 +1367,7 @@
       <p>⚠️ Con el vehículo en marcha no manipules el móvil: usa la voz o el botón del casco, o detente en un lugar seguro. Respeta siempre las normas de tráfico.</p>
       <p>Consejo: menú ⋮ de Chrome → «Añadir a pantalla de inicio».</p>
       <p><a href="privacidad.html" target="_blank" rel="noopener">Privacidad y condiciones de uso</a></p>
-      <p style="opacity:.6">PerezApp v2026.12.26-100</p>
+      <p style="opacity:.6">PerezApp v2026.12.27-101</p>
     </div>
   </div>
 </div>
@@ -1374,9 +1375,9 @@
 <div class="toast" id="toast"></div>
 <div class="snack" id="snack" role="status"><span id="snackMsg"></span><button id="snackBtn">Deshacer</button></div>
 
-<script src="i18n.js?v=2026.12.26-100" defer></script>
-<script src="licencia.js?v=2026.12.26-100" defer></script>
-<script src="format.js?v=2026.12.26-100" defer></script>
+<script src="i18n.js?v=2026.12.27-101" defer></script>
+<script src="licencia.js?v=2026.12.27-101" defer></script>
+<script src="format.js?v=2026.12.27-101" defer></script>
 <script>
 // se ejecuta cuando ya se han cargado i18n.js, licencia.js y format.js (defer): la pantalla se pinta antes
 document.addEventListener('DOMContentLoaded', () => {
@@ -1537,6 +1538,29 @@ document.addEventListener('DOMContentLoaded', () => {
   const LASTREF = /^(?:(?:env[ií]a(?:lo|selo)?|m[aá]nda(?:lo|selo)?|envia(?:-ho|-li-ho)?|send it|envoie(?:-le)?|invia(?:lo)?|manda(?:lo)?|schick es|envia(?:-o)?)\s+)?(?:(?:otra vez|de nuevo|un altre cop|again)\s+)?(?:al mismo|a la misma|al de antes|a la de antes|al [uú]ltimo|a la [uú]ltima|al mateix|a la mateixa|al d'abans|(?:to )?the same(?: person)?|(?:to )?the last one|au m[eê]me|à la m[eê]me|allo stesso|alla stessa|an dieselbe person|an denselben|ao mesmo|à mesma)$/;
   const REPLY = /^(?:resp[oó]nde(?:le|la)|cont[eé]sta(?:le|la)|respon(?:-li|-la)?|contesta(?:-li)?|reply|answer (?:him|her)|r[eé]ponds(?:-lui)?|rispondi(?:gli|le)|antworte(?: ihm| ihr)?|responde(?:-lhe)?)$/;
   function findFav(who, strict) { const r = findFavs(who, strict); return r.length === 1 ? r[0] : null; }
+  // varias personas a la vez: el primer contacto, con los demás en «also». «Marta y Jordi», «Marta, Jordi y Ana», «los dos», «todos»
+  const people = (f) => f ? [f, ...(f.also || [])] : [];
+  const nameOf = (f) => f && f.also && f.also.length ? listOf(people(f).map((x) => x.n)) : f ? f.n : '';
+  function asGroup(l) { const u = l.filter((f, i) => l.findIndex((o) => o.t === f.t) === i).map(({ also, ...f }) => f); return !u.length ? null : u.length > 1 ? { ...u[0], also: u.slice(1) } : u[0]; }
+  const ANDS = /\s*,\s*(?:(?:y|i|e|and|et|und)\s+)?|\s+(?:y|i|e|and|et|und)\s+/i, NTH = { dos: 2, two: 2, deux: 2, due: 2, tres: 3, three: 3, trois: 3, tre: 3, cuatro: 4, quatre: 4, four: 4 };
+  function findGroup(str, strict, among) {
+    const x = str.trim().replace(/^(?:a|al|para|per a|to|à|an|ao)\s+/i, ''), n = plain(x), list = among || favs();
+    const all = /^(?:todos|todas|todo el mundo|tots|totes|tothom|everyone|everybody|all|tous|tutti|alle)(?: ellos| ellas)?$/.test(n);
+    const cnt = /^(?:ambos|ambas|both|tots dos|totes dues|beide|entrambi)$/.test(n) ? 2 : NTH[(/^(?:a )?(?:los|las|els|les|the|tous les|toutes les|tutti e|todos los|todas las) (\S+)$/.exec(n) || [])[1]] || 0;
+    if (!strict && (all || cnt) && list.length > 1 && list.length <= 5 && (all || cnt === list.length)) { favScore = cnt ? 100 : 60; return asGroup(list); }   // «a todos» siempre se confirma con los nombres
+    if (!ANDS.test(x) || (findFavs(x, true).length && favScore >= 75)) return null;   // un contacto que se llama «Ana y Luis»
+    const out = []; let low = 100;
+    const one = (w) => { let f = findFavs(w, true); if (f.length === 1 && favScore >= 70) { low = Math.min(low, favScore); return f[0]; } if (strict) return null; f = findFavs(w); if (f.length !== 1 || favScore === 60) return null; low = Math.min(low, favScore); return f[0]; };
+    for (const part of x.split(ANDS)) {
+      const w = part.replace(/^(?:tambi[eé]n |tamb[eé] )?(?:(?:a|al|para|per a|to|à|an|ao)\s+)?/i, '').trim(), f = w && one(w);
+      if (f) { out.push(f); continue; }
+      const ws = w.split(/\s+/), l = ws.length > 1 && ws.length < 5 ? ws.map(one) : [];   // sin comas: «Marta Jordi y Ana»
+      if (!l.length || !l.every(Boolean)) return null; out.push(...l);
+    }
+    const g = asGroup(out); if (!g || !g.also || g.also.length > 4) return null;
+    favScore = low; return g;
+  }
+  const pickFavs = (str, strict, among) => { const g = findGroup(str, strict, among); return g ? [g] : findFavs(str, strict); };
   const listOf = (names, type) => { try { return new Intl.ListFormat(I.locale(), { type: type || 'conjunction' }).format(names); } catch { return names.join(', '); } };
   $('optFavs').value = store.get('favs', '');
   $('optFavs').oninput = () => { store.set('favs', $('optFavs').value); pickSig = ''; refresh(); drawFavs(); };
@@ -1784,7 +1808,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const w = String(name || '?').trim().split(/\s+/), ini = (w[0][0] || '?') + (w.length > 1 ? w[1][0] : ''); let h = 0; for (const c of String(name)) h = (h * 31 + c.charCodeAt(0)) % 360;
     el.textContent = ini; el.style.setProperty('--h', h);
   }
-  function paintTo() { $('toChip').hidden = !toWho; if (toWho) { $('toName').textContent = t('Para: {0}', toWho.n); paintAv($('toAv'), toWho.n); } paintPick(); }
+  function paintTo() { $('toChip').hidden = !toWho; if (toWho) { $('toName').textContent = t('Para: {0}', nameOf(toWho)); paintAv($('toAv'), toWho.n); } paintPick(); }
   // destinatarios habituales en la pantalla de inicio: un toque y el mensaje ya va para esa persona
   let pickSig = '';
   // si la tarjeta de inicio no cabe (prueba gratis + contactos en un móvil bajito), se compacta antes de cortar nada
@@ -1796,12 +1820,12 @@ document.addEventListener('DOMContentLoaded', () => {
   if (window.ResizeObserver) new ResizeObserver(() => fitHint()).observe($('chat'));
   new MutationObserver(() => requestAnimationFrame(fitHint)).observe($('hint'), { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden'] });
   function paintPick() {
-    const box = $('toPick'), list = favsByUse().slice(0, 3), sig = list.map((f) => f.t + f.n).join('|') + '#' + (toWho ? toWho.t : '') + ui();
+    const box = $('toPick'), list = favsByUse().slice(0, 3), sig = list.map((f) => f.t + f.n).join('|') + '#' + people(toWho).map((f) => f.t).join() + ui();
     if (sig === pickSig) return; pickSig = sig; box.textContent = '';
     for (const f of list) {
       const b = document.createElement('button'), av = document.createElement('span'), nm = document.createElement('span');
-      b.className = 'pk' + (toWho && toWho.t === f.t ? ' on' : ''); av.className = 'av'; paintAv(av, f.n); nm.textContent = f.n.split(' ')[0]; b.append(av, nm);
-      b.title = t('Para {0}', f.n); b.setAttribute('aria-pressed', !!(toWho && toWho.t === f.t));
+      b.className = 'pk' + (people(toWho).some((x) => x.t === f.t) ? ' on' : ''); av.className = 'av'; paintAv(av, f.n); nm.textContent = f.n.split(' ')[0]; b.append(av, nm);
+      b.title = t('Para {0}', f.n); b.setAttribute('aria-pressed', people(toWho).some((x) => x.t === f.t));
       b.onclick = () => { if (recording || busy) return; if (toWho && toWho.t === f.t) { toWho = null; toHold = false; } else { toWho = f; toHold = true; beep(740); } refresh(); };
       box.append(b);
     }
@@ -1903,7 +1927,7 @@ document.addEventListener('DOMContentLoaded', () => {
     $('count').textContent = t(n === 1 ? '{0} palabra' : '{0} palabras', n);
     if (!text.value.trim() && !recording && !busy && toWho && !toHold) { toWho = null; }
     paintTo();
-    const f0 = toWho || favs()[0], fav = f0 ? f0.n : '', hasTel = !!f0;
+    const f0 = toWho || favs()[0], fav = nameOf(f0), hasTel = !!f0;
     $$('.waLabel').forEach(l => l.textContent = hasTel ? (fav ? t('A {0}', fav) : t('A favorito')) : 'WhatsApp');
     $('wa').href = $('wa2').href = waUrl();
     const enc = encodeURIComponent(text.value.trim());
@@ -2253,9 +2277,26 @@ document.addEventListener('DOMContentLoaded', () => {
     '^(?:sag|sage|schreib|schreibe)\\s+' + NM + SEP,
     '^(?:diz|diga|escreve|manda mensagem)\\s+(?:a|à|ao|para)\\s+(?:a\\s+|o\\s+)?' + NM + SEP,
   ].map((x) => new RegExp(x, 'iu'));
+  // «Dile a Marta y a Jordi que…»: se busca la lista de nombres y la frase se lee como si solo estuviera el primero
+  const GNM = '(?:(?:mis?|la|el|en|na|l\'|al)\\s*)?\\p{L}+(?:\\s+\\p{Lu}\\p{L}*)?', GLIST = new RegExp('((?:^|\\s)(?:[aA]|[aA]l|[pP]ara|[pP]er a|[tT]o|[tT]ell|à|an|[sS]ag)\\s+)(' + GNM + '(?:(?:\\s*,\\s*(?:(?:y|i|e|and|et|und)\\s+)?|\\s+(?:y|i|e|and|et|und)\\s+)(?:(?:a|al|para|per a|to|à|an)\\s+)?' + GNM + ')+)', 'u');
+  function groupIn(x) {
+    const m0 = GLIST.exec(x); if (!m0 || m0.index > 45) return null; const m = [m0[2]]; m.index = m0.index + m0[1].length;
+    const names = m[0].split(ANDS).map((w) => w.replace(/^(?:a|al|para|per a|to|à|an)\s+/i, ''));
+    for (let k = names.length; k > 1; k--) {   // «Dile a Marta y a Jordi, llego tarde»: después de la coma ya puede ser el mensaje
+      let end = 0; { let i = 0; for (const w of names.slice(0, k)) i = m[0].indexOf(w, i) + w.length; end = i; }
+      const rest = x.slice(m.index + end), who = m[0].slice(0, end), whole = findFav(who, true), g = whole && favScore >= 75 ? whole : findGroup(who, true), y = x.slice(0, m.index) + 'Zzz' + rest;
+      const hit = () => { for (const re of TOWHO) { const h = re.exec(y); if (h && /^zzz(?: de)?$/i.test(h[1]) && h[2].trim()) return h[2].trim(); } return ''; };
+      if (g) { const r = hit(); if (r) return { f: g, rest: r }; continue; }
+      // uno está en tus contactos y otro no: no se envía solo a medias; se dice y se pregunta
+      const known = names.slice(0, k).map((w) => findFav(w, true)), i = known.findIndex((f) => !f);
+      if (known.some(Boolean) && i >= 0 && /^\p{Lu}/u.test(names[i]) && !findFavs(names[i]).length) { const r = hit(); if (r) return { f: null, miss: names[i], rest: r }; }
+    }
+    return null;
+  }
   function matchRecipient(str) {
     const x = str.trim().replace(/^[¿¡"«]+/, '');
     { const m = /^([\p{L}'-]+(?:\s+[\p{L}]+)?)\s*(?:que\b|qu'|that\b|che\b|dass\b|[:,.\-])\s*(.+)$/u.exec(x); const l = m && REPLY.test(normCmd(m[1])) ? lastTo() : null; if (l && m[2].trim()) return { f: l, rest: m[2].trim() }; }
+    { const g = groupIn(x); if (g) return g; }
     for (const re of TOWHO) { const m = re.exec(x); if (m) { const f = findFav(m[1], true) || findFav(m[1].split(/\s+/)[0], true); if (f && m[2].trim()) return { f, rest: m[2].trim() }; } }
     return null;
   }
@@ -2276,7 +2317,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (nm) { noteJust = true; const body = nm[1].replace(/[.»"]+$/, ''); addNote(body); beep(988); if (driving()) speak(t('Apuntado'), ui());
         snack('📝 Apuntado en Notas', 'Al mensaje', () => { notes = notes.slice(1); store.set('notes', notes); drawNotes(); append(tidy(s, !fromAI)); }, 7000); return; }
     }
-    if (!text.value.trim() && on('optVoiceCmd')) { const m = matchRecipient(s); if (m) { toWho = m.f; s = m.rest.charAt(0).toUpperCase() + m.rest.slice(1); paintTo(); } else { const u = unknownTo(s); missTo = u ? u.n : ''; if (u) s = u.rest.charAt(0).toUpperCase() + u.rest.slice(1); } } s = emojify(s); if (!fromAI && on('optPunct')) s = voiceCommands(s); bumpStat('w', (s.match(/[\p{L}\p{N}]+/gu) || []).length); append(tidy(s, !fromAI)); }
+    if (!text.value.trim() && on('optVoiceCmd')) { const m = matchRecipient(s); if (m) { toWho = m.f; missTo = m.miss || ''; s = m.rest.charAt(0).toUpperCase() + m.rest.slice(1); paintTo(); } else { const u = unknownTo(s); missTo = u ? u.n : ''; if (u) s = u.rest.charAt(0).toUpperCase() + u.rest.slice(1); } } s = emojify(s); if (!fromAI && on('optPunct')) s = voiceCommands(s); bumpStat('w', (s.match(/[\p{L}\p{N}]+/gu) || []).length); append(tidy(s, !fromAI)); }
   // «Qué hora es» → «¿Qué hora es?». Solo con la palabra que pregunta al principio y con su tilde: sin tilde puede no ser pregunta
   const ASKS = { es: /^(?:(?:oye|hola|perdona|y|pero)[,\s]+)?(?:(?:a|de|con|para|por|en|desde|hasta)\s+)?(?:qué(?!\s+(?:bien|mal|guay|bueno|buena|buenos|buenas|pena|rico|rica|bonito|bonita|alegría|guapo|guapa|va|suerte|lástima|asco|risa|fuerte|ilusión|susto|rollo|frío|calor|sueño|hambre|ganas|sé|tontería|maravilla)(?![\p{L}]))|quién|quiénes|cuál|cuáles|dónde|adónde|cuándo|cómo(?!\s+(?:me|nos)\s+(?:alegro|alegra|alegramos|gusta))|cuánt[oa]s?(?!\s+(?:me\s+alegro|tiempo\s+(?:sin|hace)|tiempo\s*$|lo\s+siento)))(?![\p{L}])/iu,
     ca: /^(?:(?:ei|hola|perdona|i|però)[,\s]+)?(?:(?:a|de|amb|per)\s+)?(?:què(?!\s+(?:bé|va|bo|bona)(?![\p{L}]))|qui\s+(?:és|ve|ha|vol)|quin(?:a|s|es)?\s+\p{L}+\s+(?:és|tens|vols|fas)|on\s+(?:ets|és|esteu|vas|sou)|quan\s+(?:arribes|vens|véns|ve|arribeu|surts)|quant\s+(?:val|costa|falta|trigues))(?![\p{L}])/iu };
@@ -2456,7 +2497,7 @@ document.addEventListener('DOMContentLoaded', () => {
   function matchToOnly(x) {
     const n = normCmd(x); if (n.split(' ').length > 9) return null;
     if ((REPLY.test(n) || LASTREF.test(n.replace(/^(?:para|per a|to|pour|per|für|an)\s+/, 'a '))) && lastTo() && !/^(?:env|m[aá]nd|send|invia|schick)/.test(n)) return [lastTo()];
-    for (const re of TOONLY) { const m = re.exec(n); if (m && m[1].split(' ').length <= 4) { const r = findFavs(m[1], true); if (r.length && favScore >= 70) return r; } }   // 70: el nombre entero, no «Marta llego tarde»
+    for (const re of TOONLY) { const m = re.exec(n); if (m && m[1].split(' ').length <= (/ (?:y|i|e|and|et|und) /.test(m[1]) ? 8 : 4)) { const r = pickFavs(m[1], true); if (r.length && favScore >= 70) return r; } }   // 70: el nombre entero, no «Marta llego tarde»
     return null;
   }
   // respuestas a «¿A quién?»: que lo elija yo en WhatsApp
@@ -2505,8 +2546,8 @@ document.addEventListener('DOMContentLoaded', () => {
     if (LASTREF.test(n0) && /^(?:env|m[aá]nd|send|invia|schick|manda|envoie)/.test(n0)) { sendWho = lastTo(); sendSure = true; sendVia = via; return 'send'; }
     const to = matchSendTo(n0);
     if (to && / (?:y|i|e|and|et|und) /.test(to)) {   // «envíaselo a Marta y a Jordi»: a cada uno, uno detrás de otro
-      const each = to.split(/ (?:y|i|e|and|et|und) /).map((x) => { const r = findFavs(x, true); return r.length === 1 && favScore >= 75 ? r[0] : null; });
-      if (each.length <= 5 && each.every(Boolean) && new Set(each.map((f) => f.t)).size === each.length) { sendWho = each[0]; sendMore = each.slice(1); sendSure = true; sendVia = via; return 'send'; }
+      const g = findGroup(to, true);
+      if (g && favScore >= 75) { sendWho = g; sendMore = g.also; sendSure = true; sendVia = via; return 'send'; }
     }
     if (to) {
       const r = findFavs(to);
@@ -2596,7 +2637,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     const tail = /^([\s\S]*?\S)[,;]?\s+(?:y\s+|i\s+|and\s+)?((?:env[ií]aselo|m[aá]ndaselo|envia-li-ho|envia-li|send it)\s+(?:a|al|to)\s+[^,.;:!?]+)[.!]?\s*$/iu.exec(raw.trim());
     if (tail && /\s/.test(tail[1])) {   // «Llego tarde, envíaselo a Marta»: puede ser parte del mensaje, así que se lee y se pregunta
-      const who = matchSendTo(tail[2]), f = who ? findFavs(who, true) : [];
+      const who = matchSendTo(tail[2]), f = who ? pickFavs(who, true) : [];
       if (f.length === 1 && favScore >= 70) { toWho = f[0]; toHold = true; paintTo(); return { text: tail[1].replace(/[,;]$/, '') + (/[.!?…]$/.test(tail[1]) ? '' : '.'), cmd: null }; }
     }
     return { text: raw, cmd: null };
@@ -2626,11 +2667,11 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   // abre WhatsApp, Telegram, SMS, correo o una llamada. Si a los 2 s seguimos aquí (el navegador lo bloqueó por no haber toque), botón grande
   let autoSendUntil = 0;   // «enviar» pedido por voz o con el botón: la versión Android pulsa el envío de WhatsApp sola
-  let needPerm = false, outName = '';
+  let needPerm = false, outName = '', outAll = [];   // outAll: a quién va saliendo el mismo mensaje
   const canAuto = () => { try { return !!(NAT && NAT.armSend && NAT.canAutoSend()); } catch { return false; } };
   // la app Android (1.6) avisa de si WhatsApp lo ha mandado de verdad
   window.__pzSent = (okSent) => {
-    const m = okSent ? (outName ? t('Enviado a {0}', outName) : t('Enviado')) : t('No se ha enviado. Míralo en WhatsApp.');
+    const m = okSent ? (outAll.length ? t('Enviado a {0}', listOf(outAll)) : t('Enviado')) : outAll.length > 1 ? t('No se ha enviado a {0}. Míralo en WhatsApp.', outName) : t('No se ha enviado. Míralo en WhatsApp.');
     setStatus((okSent ? '✓ ' : '') + m, !okSent); if (!okSent) sendQueue = [];
     if (!okSent || !sendQueue.length) speak(m, ui());
     if (!okSent) { sentMark = null; const o = outLast; if (o && !recording && (!text.value.trim() || text.value === o.v)) { setText(o.v, false); toWho = o.f || toWho; refresh(); $('bubble').classList.remove('sent'); } }   // no ha salido: el mensaje no se borra
@@ -2651,11 +2692,16 @@ document.addEventListener('DOMContentLoaded', () => {
     speakSeq([[q, ui()]], () => { if ($('drive').classList.contains('asking')) listenOnce(cb, () => setStatus('')); });
   }
   function askMore() { askShort(t('¿Otro mensaje?'), handleMore); quiet = 9; }
+  const SAMETO = /^(?:(?:s[ií]|yes|vale|ok)\s+)?(?:(?:(?:env[ií]a|m[aá]nda)(?:se)?lo\s+)?(?:(?:y\s+)?tambi[eé]n|tamb[eé]|(?:el|lo) mismo(?: mensaje)?|el mateix(?: missatge)?|also|(?:the )?same(?: message)?)(?:\s+(?:para|per))?\s+(?:a|al|to|para|per a)\s+(.+)|(?:env[ií]aselo|m[aá]ndaselo|envia-li|send it to)\s+(?:(?:tambi[eé]n|tamb[eé])\s+)?(?:a\s+|al\s+)?(.+?)(?:\s+(?:tambi[eé]n|tamb[eé]|too))?)$/;
   function handleMore(alts) {
     endAsk(); setStatus('');
+    for (const a of alts) {   // «También a Jordi», «Lo mismo a Jordi»: el mensaje que acaba de salir, a otra persona
+      const x = SAMETO.exec(normCmd(a)), r = x && outLast && outLast.v ? pickFavs(x[1] || x[2]) : [];
+      if (r.length === 1) { setText(outLast.v, false); toWho = r[0]; toHold = true; refresh(); $('bubble').classList.remove('sent'); confirmTo(r[0], 'wa'); return; }
+    }
     for (const a of alts) {   // «Dile a Jordi que…», «Mensaje para Marta», «Sí, a Jordi»
       if (wakeHeard([a])) return;
-      const m = /^(?:s[ií]|yes|oui|ja|sim|vale|ok)?\s*(?:a|al|para|to|à|au|an|ao|per a|per)\s+(.+)$/.exec(normCmd(a)), r = m ? findFavs(m[1]) : [];
+      const m = /^(?:s[ií]|yes|oui|ja|sim|vale|ok)?\s*(?:a|al|para|to|à|au|an|ao|per a|per)\s+(.+)$/.exec(normCmd(a)), r = m ? pickFavs(m[1]) : [];
       if (r.length) { setRecipient(r); return; }
     }
     if (alts.some((a) => ['yes', 'send', 'more'].includes(matchAsk(a)))) start();   // el micro ya avisa con un pitido
@@ -2694,7 +2740,7 @@ document.addEventListener('DOMContentLoaded', () => {
   function setRecipient(r) {
     if (r.length > 1) { if (recording) stop(); askWho('', r, 'wa', false, true); return; }
     toWho = r[0]; toHold = true; refresh();
-    const m = t('Para {0}', toWho.n);
+    const m = t('Para {0}', nameOf(toWho));
     setStatus('👤 ' + m + (text.value.trim() ? '' : ' · ' + t('Dime el mensaje')));
     if (recording) { beep(880); return; }   // en Rápido sigue escuchando: un pitido y el nombre arriba, sin hablar encima
     if (text.value.trim()) { if (!askToSend()) speak(m, ui()); return; }
@@ -2703,18 +2749,18 @@ document.addEventListener('DOMContentLoaded', () => {
   function doSend() {
     pendingSend = false;
     autoSendUntil = Date.now() + 30000;
-    const f = sendWho || toWho, via = sendVia || 'wa', miss = sendMiss, amb = sendAmb, sure = !sendWho || sendSure, more = sendWho ? sendMore : [];
+    const f = sendWho || toWho, via = sendVia || 'wa', miss = sendMiss, amb = sendAmb, sure = !sendWho || sendSure, more = sendWho ? sendMore : [], who = more.length ? { ...f, also: more } : f;
     sendWho = null; sendVia = ''; sendMiss = ''; sendAmb = null; sendSure = true; sendMore = [];
-    sendQueue = text.value.trim() && (via === 'wa' || via === 'sms') ? more.map((x) => [x, via === 'sms' ? 'sms:' + intlTel(x.t) + '?&body=' + encodeURIComponent(text.value.trim()) : waUrl(x.t), via]) : [];
+    sendQueue = [];
     if (!text.value.trim()) { say('empty'); return; }
-    if (f && !sure && SRQ) { confirmTo(f, via); return; }   // nombre oído a medias («Yordi»): «¿A Jordi?»
+    if (f && !sure && SRQ) { confirmTo(who, via); return; }   // nombre oído a medias («Yordi»): «¿A Jordi?»
     // sin destinatario y con varios contactos: te pregunta a quién en vez de mandarlo al primero
     if (!f && (via === 'wa' || via === 'sms')) {
       const n = favs().length;
       if ((miss || amb || n > 1) && n && SRQ) { askWho(miss ? t('No encuentro a {0} en tus contactos.', miss) : '', amb, via); return; }
       if (miss) { const m = t('No encuentro a {0} en tus contactos.', miss) + ' ' + t('Elígelo en {0}.', via === 'sms' ? 'SMS' : 'WhatsApp'); speak(m, ui()); setStatus(m, true); return void setTimeout(() => deliver(null, via, true), 2600); }
     }
-    deliver(f, via);
+    deliver(who, via);
   }
   // pregunta «¿A quién se lo envío?» y escucha un nombre; «elegir» abre WhatsApp para escogerlo allí
   let whoTries = 0;
@@ -2733,7 +2779,7 @@ document.addEventListener('DOMContentLoaded', () => {
     let k = null;
     for (const a of alts) {
       const n = normCmd(a), name = matchSendTo(a) || n.replace(/^(?:s[ií]|yes|oui|ja|sim|vale|ok|pues)\s+/, '');
-      let r = findFavs(name); const sc = favScore; if (only) r = r.filter((f) => only.some((o) => o.t === f.t));
+      let r = pickFavs(name, false, only); const sc = favScore; if (only) r = r.filter((f) => only.some((o) => o.t === f.t));
       if (!r.length && !only && (LASTREF.test(n) || REPLY.test(n)) && lastTo()) r = [lastTo()];
       if (r.length === 1) { endAsk(); if (toOnly) setRecipient(r); else if ((sc && sc < 75 && !only) || echoName) confirmTo(r[0], via); else deliver(r[0], via); return; }
       if (r.length > 1) { endAsk(); askWho('', r, via, true, toOnly); return; }
@@ -2748,16 +2794,16 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   // «¿A Jordi?»: cuando el nombre se oyó a medias, antes de abrir WhatsApp. «No, a Marta» también vale
   function confirmTo(f, via) {
-    const q = t('¿A {0}?', f.n);
+    const q = t('¿A {0}?', nameOf(f));
     $('drive').classList.add('asking'); setStatus('🗣️ ' + q + ' · ' + t('«sí» o «no»'));
     const hc = (alts) => {
       endAsk();
       for (const a of alts) {
-        const other = matchSendTo(a), ro = other ? findFavs(other, true) : [];   // «envíaselo a Marta»: a Marta, no al que se preguntaba
+        const other = matchSendTo(a), ro = other ? pickFavs(other, true) : [];   // «envíaselo a Marta»: a Marta, no al que se preguntaba
         if (ro.length === 1) { deliver(ro[0], via); return; }
         const k = matchAsk(a);
         if (k === 'yes' || k === 'send') { deliver(f, via); return; }
-        const n = normCmd(a).replace(/^(?:no|non|nein|não|nao)\s+/, ''), r = n.split(' ').length <= 5 && (!k || k === 'no') ? findFavs(n.replace(/^(?:mejor|millor|env[ií]aselo|m[aá]ndaselo)\s+/, ''), true) : [];   // «no, a Marta»
+        const n = normCmd(a).replace(/^(?:no|non|nein|não|nao)\s+/, ''), r = n.split(' ').length <= 5 && (!k || k === 'no') ? pickFavs(n.replace(/^(?:mejor|millor|solo|s[oó]lo|nom[eé]s|env[ií]aselo|m[aá]ndaselo)\s+/, ''), true) : [];   // «no, a Marta»
         if (r.length === 1) { deliver(r[0], via); return; }
       }
       askWho('', null, via, true);
@@ -2766,10 +2812,11 @@ document.addEventListener('DOMContentLoaded', () => {
     speakSeq([[q, ui()]], () => listenOnce(hc, () => setStatus(t('Di «envíaselo a …» cuando quieras.'))));
   }
   // varios destinatarios: al volver de WhatsApp, botón grande para el siguiente (el móvil pide un toque para abrir cada chat)
+  function queueRest(f, via) { sendQueue = f && f.also && text.value.trim() && (via === 'wa' || via === 'sms') ? f.also.map((x) => [x, via === 'sms' ? 'sms:' + intlTel(x.t) + '?&body=' + encodeURIComponent(text.value.trim()) : waUrl(x.t), via]) : []; }
   function nextInQueue() {
     if (!sendQueue.length || document.hidden || recording || $('outRoot').classList.contains('open')) return;
-    const [f, url, via] = sendQueue.shift(); noteTo(f);
-    if (via === 'wa' && canAuto()) { const m = t('Enviando a {0}', f.n); outName = f.n; outLast = { f, v: (outLast && outLast.v) || text.value }; setStatus(m); speak(m, ui()); autoSendUntil = Date.now() + 30000; setTimeout(() => openOut(url, '💬 ' + t('WhatsApp a {0}', f.n)), 700); return; }   // con el permiso, el segundo también sale solo
+    const [f, url, via] = sendQueue.shift(); noteTo(f); outAll.push(f.n);
+    if (via === 'wa' && canAuto()) { const m = t('Enviando a {0}', f.n); outName = f.n; outLast = { f: asGroup([f, ...sendQueue.map((q) => q[0])]), v: (outLast && outLast.v) || text.value }; setStatus(m); speak(m, ui()); autoSendUntil = Date.now() + 30000; setTimeout(() => openOut(url, '💬 ' + t('WhatsApp a {0}', f.n)), 700); return; }   // con el permiso, el segundo también sale solo
     $('outHint').textContent = t('Ahora a {0}. Toca el botón:', f.n);
     $('outGo').textContent = '💬 ' + t(via === 'sms' ? 'SMS a {0}' : 'WhatsApp a {0}', f.n); $('outGo').href = url;
     if (/^https?:/.test(url)) $('outGo').target = '_blank'; else $('outGo').removeAttribute('target');
@@ -2782,6 +2829,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (f && (via === 'wa' || via === 'sms')) noteTo(f);
     saveHist(); markSent(); flyPlane();
     const app = { wa: 'WhatsApp', tg: 'Telegram', sms: 'SMS', mail: t('correo') }[via];
+    queueRest(f, via); outAll = f ? [f.n] : [];
     outName = f ? f.n : ''; if (via === 'wa') outLast = { f, v: text.value, pick };
     const msg = NAT && via === 'wa' && !canAuto() ? t('Abro WhatsApp. Falta que toques Enviar.') : f && (via === 'wa' || via === 'sms') ? t('Enviando a {0}', f.n) + (via === 'sms' ? ' · SMS' : '') : t('Abriendo {0}', app);
     speak(msg, ui()); setStatus(msg);
@@ -2840,7 +2888,7 @@ document.addEventListener('DOMContentLoaded', () => {
     missTo = '';
     $('drive').classList.add('asking'); setStatus('🗣️ ¿Lo envío? Di «sí», «no», «léelo» o «sigue».');
     const fl = favsByUse(), one = toWho || (fl.length === 1 ? fl[0] : null);
-    const q = one ? t('¿Se lo envío a {0}?', one.n) : fl.length > 1 ? (fl.length <= 4 ? t('¿A quién se lo envío? ¿{0}?', listOf(fl.map((f) => f.n), 'disjunction')) : t('¿A quién se lo envío?')) : t('¿Lo envío?');
+    const q = one ? t('¿Se lo envío a {0}?', nameOf(one)) : fl.length > 1 ? (fl.length <= 4 ? t('¿A quién se lo envío? ¿{0}?', listOf(fl.map((f) => f.n), 'disjunction')) : t('¿A quién se lo envío?')) : t('¿Lo envío?');
     askUi(q, !one && fl.length > 1 ? [...fl.slice(0, 4).map((f) => ['👤 ' + f.n, f.n, 'yes']), ['✕ ' + t('No'), 'no', 'no']] : YESNO(), handleAnswer);
     speakSeq([[text.value.trim(), lang], [q, ui()]], listenAnswer);
     return true;
@@ -2924,17 +2972,26 @@ document.addEventListener('DOMContentLoaded', () => {
     const go = () => { if (asking !== r) { clearTimeout(to); return; } lisAt = Date.now(); try { r.start(); $('askQ').dataset.l = '🎙️ ' + t('Te escucho…'); $('askBar').classList.add('listen'); if (navigator.vibrate) navigator.vibrate(30); } catch { $('drive').classList.remove('asking'); } };
     if (NSR && C !== EarCloud && warm) { dropMic(); setTimeout(go, 250); } else go();   // Android deja en silencio al reconocedor si la app aún tiene el micro abierto
   }
+  const ADDTO = /^(?:(?:s[ií]|yes|vale|ok|oui|ja|sim)\s+)?(?:(?:(?:y|i|e|and|et|und)\s+(?:tambi[eé]n\s+|tamb[eé]\s+|also\s+)?|tambi[eé]n\s+|tamb[eé]\s+|also\s+|(?:a[ñn]ade|afegeix|add)\s+)(?:a|al|para|per a|to|à|an|ao)\s+(.+?)|(?:a|al|para|per a|to)\s+(.+?)\s+(?:tambi[eé]n|tamb[eé]|too|aussi|anche|auch))$/;
+  const DROPTO = /^(?:no\s+)?(?:(?:quita|menos|treu|menys|remove|not)|(?:pero\s+)?no)\s+(?:a|al|to)\s+(.+)$/;
   function handleAnswer(alts) {
+    if (toWho) for (const a of alts) {   // «Sí, y también a Jordi», «Añade a Jordi»: se suma; «Quita a Jordi»: se quita. Te repite a quién va
+      const n = normCmd(a), add = ADDTO.exec(n), rem = toWho.also && DROPTO.exec(n), r = add || rem ? pickFavs((add || rem).slice(1).find(Boolean), true) : [];
+      if (r.length !== 1 || favScore < 70) continue;
+      const now = people(toWho), l = add ? [...now, ...people(r[0])] : now.filter((f) => !people(r[0]).some((o) => o.t === f.t));
+      if (!l.length || (rem && l.length === now.length)) continue;
+      endAsk(); toWho = asGroup(l); toHold = true; refresh(); confirmTo(toWho, 'wa'); return;
+    }
     const fl = favs(), whoQ = !toWho && fl.length > 1;   // la pregunta era «¿A quién se lo envío?»
     for (const a of alts) {   // «No, a Jordi»: cambia de persona, y te lo confirma
-      const x = /^(?:no|nein|non|n[aã]o)\s+(?:mejor\s+|millor\s+|env[ií]aselo\s+|m[aá]ndaselo\s+)?(?:a|al|para|to|à|an|ao|per a|per)\s+(.+)$/.exec(normCmd(a)), r = x ? findFavs(x[1]) : [];
+      const x = /^(?:no|nein|non|n[aã]o)\s+(?:mejor\s+|millor\s+|solo\s+|s[oó]lo\s+|nom[eé]s\s+|only\s+|env[ií]aselo\s+|m[aá]ndaselo\s+)*(?:a|al|para|to|à|an|ao|per a|per)\s+(.+)$/.exec(normCmd(a)), r = x ? pickFavs(x[1]) : [];
       if (r.length === 1) { endAsk(); confirmTo(r[0], 'wa'); return; }
     }
     if (answerEdit(alts)) return;
     for (const a of alts) {
-      const n = normCmd(a), m = /^(?:s[ií]|yes|oui|ja|sim|vale|ok)?\s*(?:a|al|para|to|à|au|an|ao|per a)\s+(.+)$/.exec(n);
+      const n = normCmd(a), m = /^(?:s[ií]|yes|oui|ja|sim|vale|ok)?\s*(?:(?:pero )?(?:solo|s[oó]lo|nom[eé]s|only) )?(?:a|al|para|to|à|au|an|ao|per a)\s+(.+)$/.exec(n);
       const name = matchSendTo(a) || (m && m[1]) || (whoQ && !matchAsk(a) ? n : '');
-      let r = name ? findFavs(name) : []; const sc = favScore;
+      let r = name ? pickFavs(name) : []; const sc = favScore;
       if (!r.length && (LASTREF.test(n) || REPLY.test(n)) && lastTo()) r = [lastTo()];
       if (r.length === 1) { endAsk(); if ((sc && sc < 75) || echoName) confirmTo(r[0], 'wa'); else { sendWho = r[0]; doSend(); } return; }
       if (r.length > 1) { endAsk(); askWho('', r, 'wa', true); return; }
@@ -3432,7 +3489,7 @@ document.addEventListener('DOMContentLoaded', () => {
   $('dUndo').onclick = () => { endAsk(); $('undo').click(); };
   $('dClear').onclick = () => { endAsk(); $('clear').click(); };
   $('wa').addEventListener('click', () => { saveHist(); markSent(); confetti($('wa')); flyPlane(); });
-  [$('wa'), $('wa2')].forEach((b) => b.addEventListener('click', () => noteTo(toWho || favs()[0])));
+  [$('wa'), $('wa2')].forEach((b) => b.addEventListener('click', () => { noteTo(toWho || favs()[0]); queueRest(toWho, 'wa'); outAll = people(toWho).slice(0, 1).map((f) => f.n); }));
   for (const id of ['tg', 'sms', 'mail']) $(id).addEventListener('click', () => { if (text.value.trim()) { saveHist(); markSent(); flyPlane(); } }); $('wa2').addEventListener('click', () => { saveHist(); markSent(); confetti($('wa2')); });
   for (const id of ['tg', 'sms', 'mail', 'google']) $(id).addEventListener('click', (e) => {
     if (!text.value.trim()) { e.preventDefault(); toast('No hay texto'); return; }
@@ -3634,7 +3691,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   function getWorker() {
     if (worker) return worker;
-    worker = new Worker('worker.js?v=2026.12.26-100', { type: 'module' });
+    worker = new Worker('worker.js?v=2026.12.27-101', { type: 'module' });
     worker.onerror = () => { if (busy && !recording) { busy = false; setMic('idle'); bar.style.display = 'none'; setStatus('El modelo del móvil ha fallado. Prueba otra vez o usa la nube.', true); } };
     worker.onmessage = ({ data }) => {
       if (model() === 'groq' && !offlinePrep && data.kind !== 'tr' && /progress|ready|status/.test(data.type)) { bar.style.display = 'none'; return; }
