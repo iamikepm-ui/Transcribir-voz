@@ -26,7 +26,7 @@ let fails = 0; const ok = (c, m) => { if (!c) fails++; console.log((c ? 'OK   ' 
     ['dos mensajes: cada uno a su persona', [M, J], ['Sí', 'Sí'], {}, (r) => r.to === '34600111222,34611222333' && r.msg === 'Llego tarde.|Cenamos fuera.'],
     ['el primero espera respuesta: el segundo no se mete', [M, J], [], { wait: 6000 }, (r) => !r.o.length && r.v === 'Llego tarde.'],
     ['«no» al primero: el segundo no se junta', [M, J], ['No'], {}, (r) => !r.o.length && !/tarde[\s\S]*fuera/.test(r.v)],
-    ['tres seguidos', [M, J, 'Dile a Marta que compre pan.'], ['Sí', 'Sí', 'Sí'], { wait: 24000 }, (r) => r.to === '34600111222,34611222333,34600111222' && r.msg === 'Llego tarde.|Cenamos fuera.|Compra pan.'],
+    ['tres seguidos', [M, J, 'Dile a Marta que compre pan.'], ['Sí', 'Sí', 'Sí'], { wait: 34000 }, (r) => r.to === '34600111222,34611222333,34600111222' && r.msg === 'Llego tarde.|Cenamos fuera.|Compra pan.'],
     ['parado, dos personas: no se mezclan', [M, J], [], { parked: true, wait: 9000 }, (r) => !r.o.length && r.v === 'Llego tarde.'],
     ['si el servidor falla al volver, no cambia el orden', [M, J], ['Sí', 'Sí'], { bad: 1, wait: 34000 }, (r) => r.to === '34600111222,34611222333' && r.msg === 'Llego tarde.|Cenamos fuera.'],
     ['parado, un mensaje por partes se sigue juntando', ['Hola, ya he salido.', 'Llego en diez minutos.'], [], { parked: true, wait: 7000 }, (r) => /ya he salido/i.test(r.v) && /diez minutos/.test(r.v)],

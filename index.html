@@ -529,7 +529,7 @@
   .topick .pk.add span:last-child { max-width:none; }
   .topick .pk.on { border-color:var(--a1); background:color-mix(in srgb,var(--a1) 24%,var(--panel)); }
   .gloves .topick .pk { min-height:46px; font-size:15px; } .gloves .av { width:32px; height:32px; font-size:13px; }
-  @container (max-height:395px) { .topick { display:none; } }
+  @container (max-height:290px) { .topick { display:none; } }
   .dlang { display:none; justify-content:center; padding:2px 0 4px; }
   .drive .dlang { display:flex; } .drive .dlang .langseg button { min-height:46px; font-size:17px; padding:6px 22px; }
   @media (max-height:520px) { .drive .dlang { display:none; } }
@@ -940,6 +940,43 @@
   @media (max-width:350px) { .app > header { gap:6px; } .brand, .brandbtn { gap:9px; font-size:17px; } .app > header .round, .gloves .app > header .round { width:46px; height:46px; } .sheet h2 { font-size:19px; } }
   /* horizontal, en el soporte del coche: micro grande */
   @media (orientation:landscape) and (max-height:600px) { .app > .dock .mic-wrap, .gloves .app > .dock .mic-wrap { width:min(150px,38dvh); } .app > .dock { padding:8px 10px; } }
+  /* compacto: más información a la vista en paneles y listas. El modo conducción no se toca y nada que se pulse baja de 44 px */
+  .sheet { padding-left:14px; padding-right:14px; border-radius:22px 22px 0 0; }
+  .sheet h2 { margin:0 -14px 4px; padding:4px 14px 4px; font-size:19px; gap:8px; } .sheet h2 .ic { width:21px; height:21px; }
+  .sheet h2 .round, .gloves .sheet h2 .round { width:44px; height:44px; } .sheet h2 .round svg { width:19px; height:19px; }
+  .shead { margin:0 -14px 8px; } .shead h2 { margin:0; }
+  .snav { gap:2px; padding:0 10px 6px; } .snav button, .gloves .snav button { min-height:44px; padding:4px 12px; font-size:14px; }
+  .sheet h3 { margin:16px 2px 6px; font-size:15px; }
+  .group { border-radius:16px; }
+  .opt, .gloves .opt { min-height:50px; padding:8px 12px; gap:10px; } .opt.col { gap:6px; }
+  .opt .lbl { font-size:14.5px; line-height:1.28; } .opt .lbl small { font-size:12.5px; line-height:1.3; margin-top:1px; }
+  .opt .btn { min-height:44px; padding:8px 12px; font-size:14px; border-radius:12px; } .opt select { font-size:14px; }
+  .opt.col textarea { min-height:62px; padding:8px 10px; font-size:14.5px; line-height:1.3; }
+  .sharecard { padding:8px 12px; gap:10px; margin:2px 0 0; border-radius:14px; } .sharecard b { font-size:15px; line-height:1.25; } .sharecard small { font-size:12.5px; line-height:1.3; margin-top:1px; } .sharecard .btn { min-height:44px; padding:8px 12px; font-size:14px; border-radius:12px; } .sharecard .btn svg { width:17px; height:17px; }
+  .clist { gap:4px; margin-top:2px; } .crow { min-height:48px; padding:4px 10px; gap:10px; border-radius:12px; } .crow .av { width:32px; height:32px; font-size:13.5px; }
+  .crow b { font-size:15px; line-height:1.2; } .crow small { font-size:12.5px; line-height:1.25; } .crow i { font-size:11.5px; padding:2px 8px; }
+  .cbtns { gap:6px; margin-top:2px; } .cbtns .btn { min-height:46px; padding:6px 8px; font-size:14.5px; } .cform { gap:8px; } .cform label input[type=text], .cform label input[type=tel] { min-height:48px; font-size:17px; padding:8px 12px; }
+  .steps { font-size:14px; line-height:1.35; margin:4px 0 2px; } .steps li + li { margin-top:4px; } .hfl { gap:5px; margin-top:4px; } .hfl li { font-size:14.5px; line-height:1.3; }
+  /* ayuda: una tarjeta por apartado, con las frases en filas */
+  .vcg + .vcg { margin-top:6px; } .vcg summary { min-height:46px; padding:0 12px; gap:10px; border-radius:14px; font-size:15px; } .vcg[open] summary { margin-bottom:4px; }
+  .vclist { gap:0; border:1px solid var(--line); border-radius:14px; overflow:hidden; background:var(--s1); } [data-theme="light"] .vclist { background:#f7f9f8; }
+  .vclist li, [data-theme="light"] .vclist li { padding:7px 12px; border:0; border-radius:0; background:none; } .vclist li + li, [data-theme="light"] .vclist li + li { border-top:1px solid var(--line); }
+  .vclist b { font-size:14.5px; line-height:1.28; } .vclist small { font-size:12.5px; line-height:1.3; margin-top:1px; }
+  .phhint { margin:2px 0 8px; font-size:13px; line-height:1.3; }
+  /* historial: el texto y, debajo, a quién, cuándo y los botones en la misma fila */
+  .htabs { padding:3px; margin-bottom:6px; border-radius:13px; } .htabs button { min-height:44px; font-size:14px; } .histq { margin-bottom:6px; padding:9px 12px; min-height:44px; font-size:14.5px; }
+  .hist { gap:6px; } .hist li:not(.empty) { padding:8px 6px 0 12px; border-radius:14px; gap:0 2px; } .hist li:not(.empty) .t { display:contents; }
+  .hist li:not(.empty) .t > span { flex:1 1 100%; padding-right:6px; font-size:15px; line-height:1.3; }
+  .hist li:not(.empty) .t small { flex:1 1 0; min-width:0; margin:0; font-size:12.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .hist .t .who { display:inline-flex; vertical-align:middle; gap:5px; margin-right:7px; -webkit-line-clamp:none; overflow:visible; } .hist .who .av { display:inline-grid; place-items:center; flex:none; }
+  .hist li .chip { min-height:44px; padding:0 10px; font-size:14px; } .hist li .chip.star { min-width:44px; justify-content:center; padding:0; } .hist li .chip.hdel, .gloves .hist .hdel { width:44px; padding:0; }
+  .btn.ghost.histall { margin-top:8px; min-height:44px; padding:8px; font-size:14px; }
+  /* mensaje e inicio */
+  .chat.idle .empty-hint { row-gap:9px; padding:14px 14px 12px; } .chat.idle .empty-hint.tight { row-gap:7px; padding:8px 10px; } .chat.idle .empty-hint > .hintrow { gap:6px; }
+  .chat.idle .hintrow .hintwrite { min-height:46px; border-radius:12px; } .chat.idle .empty-hint > .dayrow { margin:0; }
+  .chat.idle .empty-hint > .topick { grid-column:1 / -1; }
+  .chat.idle .empty-hint:not(.tight) .topick .pk { padding:4px; gap:3px; border-radius:14px; font-size:14px; } .chat.idle .empty-hint:not(.tight) .topick .pk .av { width:46px; height:46px; font-size:18px; }
+  .bubble { padding:9px 10px 6px 12px; border-radius:18px 6px 18px 18px; } .chat { border-radius:20px; } .dock { border-radius:24px; }
 </style>
 </head>
 <body>
@@ -1068,7 +1105,7 @@
       <button class="btn primary" id="licGo">Activar</button>
     </div>
     <a class="wpriv" href="privacidad.html" target="_blank" rel="noopener">Privacidad y condiciones</a>
-    <small class="wver">v2026.12.28-112</small>
+    <small class="wver">v2026.12.28-113</small>
   </div>
 </div>
 
@@ -1399,7 +1436,7 @@
       <p>⚠️ Con el vehículo en marcha no manipules el móvil: usa la voz o el botón del casco, o detente en un lugar seguro. Respeta siempre las normas de tráfico.</p>
       <p>Consejo: menú ⋮ de Chrome → «Añadir a pantalla de inicio».</p>
       <p><a href="privacidad.html" target="_blank" rel="noopener">Privacidad y condiciones de uso</a></p>
-      <p style="opacity:.6">PerezApp v2026.12.28-112</p>
+      <p style="opacity:.6">PerezApp v2026.12.28-113</p>
     </div>
   </div>
 </div>
@@ -1407,9 +1444,9 @@
 <div class="toast" id="toast"></div>
 <div class="snack" id="snack" role="status"><span id="snackMsg"></span><button id="snackBtn">Deshacer</button></div>
 
-<script src="i18n.js?v=2026.12.28-112" defer></script>
-<script src="licencia.js?v=2026.12.28-112" defer></script>
-<script src="format.js?v=2026.12.28-112" defer></script>
+<script src="i18n.js?v=2026.12.28-113" defer></script>
+<script src="licencia.js?v=2026.12.28-113" defer></script>
+<script src="format.js?v=2026.12.28-113" defer></script>
 <script>
 // se ejecuta cuando ya se han cargado i18n.js, licencia.js y format.js (defer): la pantalla se pinta antes
 document.addEventListener('DOMContentLoaded', () => {
@@ -1873,7 +1910,7 @@ document.addEventListener('DOMContentLoaded', () => {
   function fitText() {
     const bu = $('bubble'), sc = $('scroll');
     if (getComputedStyle(bu).display === 'none' || !sc.clientHeight) { bu.style.removeProperty('--tfs'); autosize(); return; }
-    const base = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--fs')) || 19, max = Math.min(Math.round(base * 1.6), 36);
+    const base = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--fs')) || 19, max = Math.min(Math.round(base * 1.3), 30);
     const padB = parseFloat(getComputedStyle(sc).paddingBottom) || 0;
     const fits = (fs) => {
       bu.style.setProperty('--tfs', fs + 'px'); text.style.height = 'auto'; text.style.height = (text.scrollHeight + 1) + 'px';
@@ -3784,6 +3821,11 @@ document.addEventListener('DOMContentLoaded', () => {
     hist = [{ t: v, d: Date.now(), to: w ? w.n : (old && old.to) || '', all, p: !!(old && old.p) }, ...pins, ...plain2].sort((a, b) => (b.p ? 1 : 0) - (a.p ? 1 : 0) || b.d - a.d);
     store.set('hist', hist); drawHist();
   }
+  // hoy, solo la hora; esta semana, el día y la hora; antes, la fecha
+  function shortWhen(d) {
+    const x = new Date(d), h = { hour: '2-digit', minute: '2-digit' }, age = Date.now() - d; if (x.toDateString() === new Date().toDateString()) return x.toLocaleTimeString(I.locale(), h);
+    return age > 0 && age < 6 * 864e5 ? x.toLocaleString(I.locale(), { weekday: 'short', ...h }) : x.toLocaleString(I.locale(), { day: 'numeric', month: 'short', ...h });
+  }
   function drawHist() {
     const ul = $('hist'); ul.textContent = ''; $('histN').textContent = hist.length || ''; $('histAll').hidden = !hist.length || histTab !== 'msgs';
     $('histQ').hidden = histTab !== 'msgs' || hist.length < 6;
@@ -3793,7 +3835,7 @@ document.addEventListener('DOMContentLoaded', () => {
     for (const h of shown) {
       const li = document.createElement('li'), w = document.createElement('div'); w.className = 't'; if (h.p) li.className = 'pin';
       const sp = document.createElement('span'); sp.textContent = h.t;
-      const sm = document.createElement('small'); sm.textContent = new Date(h.d).toLocaleString(I.locale(), { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+      const sm = document.createElement('small'); sm.textContent = shortWhen(h.d);
       if (h.to) { const who = document.createElement('span'), av = document.createElement('span'); who.className = 'who'; av.className = 'av'; paintAv(av, h.to); who.append(av, h.to); sm.prepend(who); }
       w.append(sp, sm);
       const st = document.createElement('button'); st.className = 'chip star'; st.textContent = h.p ? '★' : '☆'; st.setAttribute('aria-label', t(h.p ? 'Quitar de favoritos' : 'Guardar como favorito')); st.setAttribute('aria-pressed', !!h.p);
@@ -3815,7 +3857,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!notes.length) { const li = document.createElement('li'); li.className = 'empty'; li.textContent = t('Di «apunta…» o «recuérdame…» y lo guardo aquí.'); ul.append(li); return; }
     for (const n of notes) {
       const li = document.createElement('li'), w = document.createElement('div'), sp = document.createElement('span'), sm = document.createElement('small'); w.className = 't';
-      sp.textContent = n.t; sm.textContent = new Date(n.d).toLocaleString(I.locale(), { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); w.append(sp, sm);
+      sp.textContent = n.t; sm.textContent = shortWhen(n.d); w.append(sp, sm);
       const b = document.createElement('button'); b.className = 'chip'; b.textContent = t('Usar'); b.onclick = () => { setText(n.t); $('histRoot').classList.remove('open'); };
       const x = document.createElement('button'); x.className = 'chip hdel'; x.textContent = '✓'; x.setAttribute('aria-label', t('Hecho: borrar la nota')); x.title = t('Hecho: borrar la nota');
       x.onclick = () => { const at = notes.indexOf(n); notes = notes.filter((y) => y !== n); store.set('notes', notes); drawNotes(); snack('Nota borrada', 'Deshacer', () => { notes.splice(Math.max(0, at), 0, n); store.set('notes', notes); drawNotes(); }); };
@@ -4047,7 +4089,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   function getWorker() {
     if (worker) return worker;
-    worker = new Worker('worker.js?v=2026.12.28-112', { type: 'module' });
+    worker = new Worker('worker.js?v=2026.12.28-113', { type: 'module' });
     worker.onerror = () => { if (busy && !recording) { busy = false; setMic('idle'); bar.style.display = 'none'; setStatus('El modelo del móvil ha fallado. Prueba otra vez o usa la nube.', true); } };
     worker.onmessage = ({ data }) => {
       if (model() === 'groq' && !offlinePrep && data.kind !== 'tr' && /progress|ready|status/.test(data.type)) { bar.style.display = 'none'; return; }
