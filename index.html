@@ -1062,7 +1062,7 @@
       <button class="btn primary" id="licGo">Activar</button>
     </div>
     <a class="wpriv" href="privacidad.html" target="_blank" rel="noopener">Privacidad y condiciones</a>
-    <small class="wver">v2026.12.27-102</small>
+    <small class="wver">v2026.12.27-103</small>
   </div>
 </div>
 
@@ -1144,6 +1144,7 @@
     <ul class="vclist">
       <li><b>«Dile a Marta que llego en diez minutos»</b><small>Escribe el mensaje para Marta y te pregunta si se lo envía</small></li>
       <li><b>«Envía un WhatsApp a Marta diciendo que…» · «Avisa a Marta de que…»</b><small>Dicho así también vale</small></li>
+      <li><b>«Pregúntale a Marta si llega tarde» · «Recuérdale a Marta que…»</b><small>Lo escribe como se lo dirías tú: «¿Llegas tarde?»</small></li>
       <li><b>«Sí, envíalo» · «No, espera» · «No, a Jordi» · «Sigue»</b><small>Respuestas a «¿Lo envío?». Con un «no» nunca se envía</small></li>
       <li><b>«Cambia ocho por nueve» · «Quita lo del pan» · «Añade que llevo vino»</b><small>Corregir el mensaje hablando, cuando te pregunta «¿Lo envío?»</small></li>
       <li><b>«Respóndele que…» · «Envíaselo al mismo» · «Otra vez a Marta»</b><small>A la última persona a la que escribiste</small></li>
@@ -1368,7 +1369,7 @@
       <p>⚠️ Con el vehículo en marcha no manipules el móvil: usa la voz o el botón del casco, o detente en un lugar seguro. Respeta siempre las normas de tráfico.</p>
       <p>Consejo: menú ⋮ de Chrome → «Añadir a pantalla de inicio».</p>
       <p><a href="privacidad.html" target="_blank" rel="noopener">Privacidad y condiciones de uso</a></p>
-      <p style="opacity:.6">PerezApp v2026.12.27-102</p>
+      <p style="opacity:.6">PerezApp v2026.12.27-103</p>
     </div>
   </div>
 </div>
@@ -1376,9 +1377,9 @@
 <div class="toast" id="toast"></div>
 <div class="snack" id="snack" role="status"><span id="snackMsg"></span><button id="snackBtn">Deshacer</button></div>
 
-<script src="i18n.js?v=2026.12.27-102" defer></script>
-<script src="licencia.js?v=2026.12.27-102" defer></script>
-<script src="format.js?v=2026.12.27-102" defer></script>
+<script src="i18n.js?v=2026.12.27-103" defer></script>
+<script src="licencia.js?v=2026.12.27-103" defer></script>
+<script src="format.js?v=2026.12.27-103" defer></script>
 <script>
 // se ejecuta cuando ya se han cargado i18n.js, licencia.js y format.js (defer): la pantalla se pinta antes
 document.addEventListener('DOMContentLoaded', () => {
@@ -2294,18 +2295,87 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     return null;
   }
+  // Lo que se dice alrededor de la orden: «Oye,», «¿Puedes decirle a…?», «por favor», «por WhatsApp». Se quita solo para entenderla
+  const ORD = '(?:d[ií]le|diles|d[ií]gale|env[ií]a|m[aá]nda|escr[ií]b|av[ií]sa|preg[uú]nta|recu[eé]rda|cu[eé]nta|com[eé]nta|cont[eé]sta|resp[oó]nde|felic[ií]ta|dale|digues|envia|escriu|recorda|respon|dona|tell|send|text|ask|un mensaje|mensaje|un missatge|missatge)';
+  const LEAD = new RegExp('^(?:(?:oye|vale|eh|ey|hey|ok|okay|hola|bueno|venga|a ver|mira|escucha|escolta|por favor|porfa|si us plau|please|p[eé]rez\\s?app|p[eé]rez)\\s*[,.!:]*\\s+)+(?=[¿¡]?(?:' + ORD + '|(?:me |le )?(?:puedes|podr[ií]as|quiero|quisiera|necesito|pots|vull)))', 'iu');
+  const CAN = /^(?:(?:me|le)\s+)?(?:puedes|podr[ií]as|quiero|quisiera|necesito|pots|podries|vull)\s+(?:(que\s+le\s+digas|decir(?:le|les)?|dir(?:-li)?)|(avisar(?:le|-la|-lo)?)|(preguntar(?:le|les|-li)?)|(recordar(?:le|les|-li)?))\s+(?=(?:a|al)\s)/iu;
+  function clean(x) {
+    x = x.trim().replace(/^[¿¡"«]+/, '').replace(LEAD, '').replace(/^[¿¡"«]+/, '');
+    if (CAN.test(x)) x = x.replace(CAN, (m, d, a, q) => d ? 'Dile ' : a ? 'Avisa ' : q ? 'Pregúntale ' : 'Recuérdale ').replace(/\s*\?\s*$/, '.');
+    return x.replace(new RegExp('^(' + ORD + '[\\p{L}\\-]*(?:\\s+(?:a|al)\\s+\\S+(?:\\s+\\S+)?)?),?\\s+(?:por favor|si us plau|(?:por|en|per)\\s+(?:whats ?app|w[ah]?t?sap+))(?=,?\\s+(?:a|al|que|si)\\s|\\s*[:,.])', 'iu'), '$1');
+  }
+  // «que compre pan» → «Compra pan»; «que no me espere» → «No me esperes»; «si llega tarde» → «¿Llegas tarde?». Lo que no es seguro se deja como lo has dicho
+  const IMP = {}; 'venga ven ven|compre compra cómpra|llame llama lláma|traiga trae tráe|espere espera espéra|pase pasa pása|recoja recoge recóge|salga sal sál|vaya ve ve|haga haz ház|ponga pon pón|diga di dí|mire mira míra|avise avisa avísa|deje deja déja|abra abre ábre|baje baja bája|suba sube súbe|prepare prepara prepára|pida pide píde|coja coge cóge|lleve lleva lléva|mande manda mánda|envíe envía envía|conteste contesta contésta|responda responde respónde|escriba escribe escríbe|busque busca búsca|guarde guarda guárda|cierre cierra ciérra|saque saca sáca|reserve reserva resérva|revise revisa revísa|apague apaga apága|encienda enciende enciénde|cuide cuida cuída|compruebe comprueba compruéba|entre entra éntra|vuelva vuelve vuélve|empiece empieza empiéza|recuerde recuerda recuérda|ayude ayuda ayúda|explique explica explíca'.split('|').forEach((l) => { const [a, b, c] = l.split(' '); IMP[a] = [b, c]; });
+  const SOLO = /^(?:venga|pase|salga|vaya|llame|entre|suba|baje|espere|vuelva|empiece|llega|viene|está|va|sale|vuelve|tarda)$/;   // «que venga el técnico»: habla de otro
+  const YOU = {}; 'llega llegas|viene vienes|quiere quieres|puede puedes|tiene tienes|está estás|va vas|sale sales|necesita necesitas|ha has|sabe sabes|hace haces|come comes|cena cenas|trae traes|recoge recoges|vuelve vuelves|piensa piensas|tarda tardas|compra compras|prefiere prefieres|recuerda recuerdas|conoce conoces|trabaja trabajas'.split('|').forEach((l) => { const [a, b] = l.split(' '); YOU[a] = b; });
+  const other = (v, after) => { const w = (/^\s+(\S+)/.exec(after) || [])[1] || ''; return (SOLO.test(v) && /^(?:el|la|los|las|mi|tu|su|un|una|alguien)$/i.test(w)) || (/^\p{Lu}/u.test(w) && findFavs(w.replace(/[.,;!?]+$/, ''), true).length > 0); };
+  const tuOk = (f) => lang === 'es' && f && !f.also && !/^(?:sr|sra|srta|don|do[ñn]a|dr|dra|doctor|doctora|se[ñn]or|se[ñn]ora)(?:[.\s]|$)/i.test(f.n);
+  function doIt(x, f) {
+    if (!tuOk(f)) return x; let m = /^se d[eé] prisa(?![\p{L}])/iu.exec(x); if (m) return 'date prisa' + x.slice(m[0].length);
+    if ((m = /^no\s+((?:(?:me|nos|se|lo|la|los|las|le|les)\s+){0,2})(\p{L}+)(?![\p{L}])/iu.exec(x))) { const v = m[2].toLowerCase(), a = x.slice(m[0].length); return (IMP[v] || /^(?:esté|preocupe|olvide|corra|tarde|enfade)$/.test(v)) && !other(v, a) && !/^\s+(?:para|en)\s+venir/.test(a) ? 'no ' + m[1].toLowerCase().replace(/\bse\b/, 'te') + v + 's' + a : x; }
+    const V = /^((?:(?:me|nos|lo|la|los|las|le|les)\s+){0,2})(\p{L}+)(?![\p{L}])/iu;
+    const one = (y) => { const k = V.exec(y); if (!k) return null; const v = k[2].toLowerCase(), i = IMP[v], a = y.slice(k[0].length), c = k[1].toLowerCase().replace(/\s+/g, ''); if (!i || other(v, a) || /^\s+lo que/.test(a)) return null; return (!c ? i[0] : (/^(?:ven|haz|pon|di|sal|ve)$/.test(i[0]) && k[1].trim().split(/\s+/).length < 2 ? i[0] : i[1]) + c) + a; };
+    let y = one(x); if (y === null) return x;
+    y = y.replace(/(\s(?:cuando|en cuanto)\s+)(pueda|quiera|llegue|salga|termine|acabe|vuelva|venga)(?=[\s.,]|$)(?!\s+(?:el|la|mi|\p{Lu}))/giu, '$1$2s').replace(/(\ssi\s+)(puede|quiere)(?=[\s.,]|$)/gi, '$1$2s');
+    return y.replace(/(\s+y\s+(?:que\s+)?)([\s\S]+)$/i, (w, j, z) => { const o = one(z); return o === null ? w : j.replace(/que\s+$/i, '') + o; });
+  }
+  const QW = '(?:(?:a|de|con|para|por|en|desde|hasta)\\s+)?(?:qu[eé](?:\\s+(?:hora|d[ií]a|tal|sitio))?|cu[aá]ndo|d[oó]nde|c[oó]mo|cu[aá]nt[oa]s?|qui[eé]n(?:es)?|cu[aá]l(?:es)?)';
+  const QTIL = { que: 'qué', cuando: 'cuándo', donde: 'dónde', como: 'cómo', cuanto: 'cuánto', cuanta: 'cuánta', cuantos: 'cuántos', cuantas: 'cuántas', quien: 'quién', quienes: 'quiénes', cual: 'cuál', cuales: 'cuáles' };
+  const ISQ = new RegExp('^(?:si\\s+|' + QW + '(?![\\p{L}]))', 'iu');
+  function askIt(x, f) {   // «si quiere que compre pan» → «¿Quieres que compre pan?»
+    x = x.trim().replace(/^¿/, '').replace(/[.?!…]+$/, ''); const ca = lang === 'ca', m = ISQ.exec(x), head = /^si\s/i.test(m[0]) ? '' : m[0].trim().toLowerCase().replace(/\p{L}+/gu, (w) => (!ca && QTIL[w]) || w); let b = x.slice(m[0].length).trim();
+    if (tuOk(f)) {
+      b = b.replace(/^((?:no\s+)?)le(?=\s+(?:va|viene|parece|gusta|gustar[ií]a|apetece|importa|falta|queda)(?![\p{L}]))/iu, '$1te');
+      b = b.replace(/^((?:no\s+)?(?:(?:me|nos|se|lo|la|los|las|le)\s+)?)(\p{L}+)(?![\p{L}])/iu, (w, a, v, i, all) => { const k = YOU[v.toLowerCase()], z = all.slice(i + w.length); return !k || other(v.toLowerCase(), z) || /^\s+(?:falta|fr[ií]o|calor|sol|viento|bien)(?![\p{L}])/iu.test(z) ? w : a.replace(/\bse\s/i, 'te ') + k; });
+    }
+    const q = (head + ' ' + b).trim(); return (ca ? '' : '¿') + q.charAt(0).toUpperCase() + q.slice(1) + '?';
+  }
+  // nombre (o nombres) al principio y lo que sigue: «mi mujer si llega tarde» → [mi mujer, «si llega tarde»]
+  function headWho(str) {
+    const ws = [...str.matchAll(/\S+/g)];
+    for (let k = Math.min(7, ws.length); k > 0; k--) { const e = ws[k - 1].index + ws[k - 1][0].length, r = pickFavs(str.slice(0, e).replace(/[,.:;!?]+$/, ''), true); if (r.length === 1 && favScore >= 70) return { f: r[0], rest: str.slice(e).replace(/^[\s,.:;]+/, '').trim() }; }
+    return null;
+  }
+  const HI = { 'buenos dias': 'Buenos días.', 'buenas tardes': 'Buenas tardes.', 'buenas noches': 'Buenas noches.', 'bon dia': 'Bon dia.', 'bona tarda': 'Bona tarda.', 'bona nit': 'Bona nit.' };
+  function saidTo(x) {   // «Pregúntale a Marta si…», «Recuérdale a Marta que…», «Dale las gracias a Marta», «Dile a Marta llego tarde»
+    let m, w; const A = '\\s+(?:a|al)\\s+(.+)$', has = (v) => (m = new RegExp('^' + v + A, 'iu').exec(x)) && (w = headWho(m[m.length - 1]));
+    const end = (y) => y.replace(/[.]+$/, '') + (/[!?…]$/.test(y) ? '' : '.'), out = (y) => ({ f: w.f, rest: y });
+    if (has('preg[uú]nta(?:le|les|-li|-los)?')) { const y = w.rest.replace(/^que\s+(?=si\s|qu[eé]\s|cu|d[oó]nde|c[oó]mo|a\s+qu)/iu, ''); return y && ISQ.test(y) && y.split(/\s+/).length > 1 ? out(askIt(y, w.f)) : null; }
+    if (has('(?:recu[eé]rda(?:le|les)|recorda(?:-li|-los))')) {
+      if (!w.rest) return null; const ca = /^recorda/i.test(x), H = ca ? 'Recorda ' : 'Recuerda ', q = /^que\s+(.+)$/iu.exec(w.rest); if (!q) return out(end(H + w.rest.replace(/^de\s+/i, '')));
+      const d = doIt(q[1], w.f); if (d !== q[1]) return out(end(H.trim() + ': ' + d));
+      return out(end(H + 'que ' + (tuOk(w.f) ? q[1].replace(/^(tiene|ha|va|sale)(?=\s)/i, (v) => YOU[v.toLowerCase()]) : q[1])));
+    }
+    if (has('(?:dale|dona(?:-li)?)\\s+(?:las\\s+|les\\s+)?(gracias|gr[aà]cies)')) { const g = /^gracias/i.test(m[1]) ? 'Gracias' : 'Gràcies'; return !w.rest ? out(g + '.') : /^(?:por|per)\s/i.test(w.rest) ? out(end(g + ' ' + w.rest)) : null; }
+    if (has('(?:dale|dona(?:-li)?)\\s+(?:los\\s+|las\\s+|el\\s+|la\\s+)?(buenos d[ií]as|buenas tardes|buenas noches|bon dia|bona tarda|bona nit)')) return w.rest ? null : out(HI[plain(m[1])]);
+    if (has('fel[ií]cita(?:le)?')) { const q = /^(?:por|per)\s+(.+?)[.!]*$/iu.exec(w.rest); return !w.rest ? out('¡Felicidades!') : !q ? null : /^(?:su|el|l')\s*(?:cumple(?:a[ñn]os)?|aniversari)$/iu.test(q[1]) ? out(lang === 'ca' ? 'Per molts anys!' : '¡Feliz cumpleaños!') : out('¡Felicidades por ' + q[1].replace(/^su\s/i, 'tu ') + '!'); }
+    if (has('(?:d[ií]le|d[ií]gale|digues-li|av[ií]sa(?:le)?|escr[ií]bele|cont[eé]sta(?:le)?|resp[oó]nde(?:le)?)')) {   // el reconocedor se come a veces el «que»
+      const y = w.rest; if (!y || /^(?:que|qu'|por favor|si us plau|y|o|e|i|a)(?:[\s.]|$)/i.test(y)) return null;
+      return out(ISQ.test(y) && y.split(/\s+/).length > 1 ? askIt(y, w.f) : y);
+    }
+    if (has('(?:env[ií]a|m[aá]nda|escr[ií]be)(?:le)?')) { const q = /^(?:un\s+(?:mensaje|whats ?app|wasap)\s+)?(?:que\s+(?:diga|ponga)\s*:?\s*(?:que\s+)?|diciendo\s+(?:que\s+)?|lo\s+siguiente\s*[:,.]?\s*|que\s+)(.+)$/iu.exec(w.rest); return q ? out(doIt(q[1], w.f)) : null; }
+    return null;
+  }
+  // «Dile a Marta que ya salgo. Envíalo»: el «envíalo» es para la app. Se pregunta igual antes de enviar
+  const ENDSEND = /(?:[.,;]\s*|\s+)(?:y\s+|i\s+)?(?:env[ií]a(?:se)?lo|m[aá]nda(?:se)?lo|envia(?:-li)?-ho)(?:\s+ya|\s+por favor)?[.!]*\s*$/iu;
   function matchRecipient(str) {
-    const x = str.trim().replace(/^[¿¡"«]+/, '');
+    const x0 = clean(str), m = whoFor(x0) || saidTo(x0); if (!m) return null;
+    if (ENDSEND.test(m.rest) && m.rest.replace(ENDSEND, '').trim()) m.rest = m.rest.replace(ENDSEND, '').trim() + '.';
+    if (m.f) m.rest = doIt(m.rest, m.said ? m.f : null);
+    return m;
+  }
+  function whoFor(x) {
     { const m = /^([\p{L}'-]+(?:\s+[\p{L}]+)?)\s*(?:que\b|qu'|that\b|che\b|dass\b|[:,.\-])\s*(.+)$/u.exec(x); const l = m && REPLY.test(normCmd(m[1])) ? lastTo() : null; if (l && m[2].trim()) return { f: l, rest: m[2].trim() }; }
+    const said = /^\S+\s.{0,60}?\s(?:que|diciendo)\s/i.test(x) && !/^(?:para|per)\s/i.test(x);   // «dile a… que compre»: se le habla de tú
     { const g = groupIn(x); if (g) return g; }
-    for (const re of TOWHO) { const m = re.exec(x); if (m) { const f = findFav(m[1], true) || findFav(m[1].split(/\s+/)[0], true); if (f && m[2].trim()) return { f, rest: m[2].trim() }; } }
+    for (const re of TOWHO) { const m = re.exec(x); if (m) { const f = findFav(m[1], true) || findFav(m[1].split(/\s+/)[0], true); if (f && m[2].trim()) return { f, rest: m[2].trim(), said }; } }
     return null;
   }
   // «Envía un WhatsApp a Pedro diciendo que…» y Pedro no está en tus contactos: se escribe solo el mensaje y se pregunta a quién.
   // Solo si pides un mensaje con todas las letras y suena a nombre propio: «Dile a Pedro que…» puede ser parte de lo que dictas
   let missTo = '';
   function unknownTo(str) {
-    const x = str.trim().replace(/^[¿¡"«]+/, '');
+    const x = clean(str);
     for (const i of [0, 2, 4]) { const m = TOWHO[i].exec(x); if (!m) continue; const n = (/^\p{Lu}[\p{L}]*(?:\s+\p{Lu}[\p{L}]*)?/u.exec(m[1]) || [])[0]; if (n && m[2].trim()) return { n, rest: m[2].trim() }; }
     return null;
   }
@@ -2660,8 +2730,9 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   function splitCommand(raw) {
     if (!on('optVoiceCmd') || !raw) return { text: raw, cmd: null };
-    { const g = matchGeo(raw); if (g) { geoJob = g.job; geoHold = true; return { text: g.text, cmd: 'geo' }; } }
-    const only = matchToOnly(raw);
+    { const g = matchGeo(raw) || matchGeo(clean(raw)); if (g) { geoJob = g.job; geoHold = true; return { text: g.text, cmd: 'geo' }; } }
+    if (!text.value.trim() && /^(?:env|m[aá]nd|envi)/i.test(clean(raw)) && matchRecipient(raw)) return { text: raw, cmd: null };   // «Envía a Marta que ya salgo»: no es «envía» a secas
+    const only = matchToOnly(clean(raw));
     if (only) { toPick = only; return { text: '', cmd: 'to' }; }
     { const u = unknownOnly(raw); if (u) { callMiss = u; return { text: '', cmd: 'nocontact' }; } }   // «Envía un WhatsApp a Pedro» sin tenerlo guardado
     const cl = on('optVoiceCmd') && !text.value.trim() ? matchCall(raw) : null;
@@ -3077,7 +3148,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const n = normCmd(a);
       if (WAKE.test(n)) { stopWake(); fresh(); refresh(); start(); return true; }
       const cl = matchCall(a); if (cl && cl.f) { stopWake(); callWho = cl.f; runCmd('call'); return true; }
-      { const g = matchGeo(a); if (g && !g.text) { stopWake(); fresh(); geoJob = g.job; runGeo(); return true; } }
+      { const g = matchGeo(clean(a)); if (g && !g.text) { stopWake(); fresh(); geoJob = g.job; runGeo(); return true; } }
       const m = matchRecipient(a);
       if (m) { stopWake(); fresh(); finishChunk(a, false); start(); return true; }
       const only = matchToOnly(a);
@@ -3746,7 +3817,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   function getWorker() {
     if (worker) return worker;
-    worker = new Worker('worker.js?v=2026.12.27-102', { type: 'module' });
+    worker = new Worker('worker.js?v=2026.12.27-103', { type: 'module' });
     worker.onerror = () => { if (busy && !recording) { busy = false; setMic('idle'); bar.style.display = 'none'; setStatus('El modelo del móvil ha fallado. Prueba otra vez o usa la nube.', true); } };
     worker.onmessage = ({ data }) => {
       if (model() === 'groq' && !offlinePrep && data.kind !== 'tr' && /progress|ready|status/.test(data.type)) { bar.style.display = 'none'; return; }

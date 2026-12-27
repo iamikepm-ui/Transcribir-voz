@@ -37,7 +37,7 @@ const LINK = '📍 Estoy aquí: https://maps.google.com/?q=41.39000,2.16000', M 
     ['sin permiso: lo dice y no envía nada', 'Envía mi ubicación a Marta.', ['Sí'], { deny: true }, (r) => !r.o.length && r.s.some((x) => /ubicación/.test(x))],
     ['sin permiso, pero con mensaje: lo dice y pregunta igual', 'Dile a Marta que estoy parado y mándale mi ubicación.', ['No'], { deny: true }, (r) => !r.o.length && r.v === 'Estoy parado.' && r.s.includes('¿Se lo envío a Marta?') && r.s.some((x) => /ubicación/.test(x))],
     ['sin conducir también', 'Envía mi ubicación a Marta.', ['Sí'], { parked: true }, loc(M)],
-    ['si es parte del mensaje, no se toca', 'Dile a Marta que me diga dónde estoy apuntado.', ['Sí'], {}, (r) => r.to === M && r.msg[0] === 'Me diga dónde estoy apuntado.'],
+    ['si es parte del mensaje, no se toca', 'Dile a Marta que me diga dónde estoy apuntado.', ['Sí'], {}, (r) => r.to === M && r.msg[0] === 'Dime dónde estoy apuntado.'],
     ['«dile a Marta que no sé dónde estoy»', 'Dile a Marta que no sé dónde estoy.', ['Sí'], {}, (r) => r.msg[0] === 'No sé dónde estoy.'],
   ].filter((c) => !process.env.ONLY || c[0].includes(process.env.ONLY));
   for (let i = 0; i < cases.length; i += 5) for (const [c, r] of await Promise.all(cases.slice(i, i + 5).map(async (c) => [c, await run(c[1], c[2], c[3])]))) ok(c[4](r) && !r.errs.length, c[0] + ' → ' + JSON.stringify([r.to, r.msg, r.v, r.s, r.errs]));

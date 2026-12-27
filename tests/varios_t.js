@@ -35,7 +35,7 @@ const M = '34600111222', J = '34611222333', A = '34622333444', TWO = 'Marta: 600
     ['«¿Otro mensaje?» → «lo mismo a Jordi»', 'Dile a Marta que llego tarde.', ['Sí', 'Lo mismo a Jordi', 'Sí'], { more: true, wait: 13500 }, (r) => r.to === M + ',' + J && r.msg[1] === 'Llego tarde.'],
     ['un nombre dentro del mensaje no es destinatario', 'Dile a Marta que Jordi y Ana llegan tarde.', ['Sí'], { favs: THREE }, (r) => r.to === M && /Jordi y Ana llegan tarde/.test(r.msg[0])],
     ['contacto que se llama «Ana y Luis»', 'Dile a Ana y Luis que llego tarde.', ['Sí'], { favs: 'Marta: 600111222\nAna y Luis: 622333444' }, (r) => r.to === A],
-    ['una sola persona, como siempre', 'Dile a Marta que compre pan y leche.', ['Sí'], {}, (r) => r.to === M && r.msg[0] === 'Compre pan y leche.' && r.s.includes('Enviado a Marta')],
+    ['una sola persona, como siempre', 'Dile a Marta que compre pan y leche.', ['Sí'], {}, (r) => r.to === M && r.msg[0] === 'Compra pan y leche.' && r.s.includes('Enviado a Marta')],
   ].filter((c) => !process.env.ONLY || c[0].includes(process.env.ONLY));
   for (let i = 0; i < cases.length; i += 4) for (const [c, r] of await Promise.all(cases.slice(i, i + 4).map(async (c) => [c, await run(c[1], c[2], c[3])]))) ok(c[4](r) && !r.errs.length, c[0] + ' → ' + JSON.stringify([r.to, r.msg, r.v, r.s, r.errs]));
   console.log(fails ? fails + ' FALLOS' : 'TODO OK'); await b.close(); process.exit(fails ? 1 : 0);
