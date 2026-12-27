@@ -7,7 +7,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? '  ✓ ' : '  ✗ ') + m)
   const mk = async (favs, native) => {
     const ctx = await b.newContext({ locale: 'es-ES', viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, serviceWorkers: 'block', permissions: ['microphone'] });
     await ctx.addInitScript(([l, d, favs, native]) => {
-      localStorage.setItem('dictado.welcomed', 'true'); localStorage.setItem('dictado.newsSeen', '"2026-12b"'); localStorage.setItem('perezapp.license', l); localStorage.setItem('perezapp.device', d);
+      localStorage.setItem('dictado.welcomed', 'true'); localStorage.setItem('dictado.newsSeen', '"2026-12c"'); localStorage.setItem('perezapp.license', l); localStorage.setItem('perezapp.device', d);
       localStorage.setItem('dictado.groqKey', JSON.stringify('gsk_PRUEBA_ABCDEFGHIJKLMNOPQRSTUV')); localStorage.setItem('dictado.model', JSON.stringify('groq'));
       if (localStorage.getItem('dictado.favs') === null) localStorage.setItem('dictado.favs', JSON.stringify(favs));
       if (native) window.PerezNative = { canAutoSend: () => false, pickContact: () => setTimeout(() => window.__pzPick('Laura: Taller', '+34 622 000 111'), 50) };

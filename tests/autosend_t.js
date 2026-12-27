@@ -7,7 +7,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? '  ✓ ' : '  ✗ ') + m)
   const mk = async (perm, favs, reply, answer) => {
     const ctx = await b.newContext({ locale: 'es-ES', viewport: { width: 390, height: 844 }, serviceWorkers: 'block', permissions: ['microphone'] });
     await ctx.addInitScript(([l, d, perm, favs, answer]) => {
-      const S = (k, v) => localStorage.setItem('dictado.' + k, JSON.stringify(v)); S('welcomed', true); S('newsSeen', '2026-12b'); localStorage.setItem('perezapp.license', l); localStorage.setItem('perezapp.device', d);
+      const S = (k, v) => localStorage.setItem('dictado.' + k, JSON.stringify(v)); S('welcomed', true); S('newsSeen', '2026-12c'); localStorage.setItem('perezapp.license', l); localStorage.setItem('perezapp.device', d);
       S('groqKey', 'gsk_PRUEBA_ABCDEFGHIJKLMNOPQRSTUV'); S('model', 'groq'); S('favs', favs); S('optAiFix', false); S('optAskAlways', true); S('silence', 0);
       window.__armed = []; window.__said = []; window.__opened = []; window.__acc = [];
       window.PerezNative = { canAutoSend: () => perm, armSend: () => window.__armed.push(null), armSendText: (x) => window.__armed.push(x), openAccessibility: () => window.__acc.push('acc'), openAppInfo: () => window.__acc.push('app'),

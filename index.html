@@ -611,6 +611,11 @@
   .hintrow { display:flex; flex-wrap:wrap; justify-content:center; gap:8px; }
   .vclist { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:8px; }
   .vclist li { padding:11px 14px; border-radius:16px; background:var(--glass); border:1px solid var(--line); }
+  .vcg + .vcg { margin-top:8px; }
+  .vcg summary { display:flex; align-items:center; gap:12px; min-height:56px; padding:0 14px; border-radius:16px; background:var(--s1); border:1px solid var(--line); color:var(--txt); font-weight:700; font-size:16px; cursor:pointer; list-style:none; }
+  .vcg summary::-webkit-details-marker { display:none; } .vcg summary .ic { flex:none; } .vcg summary span { flex:1; }
+  .vcg summary::after { content:''; flex:none; width:9px; height:9px; margin-right:4px; border:solid var(--mut); border-width:0 2.4px 2.4px 0; transform:translateY(-2px) rotate(45deg); transition:transform .2s; }
+  .vcg[open] summary::after { transform:translateY(2px) rotate(225deg); } .vcg[open] summary { margin-bottom:8px; } .vcg summary:focus-visible { outline:3px solid var(--acc, #25d366); outline-offset:2px; }
   .vclist b { display:block; font-size:15.5px; color:var(--txt); }
   .vclist small { display:block; margin-top:3px; color:var(--mut); font-size:13px; }
   #pickContacts { margin-top:4px; }
@@ -1062,7 +1067,7 @@
       <button class="btn primary" id="licGo">Activar</button>
     </div>
     <a class="wpriv" href="privacidad.html" target="_blank" rel="noopener">Privacidad y condiciones</a>
-    <small class="wver">v2026.12.27-105</small>
+    <small class="wver">v2026.12.28-106</small>
   </div>
 </div>
 
@@ -1125,11 +1130,11 @@
     <div class="grab"></div>
     <h2><svg class="ic" aria-hidden="true"><use href="#i-spark"/></svg><span>Novedades</span> <button class="round" id="newsClose" aria-label="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></h2>
     <ul class="vclist">
-      <li><b>📥 Te lee los mensajes que recibes</b><small>Responde al momento: «Dile que llego en diez minutos»</small></li>
-      <li><b>🧩 Tus frases con un atajo</b><small>Di «mi dirección» y se escribe entera. Con {fecha} y {hora}</small></li>
-      <li><b>👆 Botones grandes para responder</b><small>Cuando pregunta «¿Lo envío?», toca Sí, No o el nombre</small></li>
-      <li><b>🏠 «Llego a casa»</b><small>Guarda tu casa y el trabajo en Ajustes y calcula los minutos</small></li>
-      <li><b>📲 App Android: envía sin tocar</b><small>Di «sí» y WhatsApp lo manda solo. Se activa en Ajustes</small></li>
+      <li><b>🗣️ Háblale con naturalidad</b><small>«Oye, pregúntale a Marta si llega tarde» escribe «¿Llegas tarde?»</small></li>
+      <li><b>✏️ Corrige al contestar</b><small>A «¿Lo envío?» responde «No, a las nueve» o «Más corto»</small></li>
+      <li><b>👥 A varias personas</b><small>«Dile a Marta y a Jordi que…», o un mensaje distinto para cada uno</small></li>
+      <li><b>📍 Di dónde estás</b><small>«Envía mi ubicación a Marta» o «Dile a Marta cuánto me falta»</small></li>
+      <li><b>✅ Probar manos libres</b><small>En Ajustes: comprueba la voz, el permiso, los contactos e internet</small></li>
     </ul>
     <button class="btn primary" id="newsOk" style="width:100%;margin-top:14px">¡Entendido!</button>
   </div>
@@ -1141,30 +1146,48 @@
     <div class="grab"></div>
     <h2><svg class="ic" aria-hidden="true"><use href="#i-talk"/></svg><span>Qué puedo decir</span> <button class="round" id="vcClose" aria-label="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></h2>
     <p class="phhint">Pulsa el micro y dilo con naturalidad. Los nombres tienen que estar en Ajustes → Mis contactos.</p>
+    <details class="vcg" name="vcg"><summary><svg class="ic" aria-hidden="true"><use href="#i-send"/></svg><span>Enviar un mensaje</span></summary>
     <ul class="vclist">
       <li><b>«Dile a Marta que llego en diez minutos»</b><small>Escribe el mensaje para Marta y te pregunta si se lo envía</small></li>
-      <li><b>«Envía un WhatsApp a Marta diciendo que…» · «Avisa a Marta de que…»</b><small>Dicho así también vale</small></li>
       <li><b>«Pregúntale a Marta si llega tarde» · «Recuérdale a Marta que…»</b><small>Lo escribe como se lo dirías tú: «¿Llegas tarde?»</small></li>
-      <li><b>«Sí, envíalo» · «No, espera» · «No, a Jordi» · «Sigue»</b><small>Respuestas a «¿Lo envío?». Con un «no» nunca se envía</small></li>
-      <li><b>«Cambia ocho por nueve» · «Quita lo del pan» · «Añade que llevo vino»</b><small>Corregir el mensaje hablando, cuando te pregunta «¿Lo envío?»</small></li>
+      <li><b>«Envía un WhatsApp a Marta diciendo que…» · «Avisa a Marta de que…»</b><small>Dicho así también vale</small></li>
       <li><b>«Respóndele que…» · «Envíaselo al mismo» · «Otra vez a Marta»</b><small>A la última persona a la que escribiste</small></li>
       <li><b>«Para Marta» · «Mejor a Jordi»</b><small>Elegir o cambiar a quién va, antes o después de dictar</small></li>
       <li><b>«Envíaselo a Marta» · «Envíalo por Telegram» · «Envíalo por SMS»</b><small>Enviar a un contacto o por otra app</small></li>
+      <li><b>«Enviar»</b><small>Si no dices a quién, te lo pregunta. Responde con el nombre o «elegir»</small></li>
+    </ul></details>
+    <details class="vcg" name="vcg"><summary><svg class="ic" aria-hidden="true"><use href="#i-talk"/></svg><span>Cuando pregunta «¿Lo envío?»</span></summary>
+    <ul class="vclist">
+      <li><b>«Sí, envíalo» · «No, espera» · «No, a Jordi» · «Sigue»</b><small>Respuestas a «¿Lo envío?». Con un «no» nunca se envía</small></li>
+      <li><b>«No, a las nueve» · «Son las nueve, no las ocho»</b><small>Cambia la hora o el día, te lo lee y vuelve a preguntar</small></li>
+      <li><b>«Cambia ocho por nueve» · «Quita lo del pan» · «Añade que llevo vino»</b><small>Corregir el mensaje hablando, cuando te pregunta «¿Lo envío?»</small></li>
+      <li><b>«¿Qué pone?» · «Bórralo» · «Empieza de nuevo»</b><small>Leerlo otra vez, borrarlo o volver a decirlo</small></li>
+      <li><b>«Y también a Jordi» · «Solo a Marta» · «A los dos»</b><small>Sumar o quitar personas cuando te pregunta «¿Lo envío?»</small></li>
+    </ul></details>
+    <details class="vcg" name="vcg"><summary><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg><span>Varias personas o varios mensajes</span></summary>
+    <ul class="vclist">
       <li><b>«Dile a Marta y a Jordi que…» · «Envíaselo a Marta y a Jordi»</b><small>El mismo mensaje a varias personas, una detrás de otra</small></li>
       <li><b>«Dile a Marta que… y dile a Jordi que…»</b><small>Dos mensajes distintos: primero uno y luego el otro</small></li>
-      <li><b>«Y también a Jordi» · «Solo a Marta» · «A los dos»</b><small>Sumar o quitar personas cuando te pregunta «¿Lo envío?»</small></li>
+    </ul></details>
+    <details class="vcg" name="vcg"><summary><svg class="ic" aria-hidden="true"><use href="#i-pin"/></svg><span>Dónde estás y cuánto te falta</span></summary>
+    <ul class="vclist">
+      <li><b>«Envía mi ubicación a Marta» · «Dile a Marta cuánto me falta»</b><small>Le escribe dónde estás o en cuántos minutos llegas, y te pregunta si se lo envía</small></li>
       <li><b>«Llego a casa» · «Llego al trabajo»</b><small>Escribe en cuántos minutos llegas (guarda antes el sitio en Ajustes)</small></li>
-      <li><b>«Llama a Marta»</b><small>Llamar a un contacto (por el manos libres)</small></li>
+      <li><b>«Mi ubicación»</b><small>Añadir un enlace con dónde estás</small></li>
+    </ul></details>
+    <details class="vcg" name="vcg"><summary><svg class="ic" aria-hidden="true"><use href="#i-spark"/></svg><span>Mejorar el texto</span></summary>
+    <ul class="vclist">
       <li><b>«Corrígelo» · «Más formal» · «Más corto» · «Añade emojis»</b><small>Retocar el mensaje con la IA</small></li>
       <li><b>«Tradúcelo al inglés»</b><small>Traducir a otro idioma</small></li>
       <li><b>«Léelo» · «Deshacer» · «Borra todo» · «Cópialo»</b><small>Revisar sin mirar</small></li>
-      <li><b>«Emoji corazón» · «Emoji risa» · «Emoji pulgar arriba»</b><small>Añade un emoji (también beso, fuego, aplauso, coche, moto…)</small></li>
-      <li><b>«Apunta comprar pan» · «Recuérdame llamar al taller»</b><small>Guarda una nota para ti (en el reloj de arriba, pestaña Notas)</small></li>
-      <li><b>«Mi ubicación»</b><small>Añadir un enlace con dónde estás</small></li>
-      <li><b>«Envía mi ubicación a Marta» · «Dile a Marta cuánto me falta»</b><small>Le escribe dónde estás o en cuántos minutos llegas, y te pregunta si se lo envía</small></li>
       <li><b>«Coma» · «Punto» · «Punto y aparte»</b><small>Puntuación (castellano y catalán)</small></li>
-      <li><b>«Enviar»</b><small>Si no dices a quién, te lo pregunta. Responde con el nombre o «elegir»</small></li>
-    </ul>
+      <li><b>«Emoji corazón» · «Emoji risa» · «Emoji pulgar arriba»</b><small>Añade un emoji (también beso, fuego, aplauso, coche, moto…)</small></li>
+    </ul></details>
+    <details class="vcg" name="vcg"><summary><svg class="ic" aria-hidden="true"><use href="#i-note"/></svg><span>Llamadas y notas</span></summary>
+    <ul class="vclist">
+      <li><b>«Llama a Marta»</b><small>Llamar a un contacto (por el manos libres)</small></li>
+      <li><b>«Apunta comprar pan» · «Recuérdame llamar al taller»</b><small>Guarda una nota para ti (en el reloj de arriba, pestaña Notas)</small></li>
+    </ul></details>
   </div>
 </div>
 
@@ -1370,7 +1393,7 @@
       <p>⚠️ Con el vehículo en marcha no manipules el móvil: usa la voz o el botón del casco, o detente en un lugar seguro. Respeta siempre las normas de tráfico.</p>
       <p>Consejo: menú ⋮ de Chrome → «Añadir a pantalla de inicio».</p>
       <p><a href="privacidad.html" target="_blank" rel="noopener">Privacidad y condiciones de uso</a></p>
-      <p style="opacity:.6">PerezApp v2026.12.27-105</p>
+      <p style="opacity:.6">PerezApp v2026.12.28-106</p>
     </div>
   </div>
 </div>
@@ -1378,9 +1401,9 @@
 <div class="toast" id="toast"></div>
 <div class="snack" id="snack" role="status"><span id="snackMsg"></span><button id="snackBtn">Deshacer</button></div>
 
-<script src="i18n.js?v=2026.12.27-105" defer></script>
-<script src="licencia.js?v=2026.12.27-105" defer></script>
-<script src="format.js?v=2026.12.27-105" defer></script>
+<script src="i18n.js?v=2026.12.28-106" defer></script>
+<script src="licencia.js?v=2026.12.28-106" defer></script>
+<script src="format.js?v=2026.12.28-106" defer></script>
 <script>
 // se ejecuta cuando ya se han cargado i18n.js, licencia.js y format.js (defer): la pantalla se pinta antes
 document.addEventListener('DOMContentLoaded', () => {
@@ -3507,10 +3530,17 @@ document.addEventListener('DOMContentLoaded', () => {
     $('phRoot').classList.add('open');
   };
   $('phClose').onclick = $('phScrim').onclick = () => $('phRoot').classList.remove('open');
-  $('hintVoice').onclick = $('vcOpen').onclick = () => { $('sheetRoot').classList.remove('open'); $('vcRoot').classList.add('open'); };
+  // los ejemplos de la ayuda, con tus propios contactos («Dile a Laura que…»)
+  function myNames() {
+    for (const d of $('vcRoot').querySelectorAll('details')) d.open = false;
+    I.translateDom($('vcRoot')); const n = favsByUse().map((f) => f.n.split(' ')[0]).filter(DictadoFormat.isName); if (ui() !== 'es' || !n[0]) return;
+    const a = n[0], b = n.find((x) => x !== a) || (a === 'Jordi' ? 'Marta' : 'Jordi'), w = document.createTreeWalker($('vcRoot'), NodeFilter.SHOW_TEXT);
+    for (let x = w.nextNode(); x; x = w.nextNode()) if (/Marta|Jordi/.test(x.nodeValue)) x.nodeValue = x.nodeValue.replace(/Marta|Jordi/g, (m) => m === 'Marta' ? a : b);
+  }
+  $('hintVoice').onclick = $('vcOpen').onclick = () => { $('sheetRoot').classList.remove('open'); myNames(); $('vcRoot').classList.add('open'); };
   $('vcClose').onclick = $('vcScrim').onclick = () => $('vcRoot').classList.remove('open');
   // novedades: una sola vez por actualización grande (quien instala por primera vez no las ve: ya es todo nuevo)
-  const NEWS_ID = '2026-12b';
+  const NEWS_ID = '2026-12c';
   const closeNews = () => { $('newsRoot').classList.remove('open'); store.set('newsSeen', NEWS_ID); };
   $('newsClose').onclick = $('newsScrim').onclick = $('newsOk').onclick = closeNews;
   $('newsOpen').onclick = () => { $('sheetRoot').classList.remove('open'); $('newsRoot').classList.add('open'); };
@@ -3894,7 +3924,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   function getWorker() {
     if (worker) return worker;
-    worker = new Worker('worker.js?v=2026.12.27-105', { type: 'module' });
+    worker = new Worker('worker.js?v=2026.12.28-106', { type: 'module' });
     worker.onerror = () => { if (busy && !recording) { busy = false; setMic('idle'); bar.style.display = 'none'; setStatus('El modelo del móvil ha fallado. Prueba otra vez o usa la nube.', true); } };
     worker.onmessage = ({ data }) => {
       if (model() === 'groq' && !offlinePrep && data.kind !== 'tr' && /progress|ready|status/.test(data.type)) { bar.style.display = 'none'; return; }

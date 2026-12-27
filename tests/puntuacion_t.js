@@ -9,7 +9,7 @@ const CA = { 'soc al punt de trobada': 'Soc al punt de trobada.', 'arribo a punt
   let fails = 0; const b = await chromium.launch({ args: ['--use-fake-ui-for-media-stream'] });
   for (const [loc, T] of [['es', ES], ['ca', CA]]) {
     const ctx = await b.newContext({ locale: 'es-ES', serviceWorkers: 'block', permissions: ['microphone'] });
-    await ctx.addInitScript(([lic, dev, loc]) => { const S = (k, v) => localStorage.setItem('dictado.' + k, JSON.stringify(v)); S('welcomed', true); S('newsSeen', '2026-12b'); S('engine', 'live'); S('engineV2', true); S('optAiFix', false); S('optFormat', false); S('optAsk', false); S('dictLang', loc); S('lang', loc); localStorage.setItem('perezapp.trial', JSON.stringify({ start: Date.now(), seen: Date.now() }));
+    await ctx.addInitScript(([lic, dev, loc]) => { const S = (k, v) => localStorage.setItem('dictado.' + k, JSON.stringify(v)); S('welcomed', true); S('newsSeen', '2026-12c'); S('engine', 'live'); S('engineV2', true); S('optAiFix', false); S('optFormat', false); S('optAsk', false); S('dictLang', loc); S('lang', loc); localStorage.setItem('perezapp.trial', JSON.stringify({ start: Date.now(), seen: Date.now() }));
       window.__srs = []; class F { constructor() { window.__srs.push(this); } start() {} stop() { setTimeout(() => this.onend && this.onend(), 10); } abort() {} } window.webkitSpeechRecognition = window.SpeechRecognition = F; speechSynthesis.speak = (u) => setTimeout(() => u.onend && u.onend(), 5); }, [K.good, K.device.replace(/-/g, ''), loc]);
     const p = await ctx.newPage(); const errs = []; p.on('pageerror', (e) => errs.push(e.message)); await p.goto(`http://127.0.0.1:${PORT}/`); await p.waitForTimeout(1200);
     for (const [x, want] of Object.entries(T)) {

@@ -8,7 +8,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? '  ✓ ' : '  ✗ ') + m)
   const run = async (answers, heard, mode = 'native') => {
     const ctx = await b.newContext({ locale: 'es-ES', viewport: { width: 390, height: 844 }, serviceWorkers: 'block', permissions: ['microphone'] });
     await ctx.addInitScript(([l, d, answers, mode]) => {
-      const S = (k, v) => localStorage.setItem('dictado.' + k, JSON.stringify(v)); S('welcomed', true); S('newsSeen', '2026-12b'); localStorage.setItem('perezapp.license', l); localStorage.setItem('perezapp.device', d);
+      const S = (k, v) => localStorage.setItem('dictado.' + k, JSON.stringify(v)); S('welcomed', true); S('newsSeen', '2026-12c'); localStorage.setItem('perezapp.license', l); localStorage.setItem('perezapp.device', d);
       S('groqKey', 'gsk_PRUEBA_ABCDEFGHIJKLMNOPQRSTUV'); S('model', 'groq'); S('favs', 'Marta: 600111222' + (mode === 'dos' ? '\nJordi: 611222333' : '')); S('optAiFix', false); S('silence', 0); S('optAskAlways', true);
       window.__opened = []; window.__said = []; window.__busyMic = []; window.__tracks = []; window.__asks = 0;
       const gum = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices); navigator.mediaDevices.getUserMedia = async (c) => { const s = await gum(c); window.__tracks.push(...s.getTracks()); return s; };

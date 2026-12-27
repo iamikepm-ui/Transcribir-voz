@@ -7,7 +7,7 @@ const LINK = '📍 Estoy aquí: https://maps.google.com/?q=41.39000,2.16000', M 
   const run = async (said, answers, o = {}) => {
     const ctx = await b.newContext({ locale: 'es-ES', viewport: { width: 390, height: 844 }, serviceWorkers: 'block', permissions: ['microphone'] });
     await ctx.addInitScript(([l, d, answers, o]) => {
-      const S = (k, v) => localStorage.setItem('dictado.' + k, JSON.stringify(v)); S('welcomed', true); S('newsSeen', '2026-12b'); localStorage.setItem('perezapp.license', l); localStorage.setItem('perezapp.device', d); S('groqKey', 'gsk_x'); S('model', 'groq'); S('favs', 'Marta: 600111222\nJordi: 611222333'); S('optAiFix', false); S('silence', 0); S('optMore', false); if (o.places) S('places', o.places);
+      const S = (k, v) => localStorage.setItem('dictado.' + k, JSON.stringify(v)); S('welcomed', true); S('newsSeen', '2026-12c'); localStorage.setItem('perezapp.license', l); localStorage.setItem('perezapp.device', d); S('groqKey', 'gsk_x'); S('model', 'groq'); S('favs', 'Marta: 600111222\nJordi: 611222333'); S('optAiFix', false); S('silence', 0); S('optMore', false); if (o.places) S('places', o.places);
       window.__o = []; window.__s = []; window.__a = 0; window.__g = 0; window.open = (u) => { window.__o.push(u); return {}; };
       const pos = { coords: { latitude: 41.39, longitude: 2.16, speed: 0 } };
       Object.defineProperty(navigator, 'geolocation', { get: () => ({ watchPosition: () => 1, clearWatch() {}, getCurrentPosition: (g, f, op) => { window.__g++; if (o.deny) return setTimeout(() => f({ code: 1 }), 50); if (o.tunnel && op.enableHighAccuracy) return setTimeout(() => f({ code: 3 }), 50); setTimeout(() => g(pos), o.slow || 100); } }) });

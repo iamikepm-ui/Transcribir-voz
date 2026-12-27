@@ -223,6 +223,6 @@
     const set = (x) => new Set((x.match(new RegExp(W, 'gu')) || []).map(plain)), a = set(was), b = set(now), mine = [...set(String(list || ''))];
     return mine.some((n) => b.has(n) && !a.has(n)) && (was.match(new RegExp(W, 'gu')) || []).some((w) => /^\p{Lu}/u.test(w) && REAL.has(plain(w)) && !b.has(plain(w)));
   }
-  root.DictadoFormat = { formatMessage, placeQuestionMark, fixVocab, nameSwap, detectLang };
+  root.DictadoFormat = { formatMessage, placeQuestionMark, fixVocab, nameSwap, isName: (x) => REAL.has(plain(x)), detectLang };
   if (typeof module !== 'undefined') module.exports = root.DictadoFormat;
 })(typeof window !== 'undefined' ? window : globalThis);

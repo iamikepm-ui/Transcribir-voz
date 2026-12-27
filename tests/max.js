@@ -8,7 +8,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? '  ✓ ' : '  ✗ ') + m)
   const mk = async (heard, opts = {}) => {
     const ctx = await b.newContext({ locale: opts.locale || 'es-ES', viewport: { width: 390, height: 844 }, serviceWorkers: 'block', permissions: ['microphone'] });
     await ctx.addInitScript(([l, d, o]) => {
-      localStorage.setItem('dictado.welcomed', 'true'); localStorage.setItem('dictado.newsSeen', '"2026-12b"'); localStorage.setItem('perezapp.license', l); localStorage.setItem('perezapp.device', d);
+      localStorage.setItem('dictado.welcomed', 'true'); localStorage.setItem('dictado.newsSeen', '"2026-12c"'); localStorage.setItem('perezapp.license', l); localStorage.setItem('perezapp.device', d);
       localStorage.setItem('dictado.groqKey', JSON.stringify('gsk_PRUEBA_ABCDEFGHIJKLMNOPQRSTUV')); localStorage.setItem('dictado.model', JSON.stringify('groq')); localStorage.setItem('dictado.optAiFix', 'false');
       localStorage.setItem('dictado.favs', JSON.stringify('Marta: 600 111 222\nJordi Puig: 611 222 333'));
       if (o.autoDrive) localStorage.setItem('dictado.optAutoDrive', 'true');
@@ -100,6 +100,6 @@ let fails = 0; const ok = (c, m) => { console.log((c ? '  ✓ ' : '  ✗ ') + m)
   { const { ctx, p } = await mk(() => ''); await p.click('#setBtn'); await p.waitForTimeout(500);
     await p.evaluate(() => document.getElementById('vcOpen').scrollIntoView()); await p.waitForTimeout(300); await p.screenshot({ path: OUT + 'm-manoslibres.png' });
     await p.click('#vcOpen'); await p.waitForTimeout(500); await p.screenshot({ path: OUT + 'm-ayuda.png' });
-    ok(await p.evaluate(() => document.querySelector('#vcRoot .vclist').textContent.includes('Llama a Marta')), 'ayuda con «Llama a Marta»'); await ctx.close(); }
+    ok(await p.evaluate(() => document.querySelector('#vcRoot').textContent.includes('Llama a Marta')), 'ayuda con «Llama a Marta»'); await ctx.close(); }
   console.log(fails ? `\n${fails} FALLOS` : '\nTODO OK'); await b.close();
 })();
