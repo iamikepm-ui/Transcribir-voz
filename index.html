@@ -1068,7 +1068,7 @@
       <button class="btn primary" id="licGo">Activar</button>
     </div>
     <a class="wpriv" href="privacidad.html" target="_blank" rel="noopener">Privacidad y condiciones</a>
-    <small class="wver">v2026.12.28-110</small>
+    <small class="wver">v2026.12.28-111</small>
   </div>
 </div>
 
@@ -1163,6 +1163,7 @@
       <li><b>«No, a las nueve» · «Son las nueve, no las ocho»</b><small>Cambia la hora o el día, te lo lee y vuelve a preguntar</small></li>
       <li><b>«Cambia ocho por nueve» · «Quita lo del pan» · «Añade que llevo vino»</b><small>Corregir el mensaje hablando, cuando te pregunta «¿Lo envío?»</small></li>
       <li><b>«¿Qué pone?» · «Bórralo» · «Empieza de nuevo»</b><small>Leerlo otra vez, borrarlo o volver a decirlo</small></li>
+      <li><b>«Envíalo luego» · «Pregúntame en diez minutos»</b><small>Lo guarda y te vuelve a preguntar. Deja la app abierta</small></li>
       <li><b>«Y también a Jordi» · «Solo a Marta» · «A los dos»</b><small>Sumar o quitar personas cuando te pregunta «¿Lo envío?»</small></li>
     </ul></details>
     <details class="vcg" name="vcg"><summary><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg><span>Varias personas o varios mensajes</span></summary>
@@ -1397,7 +1398,7 @@
       <p>⚠️ Con el vehículo en marcha no manipules el móvil: usa la voz o el botón del casco, o detente en un lugar seguro. Respeta siempre las normas de tráfico.</p>
       <p>Consejo: menú ⋮ de Chrome → «Añadir a pantalla de inicio».</p>
       <p><a href="privacidad.html" target="_blank" rel="noopener">Privacidad y condiciones de uso</a></p>
-      <p style="opacity:.6">PerezApp v2026.12.28-110</p>
+      <p style="opacity:.6">PerezApp v2026.12.28-111</p>
     </div>
   </div>
 </div>
@@ -1405,9 +1406,9 @@
 <div class="toast" id="toast"></div>
 <div class="snack" id="snack" role="status"><span id="snackMsg"></span><button id="snackBtn">Deshacer</button></div>
 
-<script src="i18n.js?v=2026.12.28-110" defer></script>
-<script src="licencia.js?v=2026.12.28-110" defer></script>
-<script src="format.js?v=2026.12.28-110" defer></script>
+<script src="i18n.js?v=2026.12.28-111" defer></script>
+<script src="licencia.js?v=2026.12.28-111" defer></script>
+<script src="format.js?v=2026.12.28-111" defer></script>
 <script>
 // se ejecuta cuando ya se han cargado i18n.js, licencia.js y format.js (defer): la pantalla se pinta antes
 document.addEventListener('DOMContentLoaded', () => {
@@ -3124,7 +3125,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const YESNO = () => [['✓ ' + t('Sí'), 'sí', 'yes'], ['✕ ' + t('No'), 'no', 'no']];
   new MutationObserver(() => { if (!$('drive').classList.contains('asking')) $('askBar').hidden = true; }).observe($('drive'), { attributes: true, attributeFilter: ['class'] });
   function endAsk() { $('drive').classList.remove('asking'); askCb = null; const a = asking; asking = null; if (a) { a.onend = null; try { a.abort(); } catch {} } }
-  function askToSend(again) {
+  function askToSend(again, lead) {
     if (!(driving() || toWho || on('optAskAlways')) || !on('optAsk') || !SRQ || !text.value.trim()) return false;
     if (geoHold) return true;   // espera a la ubicación
     if (!again) askTries = 0;
@@ -3134,7 +3135,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const fl = favsByUse(), one = toWho || (fl.length === 1 ? fl[0] : null);
     const q = one ? t('¿Se lo envío a {0}?', nameOf(one)) : fl.length > 1 ? (fl.length <= 4 ? t('¿A quién se lo envío? ¿{0}?', listOf(fl.map((f) => f.n), 'disjunction')) : t('¿A quién se lo envío?')) : t('¿Lo envío?');
     askUi(q, !one && fl.length > 1 ? [...fl.slice(0, 4).map((f) => ['👤 ' + f.n, f.n, 'yes']), ['✕ ' + t('No'), 'no', 'no']] : YESNO(), handleAnswer);
-    speakSeq([[text.value.trim(), lang], [q, ui()]], listenAnswer);
+    speakSeq([[lead || '', ui()], [text.value.trim(), lang], [q, ui()]], listenAnswer);
     return true;
   }
   // fuera del modo conducción: si tocas la pantalla mientras pregunta, se calla y te deja hacer
@@ -3228,7 +3229,38 @@ document.addEventListener('DOMContentLoaded', () => {
   const ansKind = (alts) => { for (const a of alts) { const n = normCmd(a); for (const k in ANS) if (ANS[k].test(n)) return k; } return ''; };
   // «A Pedro» y Pedro no está en tus contactos
   const whoMiss = (alts) => { for (const a of alts) { const m = /^(?:(?:no|s[ií]|vale|pues|mejor|millor|solo|env[ií]aselo|m[aá]ndaselo|envia-li)[,\s]+)*(?:a|al|para|per a)\s+(?:la\s+|el\s+|en\s+)?(\p{Lu}\p{L}+(?:\s+\p{Lu}\p{L}+)?)[.!]?$/iu.exec(a.trim()); if (m && /^\p{Lu}/u.test(m[1]) && !findFavs(m[1]).length) return m[1]; } return ''; };
+  // «Envíalo luego», «Pregúntame en diez minutos»: lo guarda y vuelve a preguntar. Nunca lo envía sin tu «sí»
+  const LN = { un: 1, una: 1, dos: 2, dues: 2, tres: 3, quatre: 4, cuatro: 4, cinco: 5, cinc: 5, seis: 6, sis: 6, siete: 7, ocho: 8, nueve: 9, diez: 10, deu: 10, quince: 15, quinze: 15, veinte: 20, vint: 20, treinta: 30, trenta: 30, cuarenta: 40, quaranta: 40, cincuenta: 50, cinquanta: 50 };
+  const LV = "(?:env[ií]a(?:lo|selo|-ho|-li-ho)|m[aá]nda(?:lo|selo)|preg[uú]nta(?:me|melo)|pregunta-m'ho|pregunta'm|recu[eé]rda(?:me|melo)|recorda-m'ho|av[ií]same|d[ií]melo|send it|ask me)(?: otra vez| de nuevo| again)?";
+  const LATE = new RegExp('^(?:(?:s[ií]|no|vale|ok|ahora no|ara no|pero|per[oò]|mejor|millor) )*(?:' + LV + ' )?(?:m[aá]s tarde|m[eé]s tard|luego|despu[eé]s|despr[eé]s|en un rato|dentro de un rato|d.aqu[ií] a una estona|later)$');
+  const LATEN = new RegExp('^(?:(?:s[ií]|no|vale|ok|pero|mejor|millor) )*' + LV + " (?:en|dentro de|d'?aqu[ií] a|in) (?:(media hora|mitja hora|half an hour)|(?:un )?(cuarto de hora|quart d'?hora)|(\\d+|\\p{L}+) (minuto?s?|minuts?|minutes?|horas?|hores?|hours?))$", 'u');
+  function lateMin(a) {
+    const n = normCmd(a); if (LATE.test(n)) return 10; const m = LATEN.exec(n); if (!m) return 0;
+    if (m[1]) return 30; if (m[2]) return 15; const k = /^\d/.test(m[3]) ? +m[3] : LN[m[3]] || 0; return Math.min(720, /^h/.test(m[4]) ? k * 60 : k);
+  }
+  const lates = () => { const l = store.get('late', []); return (Array.isArray(l) ? l : []).filter((x) => x && typeof x.v === 'string' && x.v.trim() && Date.now() - x.at < 864e5); };
+  function putLate(min) {
+    const it = { v: text.value, to: toWho ? people(toWho).map((f) => f.t) : [], at: Date.now() + min * 60000, id: Date.now() }, who = toWho;
+    store.set('late', [...lates(), it].slice(-10)); saveHist(); setText(''); toWho = null; toHold = false; refresh();
+    const m = min === 60 ? t('Vale. Te lo pregunto en una hora.') : min === 1 ? t('Vale. Te lo pregunto en un minuto.') : t('Vale. Te lo pregunto en {0} minutos.', min); setStatus('⏰ ' + m); speak(m, ui());
+    snack('Guardado para luego', 'Cancelar', () => { store.set('late', lates().filter((x) => x.id !== it.id)); if (!text.value.trim()) { setText(it.v, false); toWho = who; refresh(); } }, 8000); laterNext();
+  }
+  function openLate(it) {
+    store.set('late', lates().filter((x) => x.id !== it.id)); if (text.value.trim() && !$('bubble').classList.contains('sent')) saveHist();
+    const l = (it.to || []).map((x) => favs().find((f) => f.t === x)).filter(Boolean); setText(it.v, false); toWho = l.length ? asGroup(l) : null; toHold = !!toWho; missTo = ''; refresh();
+    if (!askToSend(false, t('Dejaste este mensaje para luego.'))) setStatus('⏰ ' + t('Dejaste este mensaje para luego.'));
+  }
+  let lateSnack = 0;
+  setInterval(() => {
+    const it = lates().filter((x) => x.at <= Date.now()).sort((a, b) => a.at - b.at)[0]; if (!it || document.hidden || recording || busy || asking || talking() || waiting() || sendQueue.length || $('drive').classList.contains('asking')) return;
+    if (text.value.trim() && !($('bubble').classList.contains('sent') && Date.now() - sentAt > 8000)) return;   // no pisa lo que estás escribiendo
+    if (driving() && on('optAsk') && SRQ) openLate(it);
+    else if (Date.now() - lateSnack > 120000) { lateSnack = Date.now(); snack('Dejaste un mensaje para luego', 'Ver', () => openLate(it), 60000); }
+  }, 3000);
+  const NOWAY = /^(?:(?:por supuesto|claro|desde luego|per descomptat) que no|ni (?:hablar|loco|loca|de broma|de co[ñn]a|parlar-?ne)|para nada|de ninguna manera|de cap manera)$/;
   function handleAnswer(alts) {
+    if (alts.some((a) => NOWAY.test(normCmd(a)))) alts = ['no'];
+    if (text.value.trim()) for (const a of alts) { const mn = lateMin(a); if (mn) { endAsk(); putLate(mn); return; } }
     alts = alts.map((a) => a.replace(/^(?:(?:pues|eh|em|bueno|venga|a ver|doncs)[,\s]+)+(?=\S)/i, '').replace(/^(?:vale|ok|s[ií]|venga)[,\s]+(?=(?:env[ií]a|m[aá]nda|envia)\S*\s+(?:a|al|para)\s)/i, ''));
     const kind = ansKind(alts);
     if (kind === 'no') { endAsk(); speak(t('Vale, no lo envío.'), ui()); setStatus('Vale, no lo envío. Pulsa WhatsApp o di «enviar» cuando quieras.'); laterNext(); return; }
@@ -3981,7 +4013,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   function getWorker() {
     if (worker) return worker;
-    worker = new Worker('worker.js?v=2026.12.28-110', { type: 'module' });
+    worker = new Worker('worker.js?v=2026.12.28-111', { type: 'module' });
     worker.onerror = () => { if (busy && !recording) { busy = false; setMic('idle'); bar.style.display = 'none'; setStatus('El modelo del móvil ha fallado. Prueba otra vez o usa la nube.', true); } };
     worker.onmessage = ({ data }) => {
       if (model() === 'groq' && !offlinePrep && data.kind !== 'tr' && /progress|ready|status/.test(data.type)) { bar.style.display = 'none'; return; }
