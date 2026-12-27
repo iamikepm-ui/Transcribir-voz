@@ -6,11 +6,41 @@ const T = { // orden | persona | texto que queda
   'Envía un WhatsApp a Marta diciendo que llego tarde.': 'para|Marta|llego tarde.', 'Mándale un guasap a mi mujer y dile que llego tarde.': 'para|Laura|llego tarde.', 'Avisa a Marta de que llego tarde.': 'para|Marta|llego tarde.', 'Contéstale a Marta que sí.': 'para|Marta|sí.', 'Dile a Marta que llego tarde.': 'para|Marta|llego tarde.',
   'Envia un missatge a la Marta dient que arribo tard.': 'para|Marta|arribo tard.', "Send a WhatsApp to Marta saying I'm late.": "para|Marta|I'm late.",
   'Envía un WhatsApp a Marta.': 'to|Marta|', 'Quiero enviar un mensaje a mi mujer.': 'to|Laura|', 'Envia un WhatsApp a la Marta.': 'to|Marta|', 'Quiero llamar a Marta.': 'call|Marta|', 'Envía un WhatsApp a Pedro diciendo que llego tarde.': 'falta|Pedro|llego tarde.', 'Envía un mensaje a Pedro García: llego tarde.': 'falta|Pedro García|llego tarde.', 'Envía un WhatsApp a Pedro.': 'nocontact|Pedro|', 'Llama a mi mujer.': 'call|Laura|', 'Avisa a mi padre de que llego tarde.': 'para|Papá|llego tarde.', 'Envía un WhatsApp a mi padre.': 'to|Papá|', 'Dile a Montserrat que llego tarde.': 'para|Montse|llego tarde.' };
+// el mensaje empieza llamando a alguien: el texto no cambia, pero ya se sabe a quién preguntar
+const C = { 'Marta, llego tarde.': 'Marta', 'Hola Marta, llego tarde.': 'Marta', 'Buenos días, Jordi. Hoy no voy.': 'Jordi', 'Marta me ha dicho que viene.': '', 'Marta, Jordi y yo vamos a cenar.': '', 'Marta, la vecina, viene hoy.': '', 'Pedro, llego tarde.': '', 'Vale, llego tarde.': '', 'Marta y Jordi, llego tarde.': '' };
 // nombre dicho → contacto, y si está seguro o te lo confirma antes
 const N = { 'mi mujer': 'Laura seguro', 'mi esposa': 'Laura seguro', 'mi padre': 'Papá seguro', 'la madre': ' ', 'tu padre': ' ', Montserrat: 'Montse confirma', Chavi: 'Xavi confirma', Xavier: 'Xavi confirma', Javi: ' ', 'María José': 'Maria José seguro', Mariajosé: 'Maria José seguro', 'Francisco Ruiz': 'Paco Ruiz confirma', 'Francisco Gómez': ' ', Yordi: 'Jordi seguro', Jordy: 'Jordi confirma', Pablo: ' ' };
 // frases de la calle: con «oye», «puedes…», preguntas, recordatorios y hablándole de tú a quien lo recibe
+Object.assign(T, {
+  "Hazle saber a Marta que he llegado bien.": "para|Marta|he llegado bien.",
+  "Me gustaría enviarle un mensaje a Marta que ponga ya voy.": "para|Marta|ya voy.",
+  "Mensaje a Marta llego tarde.": "para|Marta|llego tarde.",
+  "WhatsApp a Marta, llego tarde.": "para|Marta|llego tarde.",
+  "A Marta que llego tarde.": "para|Marta|llego tarde.",
+  "Pues dile a Marta que ya voy.": "para|Marta|ya voy.",
+  "Dile a Marta que la quiero mucho.": "para|Marta|te quiero mucho.",
+  "Dile a Marta que lo quiero en rojo.": "para|Marta|lo quiero en rojo.",
+  "Dile a Marta que le mando un beso.": "para|Marta|te mando un beso.",
+  "Dile a Marta que le llevo el paquete a Laura.": "para|Marta|le llevo el paquete a Laura.",
+  "Dile a Marta que la llamo luego.": "para|Marta|te llamo luego.",
+  "Dile a Marta que le vaya bien.": "para|Marta|que te vaya bien.",
+  "Dile a Marta que descanse.": "para|Marta|descansa.",
+  "Dile a Marta que si puede recoger a los niños.": "para|Marta|¿Puedes recoger a los niños?",
+  "Dile a Marta que si puede me llame.": "para|Marta|si puede me llame.",
+  "Dile a Marta que me llame cuando pueda, por favor.": "para|Marta|llámame cuando puedas, por favor.",
+  "Dile a Marta que me llame cuando salga Jordi.": "para|Marta|llámame cuando salga Jordi.",
+  "Dile a Marta que me avise cuando llegue el paquete.": "para|Marta|avísame cuando llegue el paquete.",
+  "Envíale un beso a Marta.": "para|Marta|Un beso.",
+  "Mándale un abrazo muy fuerte a Marta.": "para|Marta|Un abrazo muy fuerte.",
+  "Dale recuerdos a Marta.": "para|Marta|Recuerdos.",
+  "Haz la compra.": "nada||Haz la compra.",
+  "A Jordi le gusta el fútbol.": "nada||A Jordi le gusta el fútbol.",
+  "Mensaje a los clientes nuevos mañana.": "nada||Mensaje a los clientes nuevos mañana.",
+  "Fes saber a la Marta que arribo tard.": "para|Marta|arribo tard.",
+  "Digue-li a la Marta que arribo tard.": "para|Marta|arribo tard.",
+});
 Object.assign(T, {"Dile a Marta que venga a buscarme a la gasolinera.": "para|Marta|ven a buscarme a la gasolinera.",
-  "Dile a mi mujer que la quiero.": "para|Laura|la quiero.",
+  "Dile a mi mujer que la quiero.": "para|Laura|te quiero.",
   "Dile a Marta si quiere que compre pan.": "para|Marta|¿Quieres que compre pan?",
   "Pregúntale a Marta si llega tarde.": "para|Marta|¿Llegas tarde?",
   "Pregunta a Marta a qué hora cenamos.": "para|Marta|¿A qué hora cenamos?",
@@ -131,7 +161,7 @@ const Q = { yes: ['sí', 'Sí, envíalo.', 'sí, por favor', 'claro que sí', 'v
   await ctx.addInitScript(() => localStorage.setItem('dictado.favs', JSON.stringify('Marta: 600111222\nJordi / Jefe: 611222333\nLaura / Mi mujer / Cariño: 622333444\nPapá: 633444555\nMontse: 644555666\nXavi: 655666777\nMaria José: 666777888\nPaco Ruiz: 677888999')));
   const p = await ctx.newPage(); const HOOK = "  let asking = null, askTries = 0;";
   await p.route(`http://127.0.0.1:${PORT}/`, async (r) => { const res = await r.fetch(); let t = await res.text(); if (!t.includes(HOOK)) throw new Error('falta el punto de enganche');
-    t = t.replace(HOOK, `  window.__ask = (x) => matchAsk(x);
+    t = t.replace(HOOK, `  window.__ask = (x) => matchAsk(x); window.__c = (x) => { const f = calledOut(x); return f ? f.n : ''; };
   window.__n = (x) => { const r = findFavs(x); return r.map((f) => f.n).join('+') + ' ' + (!r.length ? '' : favScore >= 75 ? 'seguro' : 'confirma'); };
   window.__p = (x) => { sendWho = null; sendMiss = ''; sendAmb = null; sendVia = ''; toPick = null; callWho = null; sendMore = []; toWho = null; const r = splitCommand(x), m = r.cmd || toWho ? null : matchRecipient(x), u = r.cmd || toWho || m ? null : unknownTo(x);
     if (u) return 'falta|' + u.n + '|' + u.rest; if (r.cmd === 'nocontact') return 'nocontact|' + callMiss + '|';
@@ -141,5 +171,6 @@ const Q = { yes: ['sí', 'Sí, envíalo.', 'sí, por favor', 'claro que sí', 'v
   Object.entries(T).forEach(([x, want], i) => { const c = got[i] === want; if (!c) fails++; console.log((c ? 'OK   ' : 'FAIL ') + x + ' → ' + got[i] + (c ? '' : '  (esperado: ' + want + ')')); });
   for (const [x, want] of Object.entries(N)) { const g = await p.evaluate((x) => window.__n(x), x), c = g === want; if (!c) fails++; console.log((c ? 'OK   ' : 'FAIL ') + '«' + x + '» → ' + g + (c ? '' : '  (esperado: ' + want + ')')); }
   for (const [k, l] of Object.entries(Q)) { const r = await p.evaluate((l) => l.map((x) => String(window.__ask(x)).replace('send', 'yes').replace('stop', 'no')), l); l.forEach((x, i) => { const c = r[i] === k; if (!c) fails++; console.log((c ? 'OK   ' : 'FAIL ') + '¿Lo envío? «' + x + '» → ' + r[i]); }); }
+  for (const [x, want] of Object.entries(C)) { const g = await p.evaluate((x) => window.__c(x), x), c = g === want; if (!c) fails++; console.log((c ? 'OK   ' : 'FAIL ') + '«' + x + '» va para ' + (g || 'nadie') + (c ? '' : '  (esperado: ' + want + ')')); }
   console.log(fails ? fails + ' FALLOS' : 'TODO OK'); await b.close(); process.exit(fails ? 1 : 0);
 })();

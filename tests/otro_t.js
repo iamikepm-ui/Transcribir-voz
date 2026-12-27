@@ -24,6 +24,7 @@ let fails = 0; const ok = (c, m) => { if (!c) fails++; console.log((c ? 'OK   ' 
   const cases = [
     ['«no» a Marta y luego a Jordi', [M, J], ['No', 'Sí'], {}, (r) => r.to === '34611222333' && r.msg === 'Cenamos fuera.' && r.h.some((x) => x.t === 'Llego tarde.' && x.to === 'Marta')],
     ['pregunta para otro', [M, 'Pregúntale a Jordi si viene.'], ['No', 'Sí'], {}, (r) => r.to === '34611222333' && r.msg === '¿Vienes?'],
+    ['«Marta, llego tarde»: pregunta por Marta y el texto no cambia', ['Marta, llego tarde.'], ['Sí'], {}, (r) => r.to === '34600111222' && r.msg === 'Marta, llego tarde.' && r.s.some((x) => /a Marta/.test(x))],
     ['parado, igual', [M, J], ['No', 'Sí'], { parked: true }, (r) => r.to === '34611222333' && r.msg === 'Cenamos fuera.'],
     ['uno sin destinatario y luego a Jordi', ['Llego tarde.', J], ['No', 'Sí'], {}, (r) => r.to === '34611222333' && r.msg === 'Cenamos fuera.'],
     ['a la misma persona: se añade', [M, 'Dile a Marta que compre pan.'], ['No', 'Sí'], {}, (r) => r.to === '34600111222' && r.msg === 'Llego tarde. Compra pan.'],
