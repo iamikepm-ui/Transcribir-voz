@@ -1062,7 +1062,7 @@
       <button class="btn primary" id="licGo">Activar</button>
     </div>
     <a class="wpriv" href="privacidad.html" target="_blank" rel="noopener">Privacidad y condiciones</a>
-    <small class="wver">v2026.12.27-101</small>
+    <small class="wver">v2026.12.27-102</small>
   </div>
 </div>
 
@@ -1159,6 +1159,7 @@
       <li><b>«Emoji corazón» · «Emoji risa» · «Emoji pulgar arriba»</b><small>Añade un emoji (también beso, fuego, aplauso, coche, moto…)</small></li>
       <li><b>«Apunta comprar pan» · «Recuérdame llamar al taller»</b><small>Guarda una nota para ti (en el reloj de arriba, pestaña Notas)</small></li>
       <li><b>«Mi ubicación»</b><small>Añadir un enlace con dónde estás</small></li>
+      <li><b>«Envía mi ubicación a Marta» · «Dile a Marta cuánto me falta»</b><small>Le escribe dónde estás o en cuántos minutos llegas, y te pregunta si se lo envía</small></li>
       <li><b>«Coma» · «Punto» · «Punto y aparte»</b><small>Puntuación (castellano y catalán)</small></li>
       <li><b>«Enviar»</b><small>Si no dices a quién, te lo pregunta. Responde con el nombre o «elegir»</small></li>
     </ul>
@@ -1367,7 +1368,7 @@
       <p>⚠️ Con el vehículo en marcha no manipules el móvil: usa la voz o el botón del casco, o detente en un lugar seguro. Respeta siempre las normas de tráfico.</p>
       <p>Consejo: menú ⋮ de Chrome → «Añadir a pantalla de inicio».</p>
       <p><a href="privacidad.html" target="_blank" rel="noopener">Privacidad y condiciones de uso</a></p>
-      <p style="opacity:.6">PerezApp v2026.12.27-101</p>
+      <p style="opacity:.6">PerezApp v2026.12.27-102</p>
     </div>
   </div>
 </div>
@@ -1375,9 +1376,9 @@
 <div class="toast" id="toast"></div>
 <div class="snack" id="snack" role="status"><span id="snackMsg"></span><button id="snackBtn">Deshacer</button></div>
 
-<script src="i18n.js?v=2026.12.27-101" defer></script>
-<script src="licencia.js?v=2026.12.27-101" defer></script>
-<script src="format.js?v=2026.12.27-101" defer></script>
+<script src="i18n.js?v=2026.12.27-102" defer></script>
+<script src="licencia.js?v=2026.12.27-102" defer></script>
+<script src="format.js?v=2026.12.27-102" defer></script>
 <script>
 // se ejecuta cuando ya se han cargado i18n.js, licencia.js y format.js (defer): la pantalla se pinta antes
 document.addEventListener('DOMContentLoaded', () => {
@@ -2617,8 +2618,49 @@ document.addEventListener('DOMContentLoaded', () => {
     speakSeq([[t('No encuentro «{0}» en el mensaje.', miss) + ' ' + t('¿Lo envío?'), ui()]], listenAnswer); return true;
   }
   let editTo = '';
+  // «Envía mi ubicación a Marta», «Dile a Marta dónde estoy», «Dile a Marta cuánto me falta»: la ubicación o los minutos, ya para esa persona
+  const G_LOC = '(?:(?:mi|la|la m[ií]a|la meva|my|ma|la mia|meinen|a minha)\\s+)?(?:ubicaci[oó]n?|localizaci[oó]n|posici[oó]n|location|position|localisation|posizione|standort|localiza[cç][aã]o)(?:\\s+(?:actual|current|en tiempo real))?';
+  const G_AT = '(?:d[oó]nde (?:estoy|ando|voy)|por d[oó]nde (?:voy|ando)|on s[oó]c|per on vaig|where i am|où je suis|dove sono|wo ich bin|onde estou)';
+  const G_ETA = '(?:cu[aá]nto (?:me )?(?:falta|queda)|cu[aá]nto tardo|a qu[eé] hora llego|cu[aá]ndo llego|quant (?:em )?(?:falta|queda)|quan arribo|a quina hora arribo|how long i have left|when i(?:\'ll| will)? (?:arrive|get there))(?:\\s+(?:para|per|en)?\\s*(?:llegar|arribar))?(?:\\s+(?:a|al|para|hasta|per a|fins a|to)?\\s*(?:la |el |mi |el meu |la meva )?(casa|trabajo|curro|oficina|feina|home|work))?';
+  const G_V = '(?:(?:por favor|si us plau|please)\\s+)?(?:(?:y|i|and)\\s+)?(?:env[ií]a|m[aá]nda|p[aá]sa|comp[aá]rte|envia|passa|comparteix|send|share|envoie|partage|invia|manda|condividi|schicke?|teile|partilha)(?:r)?(?:le|les|-li|-los)?', G_D = '(?:dile|diles|d[ií]gale|av[ií]sa(?:le)?|digues(?:-li)?|avisa|tell|dis|di|sag|diz)', G_TO = '(?:a|al|para|per a|to|à|an|ao)';
+  const GEO = [
+    [new RegExp('^' + G_V + '\\s+' + G_LOC + '\\s+' + G_TO + '\\s+(.+)$', 'iu'), 'loc'],
+    [new RegExp('^' + G_V + '\\s+' + G_TO + '\\s+(.+?)\\s+' + G_LOC + '$', 'iu'), 'loc'],
+    [new RegExp('^' + G_D + '\\s+(?:' + G_TO + '\\s+)?(.+?)\\s+(?:de\\s+)?' + G_AT + '$', 'iu'), 'loc'],
+    [new RegExp('^(?:' + G_D + '|' + G_V + ')\\s+(?:' + G_TO + '\\s+)?(.+?)\\s+(?:de\\s+)?' + G_ETA + '$', 'iu'), 'eta'],
+  ];
+  const GEOTAIL = new RegExp('^([\\s\\S]+?)[,.;]?\\s+(?:(?:y|i|and)\\s+)?(?:' + G_V + '|a[ñn][aá]de(?:le)?|p[oó]n(?:le)?|afegeix(?:-hi)?|add)\\s+' + G_LOC + '$', 'iu');
+  let geoJob = null, geoHold = false;   // geoHold: aún se busca la ubicación, no se lee el mensaje a medias
+  function matchGeo(raw) {
+    const x = raw.trim().replace(/^[¿¡«"]+/, '').replace(/[.!?»"…]+$/, '');
+    if (x.split(/\s+/).length <= 14) for (const [re, k] of GEO) {
+      const m = re.exec(x); if (!m) continue; const who = m[1].trim(); if (who.split(/\s+/).length > 7 || /(?:^|\s)(?:que|qu|that|che|dass)(?:\s|$)/i.test(who)) continue;
+      let to = 'loc'; if (k === 'eta') { const p = store.get('places', {}); to = m[2] ? (/casa|home/i.test(m[2]) ? 'home' : 'work') : p.home || !p.work ? 'home' : 'work'; }
+      const f = pickFavs(who); if (!f.length && !/^\p{Lu}|^(?:mi|la|el|mis)\s/u.test(who)) continue;
+      return { text: '', job: { k: to, f: f.length === 1 && favScore >= 70 ? f[0] : null, miss: f.length ? '' : who, unsure: f.length > 0 } };
+    }
+    const m = GEOTAIL.exec(x); if (m && /\s/.test(m[1])) return { text: m[1].replace(/\s+(?:y|i|and)$/i, '') + (/[.!?…]$/.test(m[1]) ? '' : '.'), job: { k: 'loc', keep: true } };   // «… y mándale mi ubicación»
+    return null;
+  }
+  function runGeo() {
+    const j = geoJob; geoJob = null; if (!j) return; if (recording) stop();
+    if (!j.keep) { if (j.f) { toWho = j.f; toHold = true; missTo = ''; } else { toWho = null; missTo = j.miss; } refresh(); }
+    if (j.k === 'loc') addLocation(true); else addEta(j.k, null, true);
+  }
+  // con la ubicación ya escrita (o si no se ha podido): lee el mensaje y pregunta, cuando el micro y la voz estén libres
+  function geoAsk() {
+    const end = Date.now() + 9000, v = text.value; geoHold = true;
+    const go = () => {
+      if (text.value !== v && !text.value.trim()) { geoHold = false; return; }
+      if ((recording || busy || liveStopping || talking()) && Date.now() < end) { setTimeout(go, 200); return; }
+      geoHold = false; if (recording) return; if (!text.value.trim()) { toHold = false; refresh(); return; }
+      if (!askToSend() && driving()) speak(text.value.trim());
+    };
+    setTimeout(go, 350);
+  }
   function splitCommand(raw) {
     if (!on('optVoiceCmd') || !raw) return { text: raw, cmd: null };
+    { const g = matchGeo(raw); if (g) { geoJob = g.job; geoHold = true; return { text: g.text, cmd: 'geo' }; } }
     const only = matchToOnly(raw);
     if (only) { toPick = only; return { text: '', cmd: 'to' }; }
     { const u = unknownOnly(raw); if (u) { callMiss = u; return { text: '', cmd: 'nocontact' }; } }   // «Envía un WhatsApp a Pedro» sin tenerlo guardado
@@ -2656,7 +2698,8 @@ document.addEventListener('DOMContentLoaded', () => {
     if (cmd === 'edit') { const v = editTo; editTo = ''; if (v) { setText(v); toast('✏️ ' + t('Corregido')); setStatus('✓ ' + t('Corregido')); if (!recording && !askToSend() && driving()) speak(v); } return; }
     if (cmd === 'read') { speak(text.value.trim()); }
     if (cmd && cmd.startsWith('snip:')) { const sp = snips()[+cmd.slice(5)]; if (recording) stop(); if (sp) setTimeout(() => { const v = text.value.trim(), d = new Date(), tx = sp.t.replace(/\{fecha\}/gi, d.toLocaleDateString(LANGS[ui()] ? LANGS[ui()].sr : 'es-ES', { day: 'numeric', month: 'long', year: 'numeric' })).replace(/\{hora\}/gi, d.toLocaleTimeString(LANGS[ui()] ? LANGS[ui()].sr : 'es-ES', { hour: '2-digit', minute: '2-digit' })); setText(v ? v + ' ' + tx : tx); toast('✓ ' + sp.n); }, 350); return; }
-    if (cmd === 'loc') { addLocation(); }
+    if (cmd === 'geo') { runGeo(); return; }
+    if (cmd === 'loc') { const talk = driving() || !!toWho; if (talk && recording) stop(); addLocation(talk); }
     if (cmd && cmd.startsWith('eta:')) { if (recording) stop(); addEta(cmd.slice(4)); return; }
     if (['fix', 'formal', 'warm', 'short', 'emoji', 'clearer'].includes(cmd)) { editPending = false; const act = cmd === 'clearer' ? 'clear' : cmd; magic(act, $('magic').querySelector('[data-act=' + act + ']'), false); return; }
     if (cmd === 'retry') { retryTake(); return; }
@@ -2883,6 +2926,7 @@ document.addEventListener('DOMContentLoaded', () => {
   function endAsk() { $('drive').classList.remove('asking'); askCb = null; const a = asking; asking = null; if (a) { a.onend = null; try { a.abort(); } catch {} } }
   function askToSend(again) {
     if (!(driving() || toWho || on('optAskAlways')) || !on('optAsk') || !SRQ || !text.value.trim()) return false;
+    if (geoHold) return true;   // espera a la ubicación
     if (!again) askTries = 0;
     if (missTo && !toWho && favs().length) { const n = missTo; missTo = ''; askWho(text.value.trim() + ' ' + t('No encuentro a {0} en tus contactos.', n), null, 'wa'); return true; }
     missTo = '';
@@ -2987,6 +3031,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const x = /^(?:no|nein|non|n[aã]o)\s+(?:mejor\s+|millor\s+|solo\s+|s[oó]lo\s+|nom[eé]s\s+|only\s+|env[ií]aselo\s+|m[aá]ndaselo\s+)*(?:a|al|para|to|à|an|ao|per a|per)\s+(.+)$/.exec(normCmd(a)), r = x ? pickFavs(x[1]) : [];
       if (r.length === 1) { endAsk(); confirmTo(r[0], 'wa'); return; }
     }
+    if (alts.some((a) => LOC.test(normCmd(a).replace(/^(?:(?:s[ií]|vale|ok|yes)\s+)?(?:(?:y|i|and)\s+)?(?:(?:a[ñn][aá]de|p[oó]n|env[ií]a|m[aá]nda)(?:le)?\s+(?=mi ))?/, '')))) { endAsk(); addLocation(true); return; }   // «Añade mi ubicación»
     if (answerEdit(alts)) return;
     for (const a of alts) {
       const n = normCmd(a), m = /^(?:s[ií]|yes|oui|ja|sim|vale|ok)?\s*(?:(?:pero )?(?:solo|s[oó]lo|nom[eé]s|only) )?(?:a|al|para|to|à|au|an|ao|per a)\s+(.+)$/.exec(n);
@@ -3032,6 +3077,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const n = normCmd(a);
       if (WAKE.test(n)) { stopWake(); fresh(); refresh(); start(); return true; }
       const cl = matchCall(a); if (cl && cl.f) { stopWake(); callWho = cl.f; runCmd('call'); return true; }
+      { const g = matchGeo(a); if (g && !g.text) { stopWake(); fresh(); geoJob = g.job; runGeo(); return true; } }
       const m = matchRecipient(a);
       if (m) { stopWake(); fresh(); finishChunk(a, false); start(); return true; }
       const only = matchToOnly(a);
@@ -3331,16 +3377,25 @@ document.addEventListener('DOMContentLoaded', () => {
   })();
 
   // ---------- mi ubicación (enlace de Google Maps) ----------
-  function addLocation() {
-    if (!navigator.geolocation) { toast('Este móvil no da la ubicación'); return; }
-    setStatus('📍 Buscando tu ubicación…');
-    navigator.geolocation.getCurrentPosition((pos) => {
+  // dónde estás ahora: primero con el GPS y, si tarda (túnel, garaje), con lo que sepa la red. Conduciendo avisa si tarda
+  function whereAmI(got, fail) {
+    const say1 = setTimeout(() => { if (driving()) speak(t('Buscando tu ubicación. Un momento.'), ui()); }, 2500), end = (f) => (x) => { clearTimeout(say1); f(x); };
+    navigator.geolocation.getCurrentPosition(end(got), (e) => {
+      if (e && e.code === 1) { end(fail)(e); return; }
+      navigator.geolocation.getCurrentPosition(end(got), end(fail), { enableHighAccuracy: false, timeout: 6000, maximumAge: 120000 });
+    }, { enableHighAccuracy: true, timeout: 12000, maximumAge: 5000 });   // en marcha, una posición de hace un minuto son casi dos kilómetros
+  }
+  const noGeo = (ask) => { geoHold = false; setStatus('No se pudo obtener la ubicación: permite el acceso en el navegador.', true); if (ask) geoAsk(); };
+  function addLocation(ask) {
+    ask = ask === true; if (!navigator.geolocation) { toast('Este móvil no da la ubicación'); if (ask) geoAsk(); return; }
+    geoHold = ask; setStatus('📍 Buscando tu ubicación…');
+    whereAmI((pos) => {
       const { latitude: a, longitude: o } = pos.coords;
       addLine('📍 ' + t('Estoy aquí:') + ' https://maps.google.com/?q=' + a.toFixed(5) + ',' + o.toFixed(5));
-      setStatus('📍 Ubicación añadida');
-    }, () => setStatus('No se pudo obtener la ubicación: permite el acceso en el navegador.', true), { enableHighAccuracy: true, timeout: 12000, maximumAge: 60000 });
+      setStatus('📍 Ubicación añadida'); if (ask) geoAsk();
+    }, () => noGeo(ask));
   }
-  $('locBtn').onclick = addLocation;
+  $('locBtn').onclick = () => addLocation();
   // ---------- mis sitios: «llego a casa en unos 12 minutos» ----------
   // Sin mapas ni servidores: distancia en línea recta × 1,35 (lo que suelen dar de más las calles) y tu velocidad de ahora (o 35 km/h si vas parado o despacio).
   const places = () => store.get('places', {});
@@ -3359,16 +3414,16 @@ document.addEventListener('DOMContentLoaded', () => {
     const kmh = speed >= 4 ? Math.min(120, speed * 3.6) : 35, m = km / kmh * 60;
     return km < 0.2 ? 0 : m > 20 ? Math.round(m / 5) * 5 : Math.max(1, Math.round(m));
   };
-  function addEta(k, then) {
+  function addEta(k, then, ask) {
     const to = places()[k];
-    if (!to) { const m = t('Guarda antes ese sitio en Ajustes → Mis sitios.'); setStatus(m, true); if (driving()) speak(m, ui()); return; }
-    if (!navigator.geolocation) { toast('Este móvil no da la ubicación'); return; }
+    if (!to) { const m = t('Guarda antes ese sitio en Ajustes → Mis sitios.'); geoHold = false; if (ask) { toWho = null; missTo = ''; refresh(); } setStatus(m, true); if (driving()) speak(m, ui()); return; }
+    if (!navigator.geolocation) { geoHold = false; toast('Este móvil no da la ubicación'); return; }
     setStatus('📍 Buscando tu ubicación…');
-    navigator.geolocation.getCurrentPosition((pos) => {
+    whereAmI((pos) => {
       const m = etaMin({ a: pos.coords.latitude, o: pos.coords.longitude }, to, pos.coords.speed || 0);
       addLine(m ? t(PLACE[k][2], m) : t(PLACE[k][3])); setStatus('Listo ✓');
-      if (then) then(); else if (!askToSend() && driving()) speak(text.value.trim());
-    }, () => setStatus('No se pudo obtener la ubicación: permite el acceso en el navegador.', true), { enableHighAccuracy: true, timeout: 12000, maximumAge: 20000 });
+      if (then) then(); else if (ask) geoAsk(); else if (!askToSend() && driving()) speak(text.value.trim());
+    }, () => noGeo(ask));
   }
   // ---------- modo conducción: respuestas rápidas con un toque ----------
   function drawDrivePhrases() {
@@ -3691,7 +3746,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   function getWorker() {
     if (worker) return worker;
-    worker = new Worker('worker.js?v=2026.12.27-101', { type: 'module' });
+    worker = new Worker('worker.js?v=2026.12.27-102', { type: 'module' });
     worker.onerror = () => { if (busy && !recording) { busy = false; setMic('idle'); bar.style.display = 'none'; setStatus('El modelo del móvil ha fallado. Prueba otra vez o usa la nube.', true); } };
     worker.onmessage = ({ data }) => {
       if (model() === 'groq' && !offlinePrep && data.kind !== 'tr' && /progress|ready|status/.test(data.type)) { bar.style.display = 'none'; return; }
@@ -4139,7 +4194,7 @@ document.addEventListener('DOMContentLoaded', () => {
       else { setStatus('Sin cobertura. Para dictar sin internet, en Ajustes pulsa «Descargar» en «Usar sin cobertura».', true); return; }
     }
     shush(); endAsk(); stopWake();
-    pendingSend = false; sendWho = null; sendVia = ''; sendMiss = ''; sendAmb = null; sendSure = true; sendMore = []; sendQueue = [];   // un «envíalo» de antes no vale para lo que vas a dictar ahora
+    geoHold = false; pendingSend = false; sendWho = null; sendVia = ''; sendMiss = ''; sendAmb = null; sendSure = true; sendMore = []; sendQueue = [];   // un «envíalo» de antes no vale para lo que vas a dictar ahora
     if (sentMark) freshAfterSend();
     insertAt = null;
     if (lastSel && Date.now() - lastSel.t < 20000 && text.value.trim() && (lastSel.s !== lastSel.e || lastSel.s < text.value.trimEnd().length)) insertAt = { s: lastSel.s, e: lastSel.e };
