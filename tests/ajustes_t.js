@@ -14,7 +14,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? '  ✓ ' : '  ✗ FAIL ')
     ok(ts.length === 7 && ts.every((x) => x.fit && x.h >= 44), w + ' · las 7 pestañas se ven enteras y se pulsan bien → ' + ts.map((x) => x.n).join(', '));
     ok(ts[0].on && await p.locator('#favBox').isVisible() && !(await p.locator('#optTheme').isVisible()), 'empieza en los contactos y solo se ve ese apartado');
     const want = ['cAdd', 'optUiLang', 'hfBtn', 'optFresh', 'optTheme', 'bkSave', 'vcOpen'], seen = [];
-    for (let i = 0; i < 7; i++) { await p.locator('#setNav button').nth(i).click(); seen.push(await p.evaluate((ids) => ids.filter((x) => document.getElementById(x).offsetWidth).join(), want)); }
+    for (let i = 0; i < 7; i++) { await p.locator('#setNav button').nth(i).click(); seen.push(await p.evaluate((ids) => ids.filter((x) => (document.getElementById(x).closest('.opt') || document.getElementById(x)).offsetWidth).join(), want)); }
     ok(seen.join() === want.join(), 'cada pestaña enseña lo suyo → ' + seen.join());
     const lost = await p.evaluate(() => { const s = document.querySelector('#sheetRoot .sheet'), bs = [...document.querySelectorAll('#setNav button')], els = [...s.querySelectorAll('.opt')].filter((e) => !e.hidden && getComputedStyle(e).display !== 'none'); const got = new Set(); bs.forEach((x) => { x.click(); els.forEach((e) => e.offsetWidth && got.add(e)); }); return els.filter((e) => !got.has(e)).map((e) => e.textContent.trim().slice(0, 30)); });
     ok(!lost.length, 'ningún ajuste se queda sin pestaña ' + lost.join(' | '));

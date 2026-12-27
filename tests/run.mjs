@@ -10,9 +10,13 @@ const filter = process.argv[2] || '';
 const K = 'wr/keys2.json';
 const TESTS = [
   ['formato_t.js'], ['sendvoice.js'], ['sendvoice2.js'], ['lang_t.js'], ['share_t.js'], ['reply_t.js'], ['take.js'], ['noise_t.js'], ['diag_t.js'], ['mode.js'], ['pad_t.js'], ['echo_t.js'], ['upd_t.js'],
-  ['space.js', PORT, 'run'], ['design.js', K, PORT, 'run'], ['trial.js', K, PORT], ['live3.js', K, PORT], ['two.js', K, PORT], ['audit_t.js', K, PORT], ['max.js', K, 'voice/test-quiet.wav'], ['brand.js', K, PORT], ['extras_t.js'], ['hist_t.js'], ['news_t.js'], ['formats_t.js'], ['back_t.js', K, PORT], ['cmd2_t.js', K, PORT], ['fit_t.js', K, PORT], ['ask_t.js', K, PORT], ['feat_t.js', K, PORT], ['contactos_t.js', K, PORT], ['licencias_t.js'], ['autosend_t.js', K, PORT], ['respuestas_t.js', K, PORT], ['frases_t.js'], ['puntuacion_t.js'], ['avisos_t.js'], ['corregir_t.js'], ['vuelta_t.js'], ['voz_t.js'], ['lento_t.js'], ['prueba_t.js'], ['silencio_t.js'], ['varios_t.js'], ['ubica_t.js'], ['contestar_t.js'], ['preguntas_t.js'], ['micro_t.js'], ['tunel_t.js'], ['otro_t.js'], ['luego_t.js'], ['overflow_t.js', K, PORT],
+  ['space.js', PORT, 'run'], ['design.js', K, PORT, 'run'], ['trial.js', K, PORT], ['live3.js', K, PORT], ['two.js', K, PORT], ['audit_t.js', K, PORT], ['max.js', K, 'voice/test-quiet.wav'], ['brand.js', K, PORT], ['extras_t.js'], ['hist_t.js'], ['news_t.js'], ['formats_t.js'], ['back_t.js', K, PORT], ['cmd2_t.js', K, PORT], ['fit_t.js', K, PORT], ['ask_t.js', K, PORT], ['feat_t.js', K, PORT], ['contactos_t.js', K, PORT], ['licencias_t.js'], ['autosend_t.js', K, PORT], ['respuestas_t.js', K, PORT], ['frases_t.js'], ['puntuacion_t.js'], ['avisos_t.js'], ['corregir_t.js'], ['vuelta_t.js'], ['voz_t.js'], ['lento_t.js'], ['prueba_t.js'], ['silencio_t.js'], ['varios_t.js'], ['ubica_t.js'], ['contestar_t.js'], ['preguntas_t.js'], ['micro_t.js'], ['tunel_t.js'], ['otro_t.js'], ['luego_t.js'], ['ajustes_t.js', K, PORT], ['grupos_t.js'], ['overflow_t.js', K, PORT],
   // ['emoji_t.js']  ← a veces el audio simulado cae en un hueco sin voz y el resultado sale vacío; se lanza a mano
 ];
+// una prueba que no está en la lista, o un filtro que no encaja con ninguna, es un fallo: si no, parecería que ha pasado
+const AMANO = ['emoji_t.js'], HERE = path.dirname(fileURLToPath(import.meta.url)), lost = fs.readdirSync(HERE).filter((f) => f.endsWith('.js') && !AMANO.includes(f) && !TESTS.some((x) => x[0] === f));
+if (lost.length) { console.log('✗ Pruebas sin apuntar en run.mjs: ' + lost.join(', ')); process.exit(1); }
+if (filter && !TESTS.some((x) => x[0].includes(filter))) { console.log('✗ Ninguna prueba se llama «' + filter + '»'); process.exit(1); }
 
 const sh = (cmd, args, opt = {}) => spawnSync(cmd, args, { cwd: T, encoding: 'utf8', ...opt });
 console.log('· Revisando que no haya claves reales en el código…');
