@@ -1068,7 +1068,7 @@
       <button class="btn primary" id="licGo">Activar</button>
     </div>
     <a class="wpriv" href="privacidad.html" target="_blank" rel="noopener">Privacidad y condiciones</a>
-    <small class="wver">v2026.12.28-109</small>
+    <small class="wver">v2026.12.28-110</small>
   </div>
 </div>
 
@@ -1397,7 +1397,7 @@
       <p>⚠️ Con el vehículo en marcha no manipules el móvil: usa la voz o el botón del casco, o detente en un lugar seguro. Respeta siempre las normas de tráfico.</p>
       <p>Consejo: menú ⋮ de Chrome → «Añadir a pantalla de inicio».</p>
       <p><a href="privacidad.html" target="_blank" rel="noopener">Privacidad y condiciones de uso</a></p>
-      <p style="opacity:.6">PerezApp v2026.12.28-109</p>
+      <p style="opacity:.6">PerezApp v2026.12.28-110</p>
     </div>
   </div>
 </div>
@@ -1405,9 +1405,9 @@
 <div class="toast" id="toast"></div>
 <div class="snack" id="snack" role="status"><span id="snackMsg"></span><button id="snackBtn">Deshacer</button></div>
 
-<script src="i18n.js?v=2026.12.28-109" defer></script>
-<script src="licencia.js?v=2026.12.28-109" defer></script>
-<script src="format.js?v=2026.12.28-109" defer></script>
+<script src="i18n.js?v=2026.12.28-110" defer></script>
+<script src="licencia.js?v=2026.12.28-110" defer></script>
+<script src="format.js?v=2026.12.28-110" defer></script>
 <script>
 // se ejecuta cuando ya se han cargado i18n.js, licencia.js y format.js (defer): la pantalla se pinta antes
 document.addEventListener('DOMContentLoaded', () => {
@@ -2436,6 +2436,19 @@ document.addEventListener('DOMContentLoaded', () => {
   function laterNext() { if (!waiting()) return; const end = Date.now() + 9000, go = () => { if (talking() && Date.now() < end) setTimeout(go, 200); else runNext(); }; setTimeout(go, 500); }   // cuando termine de hablar
   var noteJust = false;
   const NOTE = /^(?:ap[uú]nta(?:me|lo)?|an[oó]ta(?:me|lo)?|toma nota|recu[eé]rdame|apunta'm|anota'm|recorda'm|make a note|take a note|note to self|remind me|note|rappelle-moi|prends note|annota|appunta|ricordami|notiere|notiz|erinnere mich|aponta|lembra-me)(?:\s+(?:que|de que|de|that|to|di|che|dass|an))?\s*[,:]?\s+(.{3,})$/iu;
+  // «Dile a Jordi que…» con un mensaje a medias: es otro mensaje, no la continuación del de Marta. El anterior va al historial
+  const NEWTO = /^(?:(?:y|i|and|et|e|und)\s+)?(?:(?:tambi[eé]n|tamb[eé]|ahora|ara)\s+)?(?:d[ií]le|d[ií]gale|d[ií]selo|av[ií]sa|escr[ií]be|preg[uú]nta|recu[eé]rda|env[ií]a|manda|m[aá]nda|p[ií]dele|cu[eé]nta|contesta|respond|digue|escriu|recorda|envia|mensaje|missatge|whatsapp|tell|ask|remind|text|send|message)/iu;
+  function otherMsg(x) {
+    if (!text.value.trim() || !on('optVoiceCmd') || !NEWTO.test(clean(x))) return x;
+    const m = matchRecipient(x), u = m ? null : unknownTo(x); if (!m && !u) return x;
+    if (m && m.f && toWho && !m.f.also && !toWho.also && m.f.t === toWho.t) return m.rest.charAt(0).toUpperCase() + m.rest.slice(1);   // a la misma persona: se añade
+    stash(); return x;
+  }
+  function stash() {   // deja a un lado lo que hay escrito, sin perderlo
+    const prev = text.value, who = toWho, sent = $('bubble').classList.contains('sent'); if (!sent) saveHist();
+    setText(''); toWho = null; toHold = false; missTo = ''; refresh();
+    if (!sent) snack('El mensaje anterior está en el historial', 'Recuperar', () => { if (text.value.trim()) saveHist(); setText(prev, false); toWho = who; refresh(); }, 9000);
+  }
   function finishChunk(raw, fromAI) { let s = raw.trim(); if (!s) return;
     if (!text.value.trim() && !toWho && on('optVoiceCmd')) {   // «Apunta comprar pan»: nota para ti, no mensaje
       const nm = NOTE.exec(s.replace(/^[¿¡"«]+/, ''));
@@ -2792,6 +2805,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   function runGeo() {
     const j = geoJob; geoJob = null; if (!j) return; if (recording) stop();
+    if (!j.keep && text.value.trim() && toWho && !(j.f && j.f.t === toWho.t)) stash();   // «Envía mi ubicación a Jordi» no se lleva el mensaje de Marta
     if (!j.keep) { if (j.f) { toWho = j.f; toHold = true; missTo = ''; } else { toWho = null; missTo = j.miss; } refresh(); }
     if (j.k === 'loc') addLocation(true); else addEta(j.k, null, true);
   }
@@ -3894,7 +3908,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // ---------- modo Rápido: Google (Web Speech API) ----------
   let rec = null, liveLast = '';
+  let liveFirst = false;   // solo la primera frase de cada grabación puede empezar otro mensaje
   function startLive() {
+    liveFirst = true;
     if (!SR) { stop(); setStatus('Este navegador no tiene el modo Rápido. Usa Chrome, o el modo Preciso.', true); return; }
     rec = new SR();
     setLang(liveLang()); rec.lang = LANGS[lang].sr;
@@ -3931,8 +3947,8 @@ document.addEventListener('DOMContentLoaded', () => {
   let liveSilenceTimer = 0, liveNetErr = 0;
   // frase terminada en el modo Rápido: texto y órdenes. Al parar, «enviar» se deja para después de terminar
   function liveFinal(said0, afterStop) {
-    const { text: said, cmd } = splitCommand(said0);
-    if (said) { const before = text.value; finishChunk(said, false); liveLast = (afterStop && liveLast ? liveLast + ' ' : '') + text.value.slice(before.length).trim(); }
+    let { text: said, cmd } = splitCommand(said0);
+    if (said) { if (liveFirst) said = otherMsg(said); liveFirst = false; const before = text.value; finishChunk(said, false); liveLast = (afterStop && liveLast ? liveLast + ' ' : '') + text.value.slice(before.length).trim(); }
     if (!cmd) return false;
     if (afterStop && cmd === 'send') { pendingSend = true; return true; }
     runCmd(cmd); return true;
@@ -3965,7 +3981,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   function getWorker() {
     if (worker) return worker;
-    worker = new Worker('worker.js?v=2026.12.28-109', { type: 'module' });
+    worker = new Worker('worker.js?v=2026.12.28-110', { type: 'module' });
     worker.onerror = () => { if (busy && !recording) { busy = false; setMic('idle'); bar.style.display = 'none'; setStatus('El modelo del móvil ha fallado. Prueba otra vez o usa la nube.', true); } };
     worker.onmessage = ({ data }) => {
       if (model() === 'groq' && !offlinePrep && data.kind !== 'tr' && /progress|ready|status/.test(data.type)) { bar.style.display = 'none'; return; }
@@ -4100,8 +4116,9 @@ document.addEventListener('DOMContentLoaded', () => {
     if (flushing && text.value.trim() && on('optVoiceCmd') && !sameDraft(flushIt)) {   // parado: si va para alguien, es otro mensaje
       const m = matchRecipient(heard); if (m && m.f) { nextSaid = heard; setStatus('Falta el otro mensaje'); snack('Falta el otro mensaje', 'Seguir', runNext, 60000); return; }
     }
-    const { text: said, cmd } = splitCommand(heard);
+    let { text: said, cmd } = splitCommand(heard);
     if (cmd === 'send') pendingSend = true;
+    if (said && cmd !== 'geo') said = otherMsg(said);
     if (said) {
       const before = text.value, take = curTake; noteJust = false; finishChunk(said, true);
       if (noteJust) { noteJust = false; lastDict = null; setStatus('📝 ' + t('Apuntado')); return; }   // era una nota: ni copia ni «Reintentar»
