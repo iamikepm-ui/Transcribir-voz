@@ -729,6 +729,7 @@
   body.driving #askBar { top:auto; bottom:calc(env(safe-area-inset-bottom) + 14px); background:var(--bg2); }
   @media (max-height:720px) and (orientation:portrait) { body.driving .drive.asking .mic-wrap { display:none; } body.driving .drive.asking .dact, body.driving .drive.asking .dact.off { min-height:210px; } }
   @media (orientation:landscape) and (max-height:600px) { body.driving #askBar { left:auto; right:calc(env(safe-area-inset-right) + 12px); width:min(46vw,420px); } }
+  .micmsg { margin:10px 0 2px; font-size:15px; line-height:1.35; color:var(--txt); }
   .hfl { list-style:none; margin:10px 0 2px; padding:0; display:flex; flex-direction:column; gap:8px; }
   .hfl li { display:flex; align-items:flex-start; gap:10px; font-size:15px; line-height:1.35; } .hfl li::before { content:'…'; flex:none; width:24px; height:24px; border-radius:50%; display:grid; place-items:center; font-weight:800; font-size:14px; background:var(--glass); }
   .hfl li.ok::before { content:'✓'; background:var(--a1); color:#04210f; } .hfl li.bad::before { content:'!'; background:#ffb547; color:#2b1a00; }
@@ -1067,7 +1068,7 @@
       <button class="btn primary" id="licGo">Activar</button>
     </div>
     <a class="wpriv" href="privacidad.html" target="_blank" rel="noopener">Privacidad y condiciones</a>
-    <small class="wver">v2026.12.28-107</small>
+    <small class="wver">v2026.12.28-108</small>
   </div>
 </div>
 
@@ -1348,6 +1349,7 @@
       <label class="opt"><div class="lbl">Escucha continua en conducción<small>Con la pantalla encendida, di «Mensaje para Marta…» o «PerezApp» sin tocar nada. Gasta más batería y en algunos móviles suena un aviso cada pocos segundos</small></div><span class="switch"><input type="checkbox" id="optWake"><span></span></span></label>
       <label class="opt"><div class="lbl">Modo conducción automático<small>Se activa solo al ponerte en marcha (más de 20 km/h). Usa el GPS mientras la app está abierta</small></div><span class="switch"><input type="checkbox" id="optAutoDrive"><span></span></span></label>
       <label class="opt"><div class="lbl">Modo guantes<small>Botones extra grandes para usar con guantes (moto)</small></div><span class="switch"><input type="checkbox" id="optGloves"><span></span></span></label>
+      <div class="opt col" id="micRow"><div class="lbl">Micrófono para dictar<small>En automático lo elige el móvil. Si llevas intercomunicador, grábate con cada uno y quédate con el que mejor se oiga</small></div><select id="optMic" aria-label="Micrófono para dictar" style="width:100%;max-width:none;margin-top:8px"></select><p class="micmsg" id="micMsg" aria-live="polite" hidden></p><div class="cbtns"><button class="btn ghost small" id="micTry">Grábame y óyeme</button></div></div>
       <label class="opt"><div class="lbl">Botón del casco o auriculares<small>El botón de reproducir/pausa del intercomunicador o los auriculares Bluetooth empieza y para el dictado (experimental)</small></div><span class="switch"><input type="checkbox" id="optHeadset"><span></span></span></label>
     </div>
 
@@ -1395,7 +1397,7 @@
       <p>⚠️ Con el vehículo en marcha no manipules el móvil: usa la voz o el botón del casco, o detente en un lugar seguro. Respeta siempre las normas de tráfico.</p>
       <p>Consejo: menú ⋮ de Chrome → «Añadir a pantalla de inicio».</p>
       <p><a href="privacidad.html" target="_blank" rel="noopener">Privacidad y condiciones de uso</a></p>
-      <p style="opacity:.6">PerezApp v2026.12.28-107</p>
+      <p style="opacity:.6">PerezApp v2026.12.28-108</p>
     </div>
   </div>
 </div>
@@ -1403,9 +1405,9 @@
 <div class="toast" id="toast"></div>
 <div class="snack" id="snack" role="status"><span id="snackMsg"></span><button id="snackBtn">Deshacer</button></div>
 
-<script src="i18n.js?v=2026.12.28-107" defer></script>
-<script src="licencia.js?v=2026.12.28-107" defer></script>
-<script src="format.js?v=2026.12.28-107" defer></script>
+<script src="i18n.js?v=2026.12.28-108" defer></script>
+<script src="licencia.js?v=2026.12.28-108" defer></script>
+<script src="format.js?v=2026.12.28-108" defer></script>
 <script>
 // se ejecuta cuando ya se han cargado i18n.js, licencia.js y format.js (defer): la pantalla se pinta antes
 document.addEventListener('DOMContentLoaded', () => {
@@ -3813,7 +3815,7 @@ document.addEventListener('DOMContentLoaded', () => {
   $('hfBtn').onclick = handsFree;
   $('autoApp').onclick = () => { try { NAT.openAppInfo(); } catch {} };
   document.addEventListener('visibilitychange', () => { if (!document.hidden) paintAuto(); });
-  const openSheet = (o) => { $('sheetRoot').classList.toggle('open', o); if (o) { storageInfo(); paintAuto(); drawSetNav(); closeFav(); drawFavs(); } };
+  const openSheet = (o) => { $('sheetRoot').classList.toggle('open', o); if (o) { storageInfo(); paintAuto(); drawMics(); drawSetNav(); closeFav(); drawFavs(); } };
   // los paneles se cierran arrastrándolos hacia abajo desde la cabecera, como en cualquier app del móvil
   for (const sh of document.querySelectorAll('.sheet')) {
     let y0 = null, dy = 0, t0 = 0;
@@ -3961,7 +3963,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   function getWorker() {
     if (worker) return worker;
-    worker = new Worker('worker.js?v=2026.12.28-107', { type: 'module' });
+    worker = new Worker('worker.js?v=2026.12.28-108', { type: 'module' });
     worker.onerror = () => { if (busy && !recording) { busy = false; setMic('idle'); bar.style.display = 'none'; setStatus('El modelo del móvil ha fallado. Prueba otra vez o usa la nube.', true); } };
     worker.onmessage = ({ data }) => {
       if (model() === 'groq' && !offlinePrep && data.kind !== 'tr' && /progress|ready|status/.test(data.type)) { bar.style.display = 'none'; return; }
@@ -4166,10 +4168,53 @@ document.addEventListener('DOMContentLoaded', () => {
   var diag = {};   // datos técnicos de la última grabación (solo en este móvil; sin textos ni claves)
   // el micrófono se deja abierto 30 s tras dictar: la siguiente vez graba al instante y no se pierde el principio
   let warm = null, warmT = 0;
+  // micrófono elegido en Ajustes; vacío = el que decida el móvil
+  const mics = async () => { try { return (await navigator.mediaDevices.enumerateDevices()).filter((d) => d.kind === 'audioinput' && d.deviceId && d.label); } catch { return []; } };
+  const findMic = (l, w) => l.find((d) => d.deviceId === w.id) || l.find((d) => d.label === w.label);   // el identificador puede cambiar; el nombre no
+  async function micId() { const w = store.get('mic', null); if (!w || !w.id) return ''; const d = findMic(await mics(), w); return d ? d.deviceId : ''; }
+  function micName(x) {   // Android da los nombres en inglés
+    if (/speakerphone/i.test(x)) return t('Micrófono del móvil (manos libres)'); if (/earpiece/i.test(x)) return t('Micrófono del móvil');
+    if (/^bluetooth headset$/i.test(x)) return t('Casco o auriculares Bluetooth'); if (/^wired headset$/i.test(x)) return t('Auriculares con cable'); return x;
+  }
+  async function drawMics() {
+    const sel = $('optMic'), l = (await mics()).filter((d) => !/^(?:default|communications)$/.test(d.deviceId)), w = store.get('mic', null), cur = w && w.id ? findMic(l, w) : null;
+    sel.textContent = ''; const add = (v, x) => { const o = document.createElement('option'); o.value = v; o.textContent = x; sel.append(o); };
+    add('', t('Automático (el que decida el móvil)')); for (const d of l) add(d.deviceId, micName(d.label));
+    if (w && w.id && !cur) add(w.id, t('{0} (no conectado)', micName(w.label)));
+    sel.value = cur ? cur.deviceId : w && w.id ? w.id : '';
+  }
+  $('optMic').onchange = async () => {
+    const id = $('optMic').value, d = id && (await mics()).find((x) => x.deviceId === id); $('micMsg').hidden = true;
+    if (!id) store.set('mic', null); else if (d) store.set('mic', { id, label: d.label });
+    if (!recording) dropMic();
+  };
+  if (navigator.mediaDevices && navigator.mediaDevices.addEventListener) navigator.mediaDevices.addEventListener('devicechange', () => { if (!recording && !micTest) dropMic(); if ($('sheetRoot').classList.contains('open')) drawMics(); });
+  // te graba 4 segundos y te los pone, para comparar micrófonos; no sale del móvil
+  let micTest = false;
+  $('micTry').onclick = async () => {
+    if (recording || busy || micTest) { toast(t('Espera un momento…')); return; }
+    const m = $('micMsg'), b = $('micTry'), msg = (x) => { m.hidden = false; m.textContent = x; }, wait = (ms) => new Promise((k) => setTimeout(k, ms));
+    micTest = true; b.disabled = $('optMic').disabled = true; shush(); stopWake(); dropMic(); let url = '';
+    try {
+      const st = await micStream(), name = micName(st.getAudioTracks()[0].label), parts = [], mr = new MediaRecorder(st); drawMics();
+      mr.ondataavailable = (e) => e.data.size && parts.push(e.data); const end = new Promise((k) => { mr.onstop = k; }); mr.start();
+      for (let i = 4; i > 0 && mr.state === 'recording'; i--) { msg('🎙️ ' + t('Habla ahora… {0}', i)); await wait(1000); }
+      if (mr.state !== 'inactive') mr.stop(); await end; dropMic(); await wait(400);   // con el micro cerrado, el Bluetooth vuelve a sonar bien
+      const blob = new Blob(parts, { type: mr.mimeType }), wav = await toWav(blob);
+      if (!wav || wav.short || wav.peak < 0.003) { msg('⚠️ ' + t('No se ha oído nada con «{0}». Prueba con otro micrófono.', name)); return; }
+      msg('🔊 ' + t('Así se te oye con «{0}»', name)); const a = new Audio(url = URL.createObjectURL(blob));
+      await Promise.race([new Promise((k) => { a.onended = a.onerror = k; a.play().catch(k); }), wait(7000)]); a.pause();
+    } catch { msg('⚠️ ' + t('No se ha podido usar el micrófono. Revisa el permiso.')); }
+    finally { dropMic(); if (url) URL.revokeObjectURL(url); micTest = false; b.disabled = $('optMic').disabled = false; }
+  };
   async function micStream() {
     clearTimeout(warmT);
     if (warm && warm.getTracks().length && warm.getTracks().every((t) => t.readyState === 'live')) return warm;
-    warm = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+    const au = { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true }, id = await micId();
+    warm = null;
+    // con «ideal» el navegador puede ignorar el elegido: se exige, y si no se puede (casco apagado u ocupado) se graba con el que haya
+    if (id) { try { warm = await navigator.mediaDevices.getUserMedia({ audio: { ...au, deviceId: { exact: id } } }); } catch (e) { if (e && e.name === 'NotAllowedError') throw e; } }
+    if (!warm) warm = await navigator.mediaDevices.getUserMedia({ audio: au });
     try { const tr = warm.getAudioTracks()[0]; diag.mic = { label: tr.label, settings: tr.getSettings() }; } catch {}
     return warm;
   }
