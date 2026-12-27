@@ -145,6 +145,14 @@
   }
   // y ↔ i, v ↔ b, s ↔ z/ç… cuentan como medio error (suenan igual)
   const sound = (w) => plain(w).replace(/y/g, 'i').replace(/v/g, 'b').replace(/[zç]/g, 's').replace(/h/g, '').replace(/ll/g, 'l');
+  // nombres que también son palabras corrientes: en minúscula se quedan en minúscula («el mar», «hola, cariño», «leo el correo»)
+  const COMMON = new Set(('mar sol luz rosa blanca paloma flor paz cruz rocio pilar gracia estrella alba aurora amparo consuelo dolores angeles nieves soledad reyes esperanza victoria gloria fe olvido remedios socorro milagros asuncion concha ' +
+    'carino amor vida cielo corazon jefe jefa mama papa taller casa trabajo oficina curro hermano hermana tio tia abuela abuelo yaya yayo iaia avi avia primo prima cunado cunada suegra suegro yerno nuera sobrino sobrina hijo hija nene nena mujer marido novio novia vecino vecina medico medica doctor doctora fontanero electricista pintor escuela colegio cole gimnasio peluqueria farmacia banco bar club grupo familia equipo cliente profe entrenador socio amigo amiga compa companero companera ' +
+    'leo bruno marina celeste clara alma iris jazmin violeta margarita azucena dalia hortensia domingo leon angel ventura salvador modesto justo franco max bella dulce serena linda mia sacramento santos pastor pastora delfin lobo gato toro moreno rubio rojo blanco negro calvo delgado bravo guerrero herrero zapatero cabeza cuesta campos rios torres puerta iglesia castillo calle prado vega sierra costa nieto pascua noel nil pau roc dolca bonica estel lluna flora mare pare germa germana avis tiet tieta dona marit feina fill filla veí veïna metge cap cel cor carinyo sola solo').normalize('NFD').replace(/[\u0300-\u036f]/g, '').split(' '));
+  // nombres y sitios de verdad: aunque se parezcan a los tuyos, son otra persona u otro lugar («Mario» no es «María», «Reus» no es «Neus»)
+  const REAL = new Set(('aaron abel abril ada adela adolfo adrian adriana agata agnes agustin aina ainhoa aitana aitor alba albert alberto aldo alejandra alejandro alex alexia alexis alfonso alfredo alicia almudena alvaro amalia amanda amelia ana anabel andrea andreu andres angel angela angels anna antoni antonia antonio araceli ariadna armando arnau artur arturo asier beatriz begona belen benito berta bernat biel blai blanca borja bruno candela carla carles carlos carlota carme carmen carmelo carolina catalina cecilia celia cesar clara claudia claudio conchita cristian cristina cristobal damian daniel daniela dani david diana diego dolors edgar eduard eduardo elena elias elisa elisabet elsa emilia emilio emma enric enrique eric erika ernest ernesto esteban estefania estela ester esther eugenia eugenio eva fabian fatima federico felipe felix ferran fernanda fernando fidel fina francesc francisca francisco gabriel gabriela gala gemma gerard german gina gisela gloria gonzalo guillem guillermo gustavo hector helena hugo ian ignacio ignasi igor iker imma ines inma irene iria isaac isabel ismael ivan jaime jan jana jaume javier jennifer jesus joan joana joaquin joel johan jon jonathan jordi jorge josefa josefina josep jose juan juana judit judith julia julian julio lara laia laura leire leonor leticia lia lidia lina lluc lluis lola lorena lorenzo lourdes lucas lucia luis luisa manel manolo manuel manuela mar marc marcel marcos margarida maria mariam mariano marina mario mariona marisa marisol marta marti martin martina mateo mateu matias mauro mercedes merce miguel mikel mila miquel mireia miriam moises monica montserrat nacho nadia naiara natalia nerea neus nicolas nil noa noelia noemi nora nuria octavio olga oliver olivia omar ona oriol oscar pablo paco paola pascual patricia patricio paula paulina paulo pedro pepa pepe pere pol quim rafael rafa ramon ramona raquel raul rebeca ricard ricardo rita robert roberto rocio rodrigo roger roman rosana rosario ruben ruth salva samuel sandra santi santiago sara saray sebastian selena sergi sergio silvia simon sofia sonia susana tamara tania tomas toni valentina valeria vanesa vanessa vera veronica vicent vicente victor victoria violeta virginia xavi xavier yaiza yolanda zoe ' +
+    'reus sants vic salou sitges girona lleida tarragona barcelona badalona mataro sabadell terrassa granollers manresa igualada figueres blanes olot berga valls gava viladecans castelldefels cornella hospitalet rubi cerdanyola mollet martorell vilafranca vilanova calella roses cadaques madrid valencia sevilla malaga murcia palma bilbao vigo gijon oviedo leon burgos soria teruel huesca zaragoza jaca lugo orense ourense pontevedra coruna cadiz jaen cordoba granada almeria huelva badajoz caceres toledo avila segovia zamora palencia salamanca cuenca albacete alicante elche gandia denia castellon logrono pamplona vitoria santander ceuta melilla ibiza menorca mallorca tenerife lanzarote gracia sarria alella masnou montgat premia canet arenys malgrat lloret tossa ripoll puigcerda andorra francia italia portugal lisboa paris londres roma milan berlin europa espana catalunya diagonal meridiana aragon tibidabo montjuic ' +
+    'mercadona lidl aldi dia carrefour ikea repsol cepsa seat honda yamaha suzuki kawasaki ducati vespa bmw ford fiat audi volvo opel kia zara amazon google netflix whatsapp telegram bizum enero lunes martes navidad reyes').split(' '));
   function fixVocab(text, list) {
     const words = String(list || '').split(/[,;\n]+/).map((w) => w.trim()).filter((w) => w.length >= 3);
     if (!words.length || !text) return text;
@@ -164,15 +172,17 @@
     text = text.replace(new RegExp('(\\p{Lu}' + W.replace(/\+$/, '*') + ')\\s+(\\p{Lu}' + W.replace(/\+$/, '*') + ')', 'gu'), (m, a, b) => {
       const j = plain(a + b);
       if (exact.has(j)) return exact.get(j);
+      if (REAL.has(plain(a)) && REAL.has(plain(b))) return m;
       const f = words.find((w) => w.length >= 6 && dist(sound(a + b), sound(w.replace(/\s+/g, ''))) <= 1);
       return f || m;
     });
     return text.replace(new RegExp(W, 'gu'), (w, off, all) => {
       const p = plain(w);
-      if (exact.has(p)) return exact.get(p);                              // (a)
+      if (exact.has(p)) return COMMON.has(p) && !/^\p{Lu}/u.test(w) ? w : exact.get(p);   // (a)
       if (!/^\p{Lu}/u.test(w)) return w;
       const before = all.slice(0, off);
       if (!before.trim() || /[.!?¿¡\n:]\s*$/.test(before)) return w;       // inicio de frase: la mayúscula no indica nombre
+      if (REAL.has(p)) return w;
       return best(w) || w;                                               // (b)
     });
   }
@@ -208,6 +218,11 @@
     return best[0][0];
   }
 
-  root.DictadoFormat = { formatMessage, placeQuestionMark, fixVocab, detectLang };
+  // ¿la corrección con IA ha cambiado el nombre de otra persona o de un sitio por uno de tus contactos? («Mario» → «María»)
+  function nameSwap(was, now, list) {
+    const set = (x) => new Set((x.match(new RegExp(W, 'gu')) || []).map(plain)), a = set(was), b = set(now), mine = [...set(String(list || ''))];
+    return mine.some((n) => b.has(n) && !a.has(n)) && (was.match(new RegExp(W, 'gu')) || []).some((w) => /^\p{Lu}/u.test(w) && REAL.has(plain(w)) && !b.has(plain(w)));
+  }
+  root.DictadoFormat = { formatMessage, placeQuestionMark, fixVocab, nameSwap, detectLang };
   if (typeof module !== 'undefined') module.exports = root.DictadoFormat;
 })(typeof window !== 'undefined' ? window : globalThis);

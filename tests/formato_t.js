@@ -26,4 +26,9 @@ for (const [l, t, exp] of CASES) {
   const ok = (exp === null || o === exp) && idem; if (!ok) bad++;
   console.log((ok ? 'OK  ' : 'FAIL') + ' ' + JSON.stringify(t).slice(0, 70) + (ok ? '' : ' → ' + JSON.stringify(o) + (idem ? '' : ' (no es idempotente)') + (exp ? ' · esperado ' + JSON.stringify(exp) : '')));
 }
+// tus contactos no cambian las palabras normales ni los nombres de otra gente o de sitios; los mal oídos sí se corrigen
+const VOC = [['Voy al mar y hace sol.', 'Mar, Sol'], ['Compra una rosa blanca.', 'Rosa, Blanca'], ['Hola cariño, el jefe dice que no.', 'Cariño, Jefe'], ['Luego leo el correo.', 'Leo'], ['Apaga la luz.', 'Luz'], ['He visto a Antonio.', 'Antonia'], ['Viene Mario a cenar.', 'María'], ['Ha llamado Joan.', 'Juan'], ['Estoy en Reus.', 'Neus'], ['Quedamos en Sants.', 'Santi'],
+  ['He quedado con Yordi.', 'Jordi', 'He quedado con Jordi.'], ['Ha venido Chavi.', 'Xavi', 'Ha venido Xavi.'], ['Ha llamado maría.', 'María', 'Ha llamado María.'], ['Viene Fordy.', 'Jordi', 'Viene Jordi.'], ['Voy a Villa Franca.', 'Vilafranca', 'Voy a Vilafranca.'], ['Ha dicho Luz que sí.', 'Luz']];
+for (const [x, l, w = x] of VOC) { const g = F.fixVocab(x, l); if (g !== w) bad++; console.log((g === w ? 'OK  ' : 'FAIL') + ' [' + l + '] ' + x + ' → ' + g); }
+for (const [x, y, l, w] of [['Viene Mario.', 'Viene María.', 'María', true], ['Viene Yordi.', 'Viene Jordi.', 'Jordi', false], ['Viene Mario ha cenar.', 'Viene Mario a cenar.', 'María', false]]) { const g = F.nameSwap(x, y, l); if (g !== w) bad++; console.log((g === w ? 'OK  ' : 'FAIL') + ' IA: ' + x + ' → ' + y); }
 console.log(bad ? bad + ' FALLOS' : 'TODO OK'); process.exit(bad ? 1 : 0);

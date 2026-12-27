@@ -35,6 +35,10 @@ const M = '34600111222', J = '34611222333', A = '34622333444', TWO = 'Marta: 600
     ['«¿Otro mensaje?» → «lo mismo a Jordi»', 'Dile a Marta que llego tarde.', ['Sí', 'Lo mismo a Jordi', 'Sí'], { more: true, wait: 13500 }, (r) => r.to === M + ',' + J && r.msg[1] === 'Llego tarde.'],
     ['un nombre dentro del mensaje no es destinatario', 'Dile a Marta que Jordi y Ana llegan tarde.', ['Sí'], { favs: THREE }, (r) => r.to === M && /Jordi y Ana llegan tarde/.test(r.msg[0])],
     ['contacto que se llama «Ana y Luis»', 'Dile a Ana y Luis que llego tarde.', ['Sí'], { favs: 'Marta: 600111222\nAna y Luis: 622333444' }, (r) => r.to === A],
+    ['dos encargos en una frase', 'Dile a Marta que llego tarde y dile a Jordi que empiece sin mí.', ['Sí', 'Sí'], { wait: 14000 }, (r) => r.to === M + ',' + J && r.msg[0] === 'Llego tarde.' && r.msg[1] === 'Empieza sin mí.' && r.s.includes('¿Se lo envío a Jordi?')],
+    ['dos encargos: «no» al primero', 'Dile a Marta que llego tarde. Y pregúntale a Jordi si viene.', ['No', 'Sí'], { wait: 13000 }, (r) => r.to === J && r.msg[0] === '¿Vienes?'],
+    ['dos encargos y nadie contesta: no sale nada', 'Dile a Marta que llego tarde y dile a Jordi que empiece sin mí.', [], {}, (r) => !r.o.length && r.v === 'Llego tarde.'],
+    ['«… y dile a Pedro» sin tenerlo: no se pierde nada', 'Dile a Marta que llego tarde y dile a Pedro que venga.', ['No'], {}, (r) => /Pedro que venga/.test(r.v)],
     ['una sola persona, como siempre', 'Dile a Marta que compre pan y leche.', ['Sí'], {}, (r) => r.to === M && r.msg[0] === 'Compra pan y leche.' && r.s.includes('Enviado a Marta')],
   ].filter((c) => !process.env.ONLY || c[0].includes(process.env.ONLY));
   for (let i = 0; i < cases.length; i += 4) for (const [c, r] of await Promise.all(cases.slice(i, i + 4).map(async (c) => [c, await run(c[1], c[2], c[3])]))) ok(c[4](r) && !r.errs.length, c[0] + ' → ' + JSON.stringify([r.to, r.msg, r.v, r.s, r.errs]));
