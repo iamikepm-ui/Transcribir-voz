@@ -16,7 +16,7 @@ const K = JSON.parse(fs.readFileSync('wr/keys2.json')); const devRaw = K.device.
   await p.fill('#histQ', 'numero 29'); await p.waitForTimeout(300);
   let rows = await p.evaluate(() => [...document.querySelectorAll('#hist li')].map((l) => l.textContent.slice(0, 40)));
   ok('la búsqueda filtra (sin tildes)', rows.length === 1 && /número 29/.test(rows[0]), rows);
-  await p.click('#hist li .star'); await p.waitForTimeout(300); await p.fill('#histQ', ''); await p.waitForTimeout(300);
+  await p.click('#hist li .hmore'); await p.click('#hist li .star'); await p.waitForTimeout(300); await p.fill('#histQ', ''); await p.waitForTimeout(300);
   rows = await p.evaluate(() => [...document.querySelectorAll('#hist li')].map((l) => ({ pin: l.classList.contains('pin'), t: l.textContent.slice(0, 30) })));
   ok('⭐ lo sube arriba del todo', rows[0].pin && /número 29/.test(rows[0].t), rows[0]);
   await p.screenshot({ path: 'out/x-hist.png' });
@@ -37,5 +37,5 @@ const K = JSON.parse(fs.readFileSync('wr/keys2.json')); const devRaw = K.device.
   await p.evaluate(() => { document.getElementById('histBtn').click(); document.getElementById('tabNotes').click(); }); await p.waitForTimeout(400);
   ok('la pestaña Notas muestra la nota', await p.evaluate(() => !document.getElementById('notes').hidden && /Comprar pan y leche/.test(document.getElementById('notes').textContent) && document.getElementById('hist').hidden), 0);
   await p.screenshot({ path: 'out/x-notes.png' });
-  await p.click('#notes li .hdel'); await p.waitForTimeout(300); ok('✓ borra la nota', (await p.evaluate(() => JSON.parse(localStorage.getItem('dictado.notes')).length)) === 0, 0);
+  await p.click('#notes li .hmore'); await p.click('#notes li .hdel'); await p.waitForTimeout(300); ok('✓ borra la nota', (await p.evaluate(() => JSON.parse(localStorage.getItem('dictado.notes')).length)) === 0, 0);
   ok('sin errores', !errs.length, errs); await b.close(); console.log(bad ? bad + ' FALLOS' : 'TODO OK'); })();

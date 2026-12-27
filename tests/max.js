@@ -99,7 +99,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? '  ✓ ' : '  ✗ ') + m)
   console.log('5) Ayuda y ajustes');
   { const { ctx, p } = await mk(() => ''); await p.click('#setBtn'); await p.waitForTimeout(500);
     await p.evaluate(() => document.getElementById('vcOpen').scrollIntoView()); await p.waitForTimeout(300); await p.screenshot({ path: OUT + 'm-manoslibres.png' });
-    await p.click('#vcOpen'); await p.waitForTimeout(500); await p.screenshot({ path: OUT + 'm-ayuda.png' });
+    await p.evaluate(() => document.querySelectorAll('#setNav button')[6].click()); await p.click('#vcOpen'); await p.waitForTimeout(500); await p.screenshot({ path: OUT + 'm-ayuda.png' });
     ok(await p.evaluate(() => document.querySelector('#vcRoot').textContent.includes('Llama a Marta')), 'ayuda con «Llama a Marta»'); await ctx.close(); }
   console.log(fails ? `\n${fails} FALLOS` : '\nTODO OK'); await b.close();
 })();

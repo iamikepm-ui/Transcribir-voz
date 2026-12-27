@@ -977,6 +977,18 @@
   .chat.idle .empty-hint > .topick { grid-column:1 / -1; }
   .chat.idle .empty-hint:not(.tight) .topick .pk { padding:4px; gap:3px; border-radius:14px; font-size:14px; } .chat.idle .empty-hint:not(.tight) .topick .pk .av { width:46px; height:46px; font-size:18px; }
   .bubble { padding:9px 10px 6px 12px; border-radius:18px 6px 18px 18px; } .chat { border-radius:20px; } .dock { border-radius:24px; }
+  /* Ajustes por pestañas: un apartado cada vez y todos los nombres a la vista */
+  .taboff { display:none !important; } #sheetRoot .sheet { height:88dvh; } #sheetRoot .sheet > h3 { display:none; }
+  .snav, .gloves .snav { display:flex; flex-wrap:wrap; gap:4px; padding:0 14px 8px; overflow:visible; } .snav button, .gloves .snav button { flex:1 1 auto; min-height:44px; padding:4px 10px; font-size:13.5px; border-radius:11px; background:var(--s1); } [data-theme="light"] .snav button { background:#f0f3f2; } .snav button.on, [data-theme="light"] .snav button.on { background:var(--a1); color:#04210f; }
+  .sharecard { margin-top:8px; }
+  .clist { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px; } .crow { position:relative; padding:4px 8px; gap:8px; } .crow small { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } .crow i { position:absolute; top:-4px; right:4px; font-size:10px; padding:1px 6px; }
+  #hfRow, #micRow { flex-direction:row; flex-wrap:wrap; align-items:center; gap:6px 10px; } #hfRow .cbtns { margin:0; flex:none; } #hfRow .cbtns .btn { padding:6px 14px; } #hfRow .hfl { order:3; flex:1 1 100%; } #hfRow .lbl { min-width:0; }
+  #micRow .lbl, #micRow .micmsg { flex:1 1 100%; } #micRow select { flex:1 1 0; min-width:0; max-width:none; } #micRow .cbtns { margin:0; flex:none; } #micRow .cbtns .btn { padding:6px 12px; font-size:14px; } #micRow .micmsg { order:4; margin:0; font-size:14px; }
+  .help { padding-top:6px; } .hq { border-bottom:1px solid var(--line); } .hq summary { display:flex; align-items:center; min-height:44px; cursor:pointer; list-style:none; font-size:14.5px; font-weight:700; color:var(--txt); } .hq summary::-webkit-details-marker { display:none; } .hq summary::after { content:'›'; margin-left:auto; font-size:20px; color:var(--mut); transition:transform .2s; } .hq[open] summary::after { transform:rotate(90deg); } .hq p { margin:0 0 10px; } .help > p { margin:8px 0; line-height:1.35; }
+  /* historial: tocar el mensaje lo usa; «⋮» enseña favorito y borrar */
+  .hist li:not(.empty) { flex-wrap:nowrap; align-items:stretch; padding:0; overflow:hidden; } .hist li:not(.empty) .t { display:block; flex:1 1 0; min-width:0; padding:7px 0 7px 12px; cursor:pointer; } .hist li:not(.empty) .t > span { -webkit-line-clamp:2; padding:0; font-size:14.5px; line-height:1.27; } .hist li.open .t > span { -webkit-line-clamp:none; }
+  .hist li:not(.empty) .t small { margin-top:2px; line-height:1.3; } .hist .who .av { width:16px; height:16px; font-size:8.5px; } .hist li .t + .chip { margin:0; }
+  .hist li .chip { display:none; align-self:center; flex:none; } .hist li .chip.hmore { display:flex; width:44px; min-height:48px; padding:0; justify-content:center; font-size:20px; color:var(--mut); order:9; } .hist li.open { flex-wrap:wrap; gap:0; } .hist li.open .t { flex:1 1 calc(100% - 46px); max-width:calc(100% - 44px); } .hist li.open .chip.hmore { order:1; align-self:flex-start; } .hist li.open .chip:not(.hmore) { display:flex; order:2; flex:1 1 0; justify-content:center; border-top:1px solid var(--line); border-radius:0; } .hist li:not(.open).pin .t small::before { content:'★ '; color:#ffc94d; }
 </style>
 </head>
 <body>
@@ -1105,7 +1117,7 @@
       <button class="btn primary" id="licGo">Activar</button>
     </div>
     <a class="wpriv" href="privacidad.html" target="_blank" rel="noopener">Privacidad y condiciones</a>
-    <small class="wver">v2026.12.28-113</small>
+    <small class="wver">v2026.12.28-114</small>
   </div>
 </div>
 
@@ -1319,10 +1331,6 @@
       <div class="sc-t"><b>📲 Instala PerezApp</b><small>Icono en la pantalla de inicio, a pantalla completa y lista al momento.</small></div>
       <button class="btn primary" id="installApp">Instalar</button>
     </div>
-    <div class="sharecard">
-      <div class="sc-t"><b>🎁 Recomienda PerezApp</b><small id="shareSub">Envía el enlace a quien conduzca o vaya en moto. Desde la app podrá pedir su clave.</small></div>
-      <button class="btn primary" id="shareApp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7"/><path d="m16 6-4-4-4 4M12 2v13"/></svg><span>Compartir</span></button>
-    </div>
 
 
     <div class="statscard" id="statsCard" hidden>
@@ -1333,7 +1341,7 @@
 
     <h3>WhatsApp</h3>
     <div class="group">
-      <div class="opt col" id="favBox"><div class="lbl">Mis contactos<small>Toca uno para cambiarlo. El primero es el del botón de WhatsApp. Por voz: «envíaselo a Marta».</small></div>
+      <div class="opt col" id="favBox"><div class="lbl">Mis contactos<small>Toca uno para cambiarlo. El primero va en el botón de WhatsApp</small></div>
         <ul class="clist" id="cList" data-nobrand></ul>
         <form class="cform" id="cForm" hidden autocomplete="off">
           <label>Nombre<input id="cName" type="text" maxlength="40" enterkeyhint="next" autocapitalize="words" placeholder="Marta"></label>
@@ -1345,14 +1353,19 @@
         </form>
         <div class="cbtns" id="cAddRow"><button class="btn primary" type="button" id="cAdd"><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg><span>Añadir contacto</span></button><button class="btn ghost small" id="pickContacts" hidden>Desde la agenda</button></div>
         <details class="craw"><summary>Editar la lista como texto</summary><small>Uno por línea: «Marta: 600 000 000». Con «/» le das otros nombres: «Jordi / Jefe: 611 111 111».</small><textarea id="optFavs" rows="3" placeholder="Marta: 600 000 000&#10;Jordi: +34 611 111 111" autocomplete="off" spellcheck="false"></textarea></details></div>
-      <div class="opt col"><div class="lbl">Mis sitios<small>Guarda dónde estás ahora como Casa o Trabajo. Luego di «llego a casa» y escribo cuánto te falta (aproximado)</small></div><div class="places"><button class="btn ghost small" id="placeHome"></button><button class="btn ghost small" id="placeWork"></button></div></div>
+      <div class="opt col"><div class="lbl">Mis sitios<small>Guárdalos estando allí. Luego di «llego a casa» y calculo cuánto te falta</small></div><div class="places"><button class="btn ghost small" id="placeHome"></button><button class="btn ghost small" id="placeWork"></button></div></div>
       <div class="opt col"><div class="lbl">Frases rápidas<small>Una por línea</small></div><textarea id="optPhrases" rows="5" autocomplete="off" aria-label="Frases rápidas"></textarea></div>
+    </div>
+
+    <div class="sharecard">
+      <div class="sc-t"><b>🎁 Recomienda PerezApp</b><small id="shareSub">Envía el enlace a quien conduzca o vaya en moto. Desde la app podrá pedir su clave.</small></div>
+      <button class="btn primary" id="shareApp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7"/><path d="m16 6-4-4-4 4M12 2v13"/></svg><span>Compartir</span></button>
     </div>
 
     <h3>Dictado</h3>
     <div class="group">
-      <div class="opt col"><div class="lbl">Idioma de la app</div><select id="optUiLang" style="width:100%;max-width:none;margin-top:8px"><option value="auto">Automático (el del móvil)</option></select></div>
-      <div class="opt"><div class="lbl">Idioma al dictar<small>Automático: la nube detecta el idioma. Si siempre usas el mismo, fíjalo y acertará más</small></div><select id="optDictLang"><option value="auto">Automático</option></select></div>
+      <div class="opt"><div class="lbl">Idioma de la app</div><select id="optUiLang"><option value="auto">Automático (el del móvil)</option></select></div>
+      <div class="opt"><div class="lbl">Idioma al dictar<small>Si siempre usas el mismo, fíjalo: acierta más</small></div><select id="optDictLang"><option value="auto">Automático</option></select></div>
       <div class="opt"><div class="lbl">Modelo de IA<small>Para el modo Preciso</small></div>
         <select id="optModel">
           <option value="onnx-community/whisper-base">Whisper Base · rápido (~80 MB)</option>
@@ -1365,7 +1378,7 @@
       <label class="opt"><div class="lbl">Aceleración gráfica (GPU)<small>Más rápida, pero en algunos móviles cierra Chrome</small></div><span class="switch"><input type="checkbox" id="optGpu"><span></span></span></label>
       <div class="opt groq"><div class="lbl">Clave de Groq<small>Se guarda solo en este móvil</small></div><input type="password" id="optGroqKey" placeholder="gsk_…" autocomplete="off"></div>
       <div class="opt groq"><a class="btn small glass" style="flex:1;font-size:14px;padding:11px 6px" href="https://console.groq.com/keys" target="_blank" rel="noopener">🔑 Conseguir clave gratis</a><button class="btn small primary" style="flex:1;font-size:14px;padding:11px 6px" id="pasteKey">📋 Pegar clave</button></div>
-      <div class="opt col"><div class="lbl">Mis atajos<small>Una frase que dices y se escribe entera. Uno por línea: «Mi dirección: Calle Mayor 5, Barcelona». Luego di «mi dirección» o «pon mi dirección». Con {fecha} y {hora} se escribe la de hoy</small></div><textarea id="optSnips" rows="3" placeholder="Mi dirección: Calle Mayor 5, Barcelona&#10;Mi correo: nombre@correo.com" autocomplete="off" spellcheck="false"></textarea></div>
+      <div class="opt col"><div class="lbl">Mis atajos<small>Uno por línea. Di «mi dirección» y se escribe entera. También valen {fecha} y {hora}</small></div><textarea id="optSnips" rows="3" placeholder="Mi dirección: Calle Mayor 5, Barcelona&#10;Mi correo: nombre@correo.com" autocomplete="off" spellcheck="false"></textarea></div>
       <div class="opt"><div class="lbl">Mis palabras<small>Nombres y lugares que debe escribir bien</small></div><input type="text" id="optVocab" placeholder="Vilafranca, Jordi, Barça" autocomplete="off"></div>
       <label class="opt"><div class="lbl">Corregir con IA al terminar<small>Ortografía, tildes y palabras mal oídas (con clave de Groq)</small></div><span class="switch"><input type="checkbox" id="optAiFix"><span></span></span></label>
       <div class="opt" style="display:none"><div class="lbl">Modo de dictado<small>Preciso: el mejor resultado. Rápido: ves el texto mientras hablas</small></div>
@@ -1379,22 +1392,22 @@
 
     <h3>Manos libres · coche y moto</h3>
     <div class="group">
-      <div class="opt col" id="hfRow"><div class="lbl">Probar manos libres<small>Te hablo, me contestas «sí» y te digo qué funciona y qué falta en tu móvil</small></div><ul class="hfl" id="hfList" aria-live="polite" hidden></ul><div class="cbtns"><button class="btn primary small" id="hfBtn">Probar ahora</button></div></div>
+      <div class="opt col" id="hfRow"><div class="lbl">Probar manos libres<small>Te hablo, contestas «sí» y te digo qué falta</small></div><ul class="hfl" id="hfList" aria-live="polite" hidden></ul><div class="cbtns"><button class="btn primary small" id="hfBtn">Probar ahora</button></div></div>
       <div class="opt col" id="autoRow" hidden><div class="lbl">Enviar sin tocar la pantalla<small id="autoInfo"></small></div><ol class="steps" id="autoSteps" hidden><li>Pulsa <b>Abrir accesibilidad</b>, entra en «PerezApp: enviar por voz» y actívalo.</li><li>Si sale «Ajuste restringido», acéptalo y vuelve aquí. Pulsa <b>Ficha de la app</b>, luego los tres puntos de arriba y «Permitir ajustes restringidos».</li><li>Repite el paso 1. Esa opción solo aparece si antes lo has intentado.</li></ol><div class="cbtns"><button class="btn ghost small" id="autoBtn">Abrir accesibilidad</button><button class="btn ghost small" id="autoApp" hidden>Ficha de la app</button></div></div>
       <label class="opt"><div class="lbl">Órdenes por voz<small>Di «enviar», «borrar todo», «deshacer», «léelo» o «para»</small></div><span class="switch"><input type="checkbox" id="optVoiceCmd"><span></span></span></label>
-      <label class="opt"><div class="lbl">Preguntar «¿Lo envío?»<small>En modo conducción te lee el mensaje y respondes «sí», «no», «léelo» o «sigue»</small></div><span class="switch"><input type="checkbox" id="optAsk"><span></span></span></label>
-      <label class="opt"><div class="lbl">Preguntar siempre<small>También fuera del modo conducción: al terminar de dictar te lee el mensaje y pregunta si lo envía</small></div><span class="switch"><input type="checkbox" id="optAskAlways"><span></span></span></label>
-      <label class="opt"><div class="lbl">Preguntar «¿Otro mensaje?»<small>En modo conducción, cuando el mensaje se ha enviado solo. Di «sí», «a Marta» o «no»</small></div><span class="switch"><input type="checkbox" id="optMore"><span></span></span></label>
-      <label class="opt"><div class="lbl">Escucha continua en conducción<small>Con la pantalla encendida, di «Mensaje para Marta…» o «PerezApp» sin tocar nada. Gasta más batería y en algunos móviles suena un aviso cada pocos segundos</small></div><span class="switch"><input type="checkbox" id="optWake"><span></span></span></label>
-      <label class="opt"><div class="lbl">Modo conducción automático<small>Se activa solo al ponerte en marcha (más de 20 km/h). Usa el GPS mientras la app está abierta</small></div><span class="switch"><input type="checkbox" id="optAutoDrive"><span></span></span></label>
+      <label class="opt"><div class="lbl">Preguntar «¿Lo envío?»<small>Al conducir, te lee el mensaje y contestas «sí» o «no»</small></div><span class="switch"><input type="checkbox" id="optAsk"><span></span></span></label>
+      <label class="opt"><div class="lbl">Preguntar siempre<small>También sin el modo conducción</small></div><span class="switch"><input type="checkbox" id="optAskAlways"><span></span></span></label>
+      <label class="opt"><div class="lbl">Preguntar «¿Otro mensaje?»<small>Al conducir, después de enviar uno</small></div><span class="switch"><input type="checkbox" id="optMore"><span></span></span></label>
+      <label class="opt"><div class="lbl">Escucha continua en conducción<small>Di «PerezApp» o «Mensaje para Marta…» sin tocar. Gasta batería y en algunos móviles pita</small></div><span class="switch"><input type="checkbox" id="optWake"><span></span></span></label>
+      <label class="opt"><div class="lbl">Modo conducción automático<small>A más de 20 km/h. Usa el GPS con la app abierta</small></div><span class="switch"><input type="checkbox" id="optAutoDrive"><span></span></span></label>
       <label class="opt"><div class="lbl">Modo guantes<small>Botones extra grandes para usar con guantes (moto)</small></div><span class="switch"><input type="checkbox" id="optGloves"><span></span></span></label>
-      <div class="opt col" id="micRow"><div class="lbl">Micrófono para dictar<small>En automático lo elige el móvil. Si llevas intercomunicador, grábate con cada uno y quédate con el que mejor se oiga</small></div><select id="optMic" aria-label="Micrófono para dictar" style="width:100%;max-width:none;margin-top:8px"></select><p class="micmsg" id="micMsg" aria-live="polite" hidden></p><div class="cbtns"><button class="btn ghost small" id="micTry">Grábame y óyeme</button></div></div>
-      <label class="opt"><div class="lbl">Botón del casco o auriculares<small>El botón de reproducir/pausa del intercomunicador o los auriculares Bluetooth empieza y para el dictado (experimental)</small></div><span class="switch"><input type="checkbox" id="optHeadset"><span></span></span></label>
+      <div class="opt col" id="micRow"><div class="lbl">Micrófono para dictar<small>Con intercomunicador, grábate con cada uno y elige el que mejor se oiga</small></div><select id="optMic" aria-label="Micrófono para dictar"></select><p class="micmsg" id="micMsg" aria-live="polite" hidden></p><div class="cbtns"><button class="btn ghost small" id="micTry">Grábame y óyeme</button></div></div>
+      <label class="opt"><div class="lbl">Botón del casco o auriculares<small>El de pausa empieza y para el dictado (experimental)</small></div><span class="switch"><input type="checkbox" id="optHeadset"><span></span></span></label>
     </div>
 
-    <h3>Al terminar de hablar</h3>
+    <h3 data-tab="Al terminar">Al terminar de hablar</h3>
     <div class="group">
-      <label class="opt"><div class="lbl">Empezar con el mensaje vacío<small>Al abrir la app y al volver de enviarlo, el último texto pasa al historial</small></div><span class="switch"><input type="checkbox" id="optFresh"><span></span></span></label>
+      <label class="opt"><div class="lbl">Empezar con el mensaje vacío<small>El último texto pasa al historial</small></div><span class="switch"><input type="checkbox" id="optFresh"><span></span></span></label>
       <label class="opt"><div class="lbl">Copiar automáticamente</div><span class="switch"><input type="checkbox" id="optAutoCopy"><span></span></span></label>
       <label class="opt"><div class="lbl">Leer el texto en voz alta<small>Para comprobarlo sin mirar</small></div><span class="switch"><input type="checkbox" id="optReadBack"><span></span></span></label>
       <label class="opt"><div class="lbl">Abrir WhatsApp<small>Con el mensaje ya escrito</small></div><span class="switch"><input type="checkbox" id="optAutoWa"><span></span></span></label>
@@ -1413,9 +1426,9 @@
     <h3>Datos</h3>
     <div class="group">
       <div class="opt" id="licRow" hidden><div class="lbl">Licencia<small id="licInfo"></small></div><a class="danger" id="licRenew" href="https://wa.me/" target="_blank" rel="noopener" style="color:var(--a1);text-decoration:none">Renovar</a></div>
-      <div class="opt col"><div class="lbl">Pasar mis datos a otra app<small>Para la app Android: copia aquí tu licencia, tu clave y tus contactos. Pégalos allí y pulsa Aplicar. Es solo para ti: no lo compartas</small></div><div style="display:flex;gap:8px;margin-top:8px"><button class="btn ghost small" id="xferCopy">📤 Copiar mis datos</button><button class="btn ghost small" id="xferApply">📥 Aplicar</button></div><textarea id="xferBox" rows="2" placeholder="Pega aquí los datos" autocomplete="off" spellcheck="false" style="margin-top:8px"></textarea></div>
-      <div class="opt col"><div class="lbl">Copia de seguridad<small>Guarda contactos, palabras, ajustes e historial en un archivo (sin claves). Útil para cambiar de móvil</small></div><div style="display:flex;gap:8px;margin-top:8px"><button class="btn ghost small" id="bkSave">Guardar copia</button><button class="btn ghost small" id="bkLoad">Cargar copia</button></div><input type="file" id="bkFile" accept=".json,application/json" hidden></div>
-      <div class="opt col"><div class="lbl">Diagnóstico<small>Para ver por qué falla la voz en tu móvil. No incluye tus textos, contactos ni claves</small></div><pre id="diagOut" hidden style="white-space:pre-wrap;word-break:break-word;font:12px/1.45 ui-monospace,monospace;margin:8px 0;padding:10px;border-radius:12px;background:var(--glass);border:1px solid var(--line);user-select:text"></pre><div style="display:flex;gap:8px"><button class="btn ghost small" id="diagBtn">Ver diagnóstico</button><button class="btn ghost small" id="diagCopy" hidden>Copiar</button></div></div>
+      <div class="opt col"><div class="lbl">Pasar mis datos a otra app<small>Copia aquí licencia, clave y contactos; en la otra, pégalos y pulsa Aplicar. No lo compartas</small></div><div style="display:flex;gap:8px;margin-top:8px"><button class="btn ghost small" id="xferCopy">📤 Copiar mis datos</button><button class="btn ghost small" id="xferApply">📥 Aplicar</button></div><textarea id="xferBox" rows="2" placeholder="Pega aquí los datos" autocomplete="off" spellcheck="false" style="margin-top:8px"></textarea></div>
+      <div class="opt col"><div class="lbl">Copia de seguridad<small>Contactos, palabras, ajustes e historial, sin claves</small></div><div style="display:flex;gap:8px;margin-top:8px"><button class="btn ghost small" id="bkSave">Guardar copia</button><button class="btn ghost small" id="bkLoad">Cargar copia</button></div><input type="file" id="bkFile" accept=".json,application/json" hidden></div>
+      <div class="opt col"><div class="lbl">Diagnóstico<small>Por qué falla la voz. Sin tus textos, contactos ni claves</small></div><pre id="diagOut" hidden style="white-space:pre-wrap;word-break:break-word;font:12px/1.45 ui-monospace,monospace;margin:8px 0;padding:10px;border-radius:12px;background:var(--glass);border:1px solid var(--line);user-select:text"></pre><div style="display:flex;gap:8px"><button class="btn ghost small" id="diagBtn">Ver diagnóstico</button><button class="btn ghost small" id="diagCopy" hidden>Copiar</button></div></div>
       <div class="opt"><div class="lbl">Historial de mensajes</div><button class="danger" id="delHist">Borrar</button></div>
       <div class="opt"><div class="lbl">Modelos de IA descargados<small id="storeInfo">Ocupan espacio en el móvil</small></div><button class="danger" id="delModels">Borrar</button></div>
     </div>
@@ -1427,16 +1440,16 @@
       <div class="opt"><div class="lbl">Novedades<small>Lo último que se ha añadido</small></div><button class="btn small primary" id="newsOpen">Ver</button></div>
     </div>
     <div class="help">
-      <p><b>🎯 Preciso</b>: Whisper (OpenAI) o Cohere Transcribe, modelos abiertos de Hugging Face, en el móvil o en la nube. Detectan el idioma solos, ponen tildes y signos y aguantan bien el ruido del coche. En el móvil, la primera vez descargan el modelo (con wifi) y después funcionan sin cobertura.</p>
-      <p><b>🌐 Traducir</b>: entre 7 idiomas, con la IA (Groq), el traductor integrado de Chrome u Opus-MT (español ↔ catalán) dentro del móvil. Revisa la traducción; puedes deshacerla.</p>
-      <p><b>🚗 Modo conducción</b>: botón enorme y letra grande que se ajusta a la pantalla, también en horizontal en el soporte del coche. Cuando te callas, para solo, te lee el mensaje y te pregunta «¿Lo envío?».</p>
-      <p><b>🎧 Audios que te mandan</b>: en WhatsApp, mantén pulsado el audio → Compartir → PerezApp. Te lo escribo y, en modo conducción, te lo leo. Funciona con la app instalada en el móvil y con tu clave.</p>
-      <p><b>📤 Enviar</b>: WhatsApp (botón verde), Telegram, SMS, correo, búsqueda en Google o «Más» para cualquier otra app del móvil. Los ✓✓ se ponen azules cuando lo copias o lo envías.</p>
-      <p><b>🏍️ Manos libres</b>: en modo conducción no hace falta mirar ni tocar. Responde «sí» para abrir WhatsApp con el mensaje, «no» para guardarlo, «léelo» para oírlo otra vez o «sigue» para añadir más. Mientras dictas también valen «enviar», «borrar todo» y «deshacer». El último toque en «Enviar» de WhatsApp es tuyo, porque WhatsApp no deja que ninguna app envíe por ti.</p>
+      <details class="hq" name="hq"><summary>🎯 Preciso</summary><p>Whisper (OpenAI) o Cohere Transcribe, modelos abiertos de Hugging Face, en el móvil o en la nube. Detectan el idioma solos, ponen tildes y signos y aguantan bien el ruido del coche. En el móvil, la primera vez descargan el modelo (con wifi) y después funcionan sin cobertura.</p></details>
+      <details class="hq" name="hq"><summary>🌐 Traducir</summary><p>Entre 7 idiomas, con la IA (Groq), el traductor integrado de Chrome u Opus-MT (español ↔ catalán) dentro del móvil. Revisa la traducción; puedes deshacerla.</p></details>
+      <details class="hq" name="hq"><summary>🚗 Modo conducción</summary><p>Botón enorme y letra grande que se ajusta a la pantalla, también en horizontal en el soporte del coche. Cuando te callas, para solo, te lee el mensaje y te pregunta «¿Lo envío?».</p></details>
+      <details class="hq" name="hq"><summary>🎧 Audios que te mandan</summary><p>En WhatsApp, mantén pulsado el audio → Compartir → PerezApp. Te lo escribo y, en modo conducción, te lo leo. Funciona con la app instalada en el móvil y con tu clave.</p></details>
+      <details class="hq" name="hq"><summary>📤 Enviar</summary><p>WhatsApp (botón verde), Telegram, SMS, correo, búsqueda en Google o «Más» para cualquier otra app del móvil. Los ✓✓ se ponen azules cuando lo copias o lo envías.</p></details>
+      <details class="hq" name="hq"><summary>🏍️ Manos libres</summary><p>En modo conducción no hace falta mirar ni tocar. Responde «sí» para abrir WhatsApp con el mensaje, «no» para guardarlo, «léelo» para oírlo otra vez o «sigue» para añadir más. Mientras dictas también valen «enviar», «borrar todo» y «deshacer». El último toque en «Enviar» de WhatsApp es tuyo, porque WhatsApp no deja que ninguna app envíe por ti.</p></details>
       <p>⚠️ Con el vehículo en marcha no manipules el móvil: usa la voz o el botón del casco, o detente en un lugar seguro. Respeta siempre las normas de tráfico.</p>
       <p>Consejo: menú ⋮ de Chrome → «Añadir a pantalla de inicio».</p>
       <p><a href="privacidad.html" target="_blank" rel="noopener">Privacidad y condiciones de uso</a></p>
-      <p style="opacity:.6">PerezApp v2026.12.28-113</p>
+      <p style="opacity:.6">PerezApp v2026.12.28-114</p>
     </div>
   </div>
 </div>
@@ -1444,9 +1457,9 @@
 <div class="toast" id="toast"></div>
 <div class="snack" id="snack" role="status"><span id="snackMsg"></span><button id="snackBtn">Deshacer</button></div>
 
-<script src="i18n.js?v=2026.12.28-113" defer></script>
-<script src="licencia.js?v=2026.12.28-113" defer></script>
-<script src="format.js?v=2026.12.28-113" defer></script>
+<script src="i18n.js?v=2026.12.28-114" defer></script>
+<script src="licencia.js?v=2026.12.28-114" defer></script>
+<script src="format.js?v=2026.12.28-114" defer></script>
 <script>
 // se ejecuta cuando ya se han cargado i18n.js, licencia.js y format.js (defer): la pantalla se pinta antes
 document.addEventListener('DOMContentLoaded', () => {
@@ -2588,7 +2601,7 @@ document.addEventListener('DOMContentLoaded', () => {
   async function magic(act, btn, auto) {
     const v = text.value.trim();
     if (!v) { if (!auto) toast('No hay texto'); return false; }
-    if (!hasKey()) { if (trial) { if (!auto) trialUpsell(); } else openSheet(true); return false; }
+    if (!hasKey()) { if (trial) { if (!auto) trialUpsell(); } else { openSheet(true); setShow('optGroqKey'); } return false; }
     if (busy && !auto) return false;
     btn && btn.classList.add('work'); if (!auto) setStatus('✨ Retocando con IA…'); else setStatus('✨ Puliendo con IA…');
     try {
@@ -2607,7 +2620,7 @@ document.addEventListener('DOMContentLoaded', () => {
     finally { btn && btn.classList.remove('work'); }
   }
   $$('#magic [data-act]').forEach(b => b.onclick = () => magic(b.dataset.act, b));
-  $('magicSetup').onclick = () => { openSheet(true); setTimeout(() => { $('optModel').scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 350); };
+  $('magicSetup').onclick = () => { openSheet(true); setShow('optModel'); setTimeout(() => { $('optModel').scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 350); };
   function showMagic() { $('magicSetup').style.display = hasKey() || API ? 'none' : ''; $('magic').classList.toggle('locked', !hasKey()); }
   showMagic();
 
@@ -3826,6 +3839,11 @@ document.addEventListener('DOMContentLoaded', () => {
     const x = new Date(d), h = { hour: '2-digit', minute: '2-digit' }, age = Date.now() - d; if (x.toDateString() === new Date().toDateString()) return x.toLocaleTimeString(I.locale(), h);
     return age > 0 && age < 6 * 864e5 ? x.toLocaleString(I.locale(), { weekday: 'short', ...h }) : x.toLocaleString(I.locale(), { day: 'numeric', month: 'short', ...h });
   }
+  function rowMore(li, w, use) {   // tocar el texto = «Usar»; «⋮» enseña el resto
+    w.setAttribute('role', 'button'); w.tabIndex = 0; w.onclick = () => use.click(); w.onkeydown = (e) => { if (e.key === 'Enter') use.click(); };
+    const m = document.createElement('button'); m.className = 'chip hmore'; m.textContent = '⋮'; m.setAttribute('aria-label', t('Más opciones')); m.setAttribute('aria-expanded', 'false');
+    m.onclick = () => { const o = !li.classList.contains('open'); for (const y of li.parentElement.querySelectorAll('li.open')) { y.classList.remove('open'); y.querySelector('.hmore').setAttribute('aria-expanded', 'false'); } li.classList.toggle('open', o); m.setAttribute('aria-expanded', o); }; li.append(w, m);
+  }
   function drawHist() {
     const ul = $('hist'); ul.textContent = ''; $('histN').textContent = hist.length || ''; $('histAll').hidden = !hist.length || histTab !== 'msgs';
     $('histQ').hidden = histTab !== 'msgs' || hist.length < 6;
@@ -3846,7 +3864,7 @@ document.addEventListener('DOMContentLoaded', () => {
       x.innerHTML = "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6\"/></svg>";
       x.onclick = () => { const at = hist.indexOf(h); hist = hist.filter((y) => y !== h); store.set('hist', hist); drawHist();
         snack('Mensaje borrado', 'Deshacer', () => { hist.splice(Math.max(0, at), 0, h); store.set('hist', hist); drawHist(); }); };
-      li.append(w, st, b, x); ul.append(li);
+      rowMore(li, w, b); li.append(st, b, x); ul.append(li);
     }
   }
   // ---------- notas para ti: «Apunta comprar pan» ----------
@@ -3861,7 +3879,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const b = document.createElement('button'); b.className = 'chip'; b.textContent = t('Usar'); b.onclick = () => { setText(n.t); $('histRoot').classList.remove('open'); };
       const x = document.createElement('button'); x.className = 'chip hdel'; x.textContent = '✓'; x.setAttribute('aria-label', t('Hecho: borrar la nota')); x.title = t('Hecho: borrar la nota');
       x.onclick = () => { const at = notes.indexOf(n); notes = notes.filter((y) => y !== n); store.set('notes', notes); drawNotes(); snack('Nota borrada', 'Deshacer', () => { notes.splice(Math.max(0, at), 0, n); store.set('notes', notes); drawNotes(); }); };
-      li.append(w, b, x); ul.append(li);
+      rowMore(li, w, b); li.append(b, x); ul.append(li);
     }
   }
   function setHistTab(k) { histTab = k; $('tabMsgs').classList.toggle('on', k === 'msgs'); $('tabNotes').classList.toggle('on', k === 'notes'); $('tabMsgs').setAttribute('aria-selected', k === 'msgs'); $('tabNotes').setAttribute('aria-selected', k === 'notes'); $('hist').hidden = k !== 'msgs'; $('notes').hidden = k !== 'notes'; drawHist(); }
@@ -3909,7 +3927,7 @@ document.addEventListener('DOMContentLoaded', () => {
     $('autoRow').hidden = false; $('autoBtn').hidden = $('autoSteps').hidden = on_; $('autoApp').hidden = on_ || !NAT.openAppInfo; [...$('autoSteps').children].forEach((li, i) => { li.hidden = i > 0 && !NAT.openAppInfo; });
     $('autoInfo').textContent = t(on_ ? '✓ Activado: al decir «sí» se envía solo' : 'Desactivado: abre WhatsApp, pero tienes que tocar Enviar tú');
   }
-  const showAuto = () => { openSheet(true); setTimeout(() => $('autoRow').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' }), 450); };
+  const showAuto = () => { openSheet(true); setShow('autoRow'); setTimeout(() => $('autoRow').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' }), 450); };
   $('autoChip').onclick = showAuto; setTimeout(paintAuto, 0);
   $('autoBtn').onclick = () => { try { NAT.openAccessibility(); } catch {} };
   // prueba guiada: voz, oído, permiso, contactos e internet, con lo que falta dicho en claro
@@ -3931,7 +3949,7 @@ document.addEventListener('DOMContentLoaded', () => {
       else r2(false, SRQ ? t('No te he oído. Revisa el permiso del micrófono') : t('Este navegador no puede escuchar tu respuesta'));
       let auto = false; try { auto = !!(NAT && NAT.canAutoSend()); } catch {}
       row('')(auto, auto ? t('Envío sin tocar: activado') : NAT ? t('Falta el permiso para enviar sin tocar') : t('Estás en la versión web: para enviar sin tocar hace falta la app Android'), auto || !NAT ? '' : t('Activar'), showAuto);
-      const n = favs().length; row('')(n > 0, n ? t('Contactos guardados: {0}', n) : t('No tienes contactos guardados'), n ? '' : t('Añadir'), () => { openSheet(true); setTimeout(() => $('favBox').scrollIntoView({ block: 'start' }), 300); });
+      const n = favs().length; row('')(n > 0, n ? t('Contactos guardados: {0}', n) : t('No tienes contactos guardados'), n ? '' : t('Añadir'), () => { openSheet(true); setShow('favBox'); setTimeout(() => $('favBox').scrollIntoView({ block: 'start' }), 300); });
       row('')(navigator.onLine, navigator.onLine ? t('Hay internet') : t('Ahora no hay internet'));
       if (run === hfRun) speak(miss.length ? t('Hay {0} cosas por revisar. Las tienes en la pantalla.', miss.length).replace(/^(\S+) 1 cosas por revisar\. Las tienes/, '$1 una cosa por revisar. La tienes') : t('Todo funciona. Ya puedes enviar sin tocar.'), ui());
     } finally { $('hfBtn').disabled = false; $('hfBtn').textContent = t('Repetir la prueba'); }
@@ -3939,7 +3957,7 @@ document.addEventListener('DOMContentLoaded', () => {
   $('hfBtn').onclick = handsFree;
   $('autoApp').onclick = () => { try { NAT.openAppInfo(); } catch {} };
   document.addEventListener('visibilitychange', () => { if (!document.hidden) paintAuto(); });
-  const openSheet = (o) => { $('sheetRoot').classList.toggle('open', o); if (o) { storageInfo(); paintAuto(); drawMics(); drawSetNav(); closeFav(); drawFavs(); } };
+  const openSheet = (o) => { $('sheetRoot').classList.toggle('open', o); if (o) { storageInfo(); paintAuto(); drawMics(); setAt = 0; drawSetNav(); closeFav(); drawFavs(); } };
   // los paneles se cierran arrastrándolos hacia abajo desde la cabecera, como en cualquier app del móvil
   for (const sh of document.querySelectorAll('.sheet')) {
     let y0 = null, dy = 0, t0 = 0;
@@ -3954,20 +3972,18 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   // accesos a cada apartado de Ajustes: siempre a la vista, y se marca aquel en el que estás
   const setSheet = document.querySelector('#sheetRoot .sheet'), setHeads = [...setSheet.querySelectorAll('h3')];
-  const setMark = () => {
-    const top = setSheet.querySelector('.shead').offsetHeight + 30, y = setSheet.getBoundingClientRect().top;
-    let at = 0; setHeads.forEach((h, i) => { if (h.getBoundingClientRect().top - y <= top) at = i; });
-    if (setSheet.scrollTop > 0 && setSheet.scrollTop + setSheet.clientHeight >= setSheet.scrollHeight - 2) at = setHeads.length - 1;
-    const nav = $('setNav'); [...nav.children].forEach((b, i) => { const on = i === at; if (b.classList.contains('on') === on) return; b.classList.toggle('on', on);
-      if (on) { b.setAttribute('aria-current', 'true'); nav.scrollTo({ left: b.offsetLeft - (nav.clientWidth - b.offsetWidth) / 2, behavior: reduce ? 'auto' : 'smooth' }); } else b.removeAttribute('aria-current'); });
-  };
+  // cada apartado: su título y lo que le sigue. Lo de antes del primero (instalar, cifras) va con él
+  let setAt = 0; const setOf = new Map(); { let k = 0; for (const e of setSheet.children) { if (e.matches('.grab, .shead')) continue; const i = setHeads.indexOf(e); if (i >= 0) k = i; setOf.set(e, k); } }
+  function setTab(i) {
+    setAt = i; for (const [e, k] of setOf) e.classList.toggle('taboff', k !== i); setSheet.scrollTop = 0;
+    [...$('setNav').children].forEach((b, j) => { b.classList.toggle('on', j === i); if (j === i) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
+  }
+  const setShow = (id) => { let e = $(id); while (e && e.parentElement !== setSheet) e = e.parentElement; if (setOf.has(e)) setTab(setOf.get(e)); };
   function drawSetNav() {
     const nav = $('setNav'); nav.textContent = '';
-    for (const h of setHeads) { const b = document.createElement('button'); b.textContent = h.textContent.split(' · ')[0];
-      b.onclick = () => setSheet.scrollTo({ top: h.offsetTop - setSheet.querySelector('.shead').offsetHeight - 8, behavior: reduce ? 'auto' : 'smooth' }); nav.append(b); }
-    setMark();
+    setHeads.forEach((h, i) => { const b = document.createElement('button'); b.textContent = h.dataset.tab ? t(h.dataset.tab) : h.textContent.split(' · ')[0]; b.onclick = () => setTab(i); nav.append(b); });
+    setTab(setAt);
   }
-  setSheet.addEventListener('scroll', setMark, { passive: true });
   $('optUiLang').addEventListener('change', () => setTimeout(drawSetNav, 0));
   $('histBtn').onclick = () => $('histRoot').classList.add('open');
   $('histClose').onclick = $('histScrim').onclick = () => $('histRoot').classList.remove('open');
@@ -4089,7 +4105,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   function getWorker() {
     if (worker) return worker;
-    worker = new Worker('worker.js?v=2026.12.28-113', { type: 'module' });
+    worker = new Worker('worker.js?v=2026.12.28-114', { type: 'module' });
     worker.onerror = () => { if (busy && !recording) { busy = false; setMic('idle'); bar.style.display = 'none'; setStatus('El modelo del móvil ha fallado. Prueba otra vez o usa la nube.', true); } };
     worker.onmessage = ({ data }) => {
       if (model() === 'groq' && !offlinePrep && data.kind !== 'tr' && /progress|ready|status/.test(data.type)) { bar.style.display = 'none'; return; }
@@ -4255,7 +4271,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const key = store.get('groqKey', '');
     const done = (msg, err) => { busy = false; setMic('idle'); if (msg) { importMode = false; setStatus(msg, err); } if (err) diag.err = String(msg).slice(0, 120); };
     if (model() === 'pzcloud') return pzTranscribe(blob, mime, done);
-    if (!key) { done('Falta la clave de Groq: ponla en Ajustes.', true); openSheet(true); return; }
+    if (!key) { done('Falta la clave de Groq: ponla en Ajustes.', true); openSheet(true); setShow('optGroqKey'); return; }
     if (!navigator.onLine) { queueAudio(blob, mime, done); return; }
     setStatus('Transcribiendo en la nube…');
     try {
