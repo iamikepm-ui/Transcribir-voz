@@ -16,7 +16,7 @@ let fails = 0; const ok = (c, m) => { if (!c) fails++; console.log((c ? 'OK   ' 
     let n = 0, bad = o.bad || 0; await ctx.route('https://api.groq.com/**', (r) => bad-- > 0 ? r.abort() : r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ text: texts[n++] || '' }) }));
     const p = await ctx.newPage(), errs = []; p.on('pageerror', (e) => errs.push(e.message)); await p.goto('http://127.0.0.1:8770/'); await p.waitForTimeout(1200); if (!o.parked) { await p.click('#driveBtn'); await p.waitForTimeout(500); }
     const mic = o.parked ? '#mic' : '#mic2', off = [];
-    for (const _ of texts) { await p.click(mic); await p.waitForTimeout(1500); await p.click(mic); await p.waitForTimeout(o.gap || 7000); off.push(await p.evaluate(() => [document.getElementById('text').value, document.getElementById('mic2').classList.contains('rec')])); }
+    for (const _ of texts) { await p.click(mic); await p.waitForTimeout(2600); await p.click(mic); await p.waitForTimeout(o.gap || 7000); off.push(await p.evaluate(() => [document.getElementById('text').value, document.getElementById('mic2').classList.contains('rec')])); }
     const r = await p.evaluate(() => ({ s: window.__s, o: window.__o, v: document.getElementById('text').value.trim(), h: JSON.parse(localStorage.getItem('dictado.hist') || '[]') })); await ctx.close();
     return { ...r, off, n, errs, to: r.o.map((u) => (/wa\.me\/(\d*)/.exec(u) || [])[1]).join(), msg: r.o.map((u) => new URL(u).searchParams.get('text')).join('|') };
   };

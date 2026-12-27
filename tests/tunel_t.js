@@ -15,7 +15,7 @@ let fails = 0; const ok = (c, m) => { if (!c) fails++; console.log((c ? 'OK   ' 
     let n = 0, bad = o.bad || 0; await ctx.route('https://api.groq.com/**', (r) => bad-- > 0 ? r.abort() : r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ text: texts[n++] || '' }) }));
     const p = await ctx.newPage(), errs = []; p.on('pageerror', (e) => errs.push(e.message)); await p.goto('http://127.0.0.1:8770/'); await p.waitForTimeout(1200); if (!o.parked) { await p.click('#driveBtn'); await p.waitForTimeout(500); }
     await p.evaluate(() => { window.__on = false; }); const mic = o.parked ? '#mic' : '#mic2';
-    for (const _ of texts) { await p.click(mic); await p.waitForTimeout(1500); await p.click(mic); await p.waitForTimeout(2000); }
+    for (const _ of texts) { await p.click(mic); await p.waitForTimeout(2600); await p.click(mic); await p.waitForTimeout(2000); }
     const off = await p.evaluate(() => window.__s.splice(0));
     await p.evaluate(() => { window.__on = true; dispatchEvent(new Event('online')); }); await p.waitForTimeout(o.wait || 14000);
     const r = await p.evaluate(() => ({ s: window.__s, o: window.__o, v: document.getElementById('text').value.trim() })); await ctx.close();
