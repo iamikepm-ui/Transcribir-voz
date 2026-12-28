@@ -993,6 +993,23 @@
   .cbtns .btn[hidden] { display:none; } #cAddRow .btn { padding:6px; gap:6px; font-size:14px; }
   .gav { background:var(--tint); color:var(--acc); } #cAddRow { flex-wrap:wrap; } #gForm small { font-size:12.5px; line-height:1.3; color:var(--mut); } #gForm p { margin:0; font-size:14px; font-weight:650; color:#ff8aa0; } [data-theme="light"] #gForm p { color:#b3123a; } #gForm p:empty { display:none; }
   .gpick { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px; } .gpick button { display:flex; align-items:center; gap:8px; min-height:46px; padding:4px 8px; border:0; border-radius:12px; background:var(--s2); color:var(--txt); font:inherit; font-size:15px; font-weight:700; text-align:left; } .gpick .av { width:30px; height:30px; font-size:13px; flex:none; } .gpick button span:last-child { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .gpick button.on { box-shadow:inset 0 0 0 2px var(--a1); background:var(--tint); }
+  /* pregunta «¿Se lo envío?»: siempre abajo, sin tapar el mensaje, con «Sí» y «No» grandes y uno al lado del otro */
+  #askBar, body.driving #askBar { top:auto; bottom:calc(max(env(safe-area-inset-bottom), var(--navpad, 0px)) + 12px); padding:12px; gap:10px; border-width:2px; border-radius:22px; background:var(--bg2); backdrop-filter:none; align-items:stretch; }
+  #askQ { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:center; gap:0 10px; font-size:19px; line-height:1.25; } #askQ::after { margin:0; font-size:14px; }
+  #askBtns { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:8px; } #askBtns button { grid-column:span 3; min-width:0; min-height:62px; font-size:19px; } #askBtns button.qr { grid-column:1 / -1; min-height:50px; font-size:16px; } #askBtns button.no { grid-column:1 / -1; min-height:52px; font-size:17px; }
+  #askBtns button.yes:first-child:nth-last-child(2) { grid-column:span 4; min-height:72px; font-size:23px; } #askBtns button.yes:first-child:nth-last-child(2) + .no { grid-column:span 2; min-height:72px; font-size:20px; color:var(--txt); }
+  body:has(#askBar:not([hidden])):not(.driving) .app > :is(.magic, #status) { visibility:hidden; }
+  .drive.asking .dstatus, .drive.asking .dact { visibility:hidden; } .drive.asking .dstatus { min-height:0; height:0; }
+  @media (max-height:720px) and (orientation:portrait) { body.driving .drive.asking .dact, body.driving .drive.asking .dact.off { min-height:140px; } body.driving.askmany .drive.asking .dact, body.driving.askmany .drive.asking .dact.off { min-height:270px; } }
+  @media (orientation:landscape) and (max-height:600px) { body.driving.askmany #askBtns button { min-height:54px; } body.driving.askmany #askBtns button.no { min-height:48px; } body.driving #askBar { left:auto; right:calc(env(safe-area-inset-right) + 16px); width:54vw; max-width:none; bottom:auto; top:calc(50% + 30px); transform:translateY(-50%); animation:none; } .drive.asking .mic-wrap { visibility:hidden; } }
+  /* grabando en conducción: se ve que te escucha; sin pasos, sin frases y sin rayos encima del texto */
+  .dlive { display:none; align-self:center; text-align:center; } .dlive b { display:none; font-size:clamp(28px,8.6vw,38px); font-weight:800; line-height:1.2; letter-spacing:-.01em; } .dlive small { display:block; margin-top:6px; font-size:17px; font-weight:600; letter-spacing:0; opacity:.7; }
+  .drive:has(.rec-on) .dguide, .drive:has(.busy-on) .dguide { display:none; } .drive:has(.rec-on) .dlive, .drive:has(.busy-on) .dlive { display:block; } .drive:has(.rec-on) .dlive .r, .drive:has(.busy-on) .dlive .w { display:block; } .dlive .r { color:#ff7d93; } .dlive .w { color:#ffc566; font-size:clamp(22px,6.6vw,28px); }
+  [data-theme="light"] .dlive .r { color:#c2183c; } [data-theme="light"] .dlive .w { color:#8a4b00; } .dlive small { color:var(--txt); }
+  .drive:has(.rec-on) .dphr, .drive:has(.busy-on) .dphr { visibility:hidden; }
+  .drive .dstatus { position:relative; z-index:2; } .drive:has(.rec-on) .dtext.empty ~ .dstatus:is([data-st="rec"], [data-st="busy"]), .drive:has(.busy-on) .dtext.empty ~ .dstatus:is([data-st="rec"], [data-st="busy"]) { visibility:hidden; height:0; min-height:0; }
+  .app > #status { position:relative; z-index:6; } .app > #status[data-st="rec"] { background:color-mix(in srgb,#ff4d6d 20%,var(--bg)); }
+  [data-theme="light"] #askQ::after { color:#0b6b3a; }
 </style>
 </head>
 <body>
@@ -1121,7 +1138,7 @@
       <button class="btn primary" id="licGo">Activar</button>
     </div>
     <a class="wpriv" href="privacidad.html" target="_blank" rel="noopener">Privacidad y condiciones</a>
-    <small class="wver">v2026.12.28-117</small>
+    <small class="wver">v2026.12.28-118</small>
   </div>
 </div>
 
@@ -1462,7 +1479,7 @@
       <p>⚠️ Con el vehículo en marcha no manipules el móvil: usa la voz o el botón del casco, o detente en un lugar seguro. Respeta siempre las normas de tráfico.</p>
       <p>Consejo: menú ⋮ de Chrome → «Añadir a pantalla de inicio».</p>
       <p><a href="privacidad.html" target="_blank" rel="noopener">Privacidad y condiciones de uso</a></p>
-      <p style="opacity:.6">PerezApp v2026.12.28-117</p>
+      <p style="opacity:.6">PerezApp v2026.12.28-118</p>
     </div>
   </div>
 </div>
@@ -1470,9 +1487,9 @@
 <div class="toast" id="toast"></div>
 <div class="snack" id="snack" role="status"><span id="snackMsg"></span><button id="snackBtn">Deshacer</button></div>
 
-<script src="i18n.js?v=2026.12.28-117" defer></script>
-<script src="licencia.js?v=2026.12.28-117" defer></script>
-<script src="format.js?v=2026.12.28-117" defer></script>
+<script src="i18n.js?v=2026.12.28-118" defer></script>
+<script src="licencia.js?v=2026.12.28-118" defer></script>
+<script src="format.js?v=2026.12.28-118" defer></script>
 <script>
 // se ejecuta cuando ya se han cargado i18n.js, licencia.js y format.js (defer): la pantalla se pinta antes
 document.addEventListener('DOMContentLoaded', () => {
@@ -1883,7 +1900,7 @@ document.addEventListener('DOMContentLoaded', () => {
   status.addEventListener('click', () => { if (status.scrollWidth > status.clientWidth + 1) toast(status.textContent, 9000); });
   function setStatus(msg, err) { const k = msg; msg = t(msg); status.textContent = msg; status.title = msg;
     status.classList.toggle('idlehint', IDLE.includes(k) && !err);
-    status.dataset.st = err ? '' : /Grabando|Escuchando|Dictando/.test(k) ? 'rec' : /Transcribiendo|Puliendo|Retocando|Traduciendo|Preparando|Descargando|Cargando|Buscando|Enviando/.test(k) ? 'busy' : /^Listo|^✓|Traducido|añadida|Abriendo/.test(k) ? 'ok' : ''; status.classList.toggle('err', !!err); $('dstatus').textContent = IDLE.includes(k) ? '' : msg; if (err) sayError(k, msg); }
+    status.dataset.st = err ? '' : /Grabando|Escuchando|Dictando/.test(k) ? 'rec' : /Transcribiendo|Puliendo|Retocando|Traduciendo|Preparando|Descargando|Cargando|Buscando|Enviando/.test(k) ? 'busy' : /^Listo|^✓|Traducido|añadida|Abriendo/.test(k) ? 'ok' : ''; status.classList.toggle('err', !!err); $('dstatus').textContent = IDLE.includes(k) ? '' : msg; $('dstatus').dataset.st = status.dataset.st; if (err) sayError(k, msg); }
   // conduciendo no puedes mirar la pantalla: los fallos se dicen en voz alta. Si no te ha oído, vuelve a escuchar sola (una vez por minuto)
   let deafT = 0;
   function sayError(k, msg) {
@@ -2073,7 +2090,9 @@ document.addEventListener('DOMContentLoaded', () => {
     else {
       d.textContent = ''; const ol = document.createElement('ol'); ol.className = 'dguide';
       for (const g of ['Toca el botón y di tu mensaje', 'Cuando dejes de hablar, te lo leo en voz alta', on('optAsk') && SRQ ? (canAuto() ? 'Di «sí» y se envía solo' : 'Di «sí» y se abre WhatsApp para enviarlo') : 'Pulsa WhatsApp para enviarlo']) { const li = document.createElement('li'); li.textContent = t(g); ol.append(li); }
-      d.append(ol);
+      const lv = document.createElement('div'); lv.className = 'dlive';   // mientras grabas o se escribe, en vez de los pasos
+      for (const [c, k, sub] of [['r', 'Te escucho…', String(store.get('silence', 3)) !== '0' ? 'Paro solo cuando te calles' : ''], ['w', '✍️ Escribiendo tu mensaje…', '']]) { const b = document.createElement('b'); b.className = c; b.textContent = t(k); if (sub) { const y = document.createElement('small'); y.textContent = t(sub); b.append(y); } lv.append(b); }
+      d.append(ol, lv);
     }
     requestAnimationFrame(fitDrive);
   }
@@ -3213,7 +3232,7 @@ document.addEventListener('DOMContentLoaded', () => {
       : list.length <= 4 || again ? t('¿A quién se lo envío? ¿{0}?', listOf(list.slice(0, 5).map((f) => f.n), 'disjunction')) : t('¿A quién se lo envío?');
     $('drive').classList.add('asking'); setStatus('🗣️ ' + t('¿A quién? Di el nombre') + (toOnly ? '' : ' · ' + t('«elegir» para escogerlo en WhatsApp')));
     const hw = (alts) => handleWho(alts, only, via, toOnly);
-    askUi(only ? t('¿A quién?') : t('¿A quién se lo envío?'), [...list.slice(0, 4).map((f) => ['👤 ' + f.n, f.n, 'yes']), ['✕ ' + t('No'), 'no', 'no']], hw);
+    askUi(only ? t('¿A quién?') : t('¿A quién se lo envío?'), [...list.slice(0, 4).map((f) => [f.n, f.n, 'yes']), ['✕ ' + t('No'), 'no', 'no']], hw);
     speakSeq([[[prefix, q].filter(Boolean).join(' '), ui()]], () => listenOnce(hw, () => setStatus(t('Di «envíaselo a …» cuando quieras.'))));
   }
   function handleWho(alts, only, via, toOnly) {
@@ -3321,10 +3340,19 @@ document.addEventListener('DOMContentLoaded', () => {
     askCb = cb; $('askQ').textContent = q; const box = $('askBtns'); box.textContent = '';
     for (const [label, val, cls] of opts) { const b = document.createElement('button'); b.textContent = label; if (cls) b.className = cls;
       b.onclick = () => { const f = askCb; shush(); endAsk(); if (f) f([val]); }; box.append(b); }
-    $('askBar').hidden = false;
+    $('askBar').hidden = false; document.body.classList.toggle('askmany', opts.length > 2); placeAsk();
   }
+  // en la pantalla normal la tarjeta va justo encima del micrófono (que sigue a mano) y el mensaje se encoge lo que haga falta para no quedar debajo
+  function placeAsk() {
+    const bar = $('askBar'), chat = $('chat'), dock = document.querySelector('.dock'); chat.style.marginBottom = ''; bar.style.bottom = '';
+    if (bar.hidden || driving()) return;
+    if (innerHeight > innerWidth) bar.style.bottom = Math.max(12, innerHeight - dock.getBoundingClientRect().top + 8) + 'px';
+    const over = chat.getBoundingClientRect().bottom - (innerHeight - parseFloat(getComputedStyle(bar).bottom) - bar.offsetHeight) + 8;
+    if (over > 0 && innerHeight > innerWidth) chat.style.marginBottom = over + 'px';
+  }
+  addEventListener('resize', () => placeAsk());
   const YESNO = () => [['✓ ' + t('Sí'), 'sí', 'yes'], ['✕ ' + t('No'), 'no', 'no']];
-  new MutationObserver(() => { if (!$('drive').classList.contains('asking')) $('askBar').hidden = true; }).observe($('drive'), { attributes: true, attributeFilter: ['class'] });
+  new MutationObserver(() => { if (!$('drive').classList.contains('asking') && !$('askBar').hidden) { $('askBar').hidden = true; placeAsk(); } }).observe($('drive'), { attributes: true, attributeFilter: ['class'] });
   function endAsk() { $('drive').classList.remove('asking'); askCb = null; const a = asking; asking = null; if (a) { a.onend = null; try { a.abort(); } catch {} } }
   function askToSend(again, lead) {
     if (!(driving() || toWho || on('optAskAlways')) || !on('optAsk') || !SRQ || !text.value.trim()) return false;
@@ -3335,7 +3363,7 @@ document.addEventListener('DOMContentLoaded', () => {
     $('drive').classList.add('asking'); setStatus('🗣️ ¿Lo envío? Di «sí», «no», «léelo» o «sigue».');
     const fl = favsByUse(), one = toWho || (fl.length === 1 ? fl[0] : null);
     const q = one ? t('¿Se lo envío a {0}?', nameOf(one)) : fl.length > 1 ? (fl.length <= 4 ? t('¿A quién se lo envío? ¿{0}?', listOf(fl.map((f) => f.n), 'disjunction')) : t('¿A quién se lo envío?')) : t('¿Lo envío?');
-    askUi(q, !one && fl.length > 1 ? [...fl.slice(0, 4).map((f) => ['👤 ' + f.n, f.n, 'yes']), ['✕ ' + t('No'), 'no', 'no']] : YESNO(), handleAnswer);
+    askUi(!one && fl.length > 1 ? t('¿A quién se lo envío?') : q, !one && fl.length > 1 ? [...fl.slice(0, 4).map((f) => [f.n, f.n, 'yes']), ['✕ ' + t('No'), 'no', 'no']] : YESNO(), handleAnswer);
     speakSeq([[lead || '', ui()], [text.value.trim(), lang], [q, ui()]], listenAnswer);
     return true;
   }
@@ -4223,7 +4251,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   function getWorker() {
     if (worker) return worker;
-    worker = new Worker('worker.js?v=2026.12.28-117', { type: 'module' });
+    worker = new Worker('worker.js?v=2026.12.28-118', { type: 'module' });
     worker.onerror = () => { if (busy && !recording) { busy = false; setMic('idle'); bar.style.display = 'none'; setStatus('El modelo del móvil ha fallado. Prueba otra vez o usa la nube.', true); } };
     worker.onmessage = ({ data }) => {
       if (model() === 'groq' && !offlinePrep && data.kind !== 'tr' && /progress|ready|status/.test(data.type)) { bar.style.display = 'none'; return; }

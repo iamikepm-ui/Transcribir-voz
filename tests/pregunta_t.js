@@ -1,0 +1,19 @@
+// la pregunta «¿Se lo envío?» no tapa el mensaje, ni el micrófono, ni la ✕, en ningún tamaño; y grabando en conducción se ve «Te escucho…»
+const { chromium } = require('playwright'); const fs = require('fs'); const K = JSON.parse(fs.readFileSync('wr/keys2.json'));
+(async () => { const b = await chromium.launch({ args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream', '--use-file-for-fake-audio-capture=' + __dirname + '/voice/test-quiet.wav'] });
+  let bad = 0; const ok = (c, m) => { console.log((c ? '  ok   ' : '  FAIL ') + m); if (!c) bad++; };
+  await Promise.all([[390, 844, 0], [360, 640, 0], [390, 844, 1], [360, 640, 1], [740, 360, 1]].flatMap((v) => [1, 4].map(async (n) => { const [w, h, dr] = v;
+    const ctx = await b.newContext({ locale: 'es-ES', viewport: { width: w, height: h }, serviceWorkers: 'block', permissions: ['microphone'] });
+    await ctx.addInitScript(([l, d, n]) => { const S = (k, v) => localStorage.setItem('dictado.' + k, JSON.stringify(v)); S('welcomed', true); S('newsSeen', '2026-12c'); localStorage.setItem('perezapp.license', l); localStorage.setItem('perezapp.device', d); S('groqKey', 'gsk_x'); S('model', 'groq'); S('favs', ['Marta: 600111222', 'Jordi: 611222333', 'Laura: 622333444', 'Papá: 633444555'].slice(0, n).join('\n')); S('optAiFix', false); S('silence', 0); S('optAskAlways', true);
+      window.open = () => ({}); window.PerezNative = { canAutoSend: () => true, armSend() {}, armSendText() {}, ttsSpeak: (x, l, id) => setTimeout(() => window.__pzTTS.end(id), 50), ttsStop() {}, srStop() {}, srStart() {} }; }, [K.good, K.device.replace(/-/g, ''), n]);
+    await ctx.route('https://api.groq.com/**', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ text: 'Llego tarde, que hay mucho tráfico.' }) }));
+    const p = await ctx.newPage(); await p.goto('http://127.0.0.1:8770/'); await p.waitForTimeout(1500); const mic = dr ? '#mic2' : '#mic', id = w + '×' + h + (dr ? ' conducción ' : ' normal ') + n + ' contacto(s): ';
+    if (dr) { await p.click('#driveBtn'); await p.waitForTimeout(500); }
+    await p.click(mic); await p.waitForTimeout(1800);
+    if (dr) ok(await p.evaluate(() => { const v = (s) => { const e = document.querySelector(s); return !!e && e.offsetHeight > 0 && getComputedStyle(e).visibility === 'visible'; }; return v('.dlive .r') && !v('.dlive .w') && !v('.dguide') && !v('#dPhr'); }), id + 'grabando se ve solo «Te escucho…»');
+    await p.click(mic); await p.waitForFunction(() => !document.getElementById('askBar').hidden, null, { timeout: 15000 }).catch(() => {}); await p.waitForTimeout(500);
+    const r = await p.evaluate(() => { const R = (s) => document.querySelector(s).getBoundingClientRect(), a = R('#askBar'), hit = (s) => { const m = R(s); return m.width > 0 && m.right > a.left + 1 && m.left < a.right - 1 && m.bottom > a.top + 1 && m.top < a.bottom - 1; }, dr = document.body.classList.contains('driving');
+      return { open: !document.getElementById('askBar').hidden, over: (dr ? ['#dtext .dmsg', '#driveExit'] : ['#text', '#mic', '#wa']).filter(hit), out: a.top < 0 || a.bottom > innerHeight || a.left < 0 || a.right > innerWidth, small: [...document.querySelectorAll('#askBtns button')].filter((x) => x.offsetHeight < 48 || x.scrollWidth > x.clientWidth + 1).length, n: document.querySelectorAll('#askBtns button').length }; });
+    ok(r.open && !r.over.length && !r.out && !r.small && r.n === (n > 1 ? 5 : 2), id + 'la pregunta no tapa nada → ' + JSON.stringify(r));
+    await p.click('#askBtns .no'); await p.waitForTimeout(300); ok(await p.evaluate(() => document.getElementById('askBar').hidden && !document.getElementById('chat').style.marginBottom), id + 'al contestar, todo vuelve a su sitio'); await ctx.close();
+  }))); await b.close(); console.log(bad ? 'FALLOS: ' + bad : 'TODO OK'); process.exit(bad ? 1 : 0); })();
