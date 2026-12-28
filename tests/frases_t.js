@@ -10,7 +10,10 @@ const T = { // orden | persona | texto que queda
 const TU = {
   "Dile a Marta que llego en lo que diga el GPS": "para|Marta|llego en lo que diga el GPS",
   "Dile a mi mujer que estoy llegando a casa": "para|Laura|estoy llegando a casa",
-  "Avisa a Marta cuando llegue": "nada||Avisa a Marta cuando llegue",
+  "Avisa a Marta cuando llegue": "arrive||",
+  "Cuando llegue a casa avisa a Marta": "arrive||",
+  "Dile a Marta que ya puede bajar": "para|Marta|ya puedes bajar",
+  "Dile a Marta que ya puede llover": "para|Marta|ya puede llover",
   "Dile a Marta que he tenido un accidente": "para|Marta|he tenido un accidente",
   "Dile a Marta que he pinchado": "para|Marta|he pinchado",
   "Dile a Marta que voy con retraso": "para|Marta|voy con retraso",

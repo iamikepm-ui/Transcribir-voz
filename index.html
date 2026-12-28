@@ -1187,7 +1187,7 @@
       <button class="btn primary" id="licGo">Activar</button>
     </div>
     <a class="wpriv" href="privacidad.html" target="_blank" rel="noopener">Privacidad y condiciones</a>
-    <small class="wver">v2026.12.28-120</small>
+    <small class="wver">v2026.12.28-121</small>
   </div>
 </div>
 
@@ -1296,6 +1296,7 @@
     <ul class="vclist">
       <li><b>«Envía mi ubicación a Marta» · «Dile a Marta cuánto me falta»</b><small>Le escribe dónde estás o en cuántos minutos llegas, y te pregunta si se lo envía</small></li>
       <li><b>«Llego a casa» · «Llego al trabajo»</b><small>Escribe en cuántos minutos llegas (guarda antes el sitio en Ajustes)</small></li>
+      <li><b>«Avisa a Marta cuando llegue a casa»</b><small>Al llegar te pregunta y lo envía con tu «sí». Con la app abierta</small></li>
       <li><b>«Mi ubicación»</b><small>Añadir un enlace con dónde estás</small></li>
     </ul></details>
     <details class="vcg" name="vcg"><summary><svg class="ic" aria-hidden="true"><use href="#i-spark"/></svg><span>Mejorar el texto</span></summary>
@@ -1529,7 +1530,7 @@
       <p>⚠️ Con el vehículo en marcha no manipules el móvil: usa la voz o el botón del casco, o detente en un lugar seguro. Respeta siempre las normas de tráfico.</p>
       <p>Consejo: menú ⋮ de Chrome → «Añadir a pantalla de inicio».</p>
       <p><a href="privacidad.html" target="_blank" rel="noopener">Privacidad y condiciones de uso</a></p>
-      <p style="opacity:.6">PerezApp v2026.12.28-120</p>
+      <p style="opacity:.6">PerezApp v2026.12.28-121</p>
     </div>
   </div>
 </div>
@@ -1537,9 +1538,9 @@
 <div class="toast" id="toast"></div>
 <div class="snack" id="snack" role="status"><span id="snackMsg"></span><button id="snackBtn">Deshacer</button></div>
 
-<script src="i18n.js?v=2026.12.28-120" defer></script>
-<script src="licencia.js?v=2026.12.28-120" defer></script>
-<script src="format.js?v=2026.12.28-120" defer></script>
+<script src="i18n.js?v=2026.12.28-121" defer></script>
+<script src="licencia.js?v=2026.12.28-121" defer></script>
+<script src="format.js?v=2026.12.28-121" defer></script>
 <script>
 // se ejecuta cuando ya se han cargado i18n.js, licencia.js y format.js (defer): la pantalla se pinta antes
 document.addEventListener('DOMContentLoaded', () => {
@@ -2528,7 +2529,7 @@ document.addEventListener('DOMContentLoaded', () => {
   function aboutYou(x) {
     if (lang === 'ca') return x.replace(/^té(?=\s+(?:raó|tota la raó))/iu, 'tens').replace(/^(?:és)(?=\s+(?:el|la)\s+millor[.!]*$)/iu, 'ets').replace(/^està(?=\s+(?:molt\s+)?(?:guap[ao]|convida(?:t|da)|perdona(?:t|da)))/iu, 'estàs').replace(/^(la|el|els|les)\s+(seva|seu|seus|seves)(?![\p{L}])/iu, (w, a, b) => a + ' ' + b.replace(/^s/i, 't'));
     let y = x.replace(/^((?:no\s+)?)tiene(?=\s+(?:(?:toda la\s+)?raz[oó]n|que\s+\p{L}+(?:ar|er|ir|[aei]rse)(?![\p{L}])|(?:una?\s+)?(?:cita|reuni[oó]n|m[eé]dico|dentista)(?![\p{L}])))/iu, '$1tienes').replace(/^((?:no\s+)?)es(?=\s+(?:(?:el|la)\s+mejor[.!]*$|una?\s+(?:sol|crack|genio|m[aá]quina|sant[oa]|cielo|amor|artista)(?![\p{L}])))/iu, '$1eres')
-      .replace(/^est[aá](?=\s+(?:muy\s+)?(?:guap[oa]|loc[oa]|perdonad[oa]|invitad[oa]|despedid[oa])(?![\p{L}]))/iu, 'estás').replace(/^((?:no\s+)?)puede(?=\s+(?!llover|haber|ser|pasar|estar|que)\p{L}+(?:ar|er|ir)(?:me|nos|l[oae]s?|se)?(?![\p{L}]))/iu, '$1puedes');
+      .replace(/^est[aá](?=\s+(?:muy\s+)?(?:guap[oa]|loc[oa]|perdonad[oa]|invitad[oa]|despedid[oa])(?![\p{L}]))/iu, 'estás').replace(/^((?:(?:no|ya)\s+)*)puede(?=\s+(?!llover|haber|ser|pasar|estar|que)\p{L}+(?:ar|er|ir)(?:me|nos|l[oae]s?|se)?(?![\p{L}]))/iu, '$1puedes');
     if (/^(?:no\s+)?(?:puedes|tienes)\s/i.test(y)) y = y.replace(/(\s(?:cuando|como|donde|si)\s+)(quiera|pueda)(?=[\s.,]|$)/iu, '$1$2s').replace(/((?:ar|er|ir))se(?![\p{L}])/iu, '$1te');
     const su = /(^|\s)su(s?)(?=\s+\p{L})/iu.exec(y); if (su && (!su.index && !su[1] || /^(?:(?:no|ya|luego|ahora|hoy|mañana)\s+)*(?:he|hemos|tengo|tenemos|estoy|estamos|voy|vamos|nos|paso|dejo|llevo|cojo|recojo|traigo|veo|quiero|necesito|me)\s/iu.test(y)) && !/\p{Lu}/u.test(y.slice(1, su.index + 1))) y = y.slice(0, su.index) + su[1] + (/S/.test(su[0].trim()[0]) ? 'Tu' : 'tu') + su[2] + y.slice(su.index + su[0].length);
     return y;
@@ -3073,6 +3074,53 @@ document.addEventListener('DOMContentLoaded', () => {
     const m = GEOTAIL.exec(x); if (m && /\s/.test(m[1])) return { text: m[1].replace(/\s+(?:y|i|and)$/i, '') + (/[.!?…]$/.test(m[1]) ? '' : '.'), job: { k: 'loc', keep: true } };   // «… y mándale mi ubicación»
     return null;
   }
+  // «Avisa a Marta cuando llegue a casa», «Cuando llegue al trabajo, dile a Jordi que ya estoy»: se guarda y, al llegar, te pregunta si lo envía
+  const A_PL = '(?:(?:a|al|a la|to|to the|at)\\s+)?(casa|trabajo|curro|oficina|feina|home|work|office)', A_WH = '(?:(?:cuando|en cuanto|quan|tan bon punt)\\s+(?:yo\\s+|jo\\s+)?(?:llegue|haya llegado|arribi|hagi arribat)|al llegar|en llegando|en arribar|when i(?:\'ve)? (?:get|got|arrive|am|\'m))';
+  const A_DO = '(?:av[ií]sa(?:le|la|lo|-la|-li)?|notif[ií]ca(?:le)?|let|tell|text)';
+  const ARR1 = new RegExp('^' + A_DO + '\\s+(?:(?:a|al|to)\\s+)?(.+?)[,]?\\s+(?:know\\s+)?' + A_WH + '(?:\\s+' + A_PL + ')?$', 'iu'), ARR2 = new RegExp('^' + A_WH + '(?:\\s+' + A_PL + ')?[,]?\\s+(.+)$', 'iu'), ARR3 = new RegExp('^' + A_DO + '\\s+(?:(?:a|al|to)\\s+)?([^,]+)$', 'iu'), ARR4 = new RegExp('^(?:dile|d[ií]gale|digues-li|digue-li)\\s+(?:a|al)\\s+(.+?)[,]?\\s+' + A_WH + '\\s+' + A_PL + '$', 'iu');
+  const ARROFF = /^(?:cancela|anula|quita|borra|olvida|cancel la|treu|esborra|cancel)(?: el| los| els| l| the)? ?(?:avisos?|av[ií]s|alerts?)(?: de llegada| al llegar| d arribada)?$/;
+  let arrJob = null;
+  function matchArrive(raw) {
+    const x = raw.trim().replace(/^[¿¡«"]+/, '').replace(/[.!?»"…]+$/, ''); if (ARROFF.test(normCmd(x))) return { off: true };
+    const kind = (w) => !w ? 'any' : /casa|home/i.test(w) ? 'home' : 'work';
+    let m = ARR1.exec(x) || ARR4.exec(x), who = '', k = '', v = '', f = null;
+    if (m) { who = m[1]; k = kind(m[2]); }
+    else if ((m = ARR2.exec(x))) {
+      k = kind(m[1]); const q = ARR3.exec(m[2]);
+      if (q && !/\s(?:que|de que|that)\s/i.test(q[1])) who = q[1]; else { const c = m[2].charAt(0).toUpperCase() + m[2].slice(1), d = matchRecipient(c) || matchRecipient(clean(c)); if (!d || !d.f || !d.rest) return null; f = d.f; v = upStart(d.rest.trim()); if (!/[.!?…]$/.test(v)) v += '.'; }
+    } else return null;
+    who = who.trim(); if (!f) { if (who.split(/\s+/).length > 7 || /(?:^|\s)(?:que|qu|that)(?:\s|$)/i.test(who)) return null; const l = pickFavs(who); if (l.length === 1 && favScore >= 70) f = l[0]; else if (!l.length && !/^\p{Lu}|^(?:mi|la|el|mis)\s/u.test(who)) return null; }
+    return { k, f, v, miss: f ? '' : who.replace(/^(?:la|el)\s+/i, '') };
+  }
+  const arrives = () => lates().filter((x) => x.place);
+  function dropArrive(id) { store.set('late', lates().filter((x) => !(x.place && (!id || x.id === id)))); arrWatch(); drawDrivePhrases(); }
+  function runArrive() {
+    const j = arrJob; arrJob = null; if (!j) return; if (recording) stop(); const tell = (m, bad) => { setStatus((bad ? '' : '📍 ') + m, bad); speak(m, ui()); };
+    if (j.off) { const n = arrives().length; dropArrive(); tell(t(n ? 'Vale, aviso cancelado.' : 'No tienes ningún aviso pendiente.')); return; }
+    const p = places(); if (j.k === 'any' ? !p.home && !p.work : !p[j.k]) { tell(t('Guarda antes ese sitio en Ajustes → Mis sitios.'), true); return; }
+    if (!j.f) { tell(t('No encuentro a {0} en tus contactos.', j.miss), true); return; }
+    if (!navigator.geolocation) { toast('Este móvil no da la ubicación'); return; }
+    const ca = lang === 'ca', v = j.v || (j.k === 'home' ? (ca ? 'Ja he arribat a casa.' : t('Ya he llegado a casa.')) : j.k === 'work' ? (ca ? 'Ja he arribat a la feina.' : t('Ya he llegado al trabajo.')) : ca ? 'Ja he arribat.' : t('Ya he llegado.'));
+    const it = { v, to: people(j.f).map((f) => f.t), at: 9e15, id: Date.now(), place: j.k, out: {} };
+    store.set('late', [...lates(), it].slice(-10)); arrWatch(); drawDrivePhrases(); refresh();
+    tell(t('Vale. Al llegar te pregunto si se lo envío a {0}. Deja la app abierta.', nameOf(j.f))); snack('Aviso al llegar guardado', 'Cancelar', () => dropArrive(it.id), 8000);
+  }
+  // el GPS solo se usa mientras haya un aviso pendiente y la app esté a la vista. Un aviso caduca a las 12 horas
+  let arrId = null;
+  function arrFix(pos) {
+    const c = pos.coords, p = places(); if (c.accuracy > 150) return; let hit = false;
+    const l = lates().filter((x) => !x.place || Date.now() - x.id < 432e5).map((x) => {
+      if (!x.place || x.at < 9e15) return x; const out = { ...x.out };
+      for (const k of ['home', 'work']) { if (!p[k] || (x.place !== 'any' && x.place !== k)) continue; const m = metres({ a: c.latitude, o: c.longitude }, p[k]); if (m > 350) out[k] = 1; else if (m < 150 && (x.place === k || out[k])) { hit = true; return { ...x, at: Date.now() }; } }
+      return { ...x, out }; });
+    store.set('late', l); if (hit) { lateSnack = 0; drawDrivePhrases(); } arrWatch();
+  }
+  function arrWatch() {
+    const want = !document.hidden && !!navigator.geolocation && arrives().some((x) => x.at === 9e15);
+    if (want && arrId === null) arrId = navigator.geolocation.watchPosition(arrFix, (e) => { if (e && e.code === 1 && arrives().length) { dropArrive(); const m = t('Sin permiso de ubicación no puedo avisar al llegar.'); setStatus(m, true); speak(m, ui()); } }, { enableHighAccuracy: true, maximumAge: 5000, timeout: 60000 });
+    else if (!want && arrId !== null) { navigator.geolocation.clearWatch(arrId); arrId = null; }
+  }
+  document.addEventListener('visibilitychange', arrWatch); setTimeout(arrWatch, 1500);
   function runGeo() {
     const j = geoJob; geoJob = null; if (!j) return; if (recording) stop();
     if (!j.keep && text.value.trim() && toWho && !(j.f && j.f.t === toWho.t)) stash();   // «Envía mi ubicación a Jordi» no se lleva el mensaje de Marta
@@ -3124,6 +3172,7 @@ document.addEventListener('DOMContentLoaded', () => {
   function splitCommand(raw) {
     if (!on('optVoiceCmd') || !raw) return { text: raw, cmd: null };
     { const q = matchApp(raw); if (q) { appQ = q; return { text: '', cmd: 'app' }; } }
+    { const g = matchArrive(raw) || matchArrive(clean(raw)); if (g) { arrJob = g; return { text: '', cmd: 'arrive' }; } }
     { const g = matchGeo(raw) || matchGeo(clean(raw)); if (g) { geoJob = g.job; geoHold = true; return { text: g.text, cmd: 'geo' }; } }
     if (!text.value.trim() && /^(?:env|m[aá]nd|envi)/i.test(clean(raw)) && matchRecipient(raw)) return { text: raw, cmd: null };   // «Envía a Marta que ya salgo»: no es «envía» a secas
     const only = matchToOnly(clean(raw));
@@ -3165,6 +3214,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (cmd && cmd.startsWith('snip:')) { const sp = snips()[+cmd.slice(5)]; if (recording) stop(); if (sp) setTimeout(() => { const v = text.value.trim(), d = new Date(), tx = sp.t.replace(/\{fecha\}/gi, d.toLocaleDateString(LANGS[ui()] ? LANGS[ui()].sr : 'es-ES', { day: 'numeric', month: 'long', year: 'numeric' })).replace(/\{hora\}/gi, d.toLocaleTimeString(LANGS[ui()] ? LANGS[ui()].sr : 'es-ES', { hour: '2-digit', minute: '2-digit' })); setText(v ? v + ' ' + tx : tx); toast('✓ ' + sp.n); }, 350); return; }
     if (cmd === 'app') { const q = appQ; appQ = null; if (q) runApp(q); return; }
     if (cmd === 'geo') { runGeo(); return; }
+    if (cmd === 'arrive') { runArrive(); return; }
     if (cmd === 'loc') { const talk = driving() || !!toWho; if (talk && recording) stop(); addLocation(talk); }
     if (cmd && cmd.startsWith('eta:')) { if (recording) stop(); addEta(cmd.slice(4)); return; }
     if (['fix', 'formal', 'warm', 'short', 'emoji', 'clearer'].includes(cmd)) { editPending = false; const act = cmd === 'clearer' ? 'clear' : cmd; magic(act, $('magic').querySelector('[data-act=' + act + ']'), false); return; }
@@ -3535,14 +3585,14 @@ document.addEventListener('DOMContentLoaded', () => {
   function openLate(it) {
     store.set('late', lates().filter((x) => x.id !== it.id)); if (text.value.trim() && !$('bubble').classList.contains('sent')) saveHist();
     const l = (it.to || []).map((x) => favs().find((f) => f.t === x)).filter(Boolean); setText(it.v, false); toWho = l.length ? asGroup(l) : null; toHold = !!toWho; missTo = ''; refresh();
-    if (!askToSend(false, t('Dejaste este mensaje para luego.'))) setStatus('⏰ ' + t('Dejaste este mensaje para luego.'));
+    drawDrivePhrases(); const m = t(it.place ? 'Ya has llegado.' : 'Dejaste este mensaje para luego.'); if (!askToSend(false, m)) setStatus('⏰ ' + m);
   }
   let lateSnack = 0;
   setInterval(() => {
     const it = lates().filter((x) => x.at <= Date.now()).sort((a, b) => a.at - b.at)[0]; if (!it || document.hidden || recording || busy || asking || talking() || waiting() || sendQueue.length || $('drive').classList.contains('asking')) return;
     if (text.value.trim() && !($('bubble').classList.contains('sent') && Date.now() - sentAt > 8000)) return;   // no pisa lo que estás escribiendo
     if (driving() && on('optAsk') && SRQ) openLate(it);
-    else if (Date.now() - lateSnack > 120000) { lateSnack = Date.now(); snack('Dejaste un mensaje para luego', 'Ver', () => openLate(it), 60000); }
+    else if (Date.now() - lateSnack > 120000) { lateSnack = Date.now(); snack(it.place ? 'Ya has llegado. ¿Aviso?' : 'Dejaste un mensaje para luego', 'Ver', () => openLate(it), 60000); }
   }, 3000);
   const NOWAY = /^(?:(?:por supuesto|claro|desde luego|per descomptat) que no|ni (?:hablar|loco|loca|de broma|de co[ñn]a|parlar-?ne)|para nada|de ninguna manera|de cap manera)$/;
   function handleAnswer(alts) {
@@ -3622,6 +3672,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (WAKE.test(n)) { stopWake(); fresh(); refresh(); start(); return true; }
       const cl = matchCall(a); if (cl && cl.f) { stopWake(); callWho = cl.f; runCmd('call'); return true; }
       { const q0 = text.value, w0 = toWho; let q = null; if (!q0.trim()) { toWho = null; q = matchApp(a); toWho = w0; } if (q) { stopWake(); runApp(q); return true; } }
+      { const g = matchArrive(clean(a)); if (g) { stopWake(); arrJob = g; runArrive(); return true; } }
       { const g = matchGeo(clean(a)); if (g && !g.text) { stopWake(); fresh(); geoJob = g.job; runGeo(); return true; } }
       const m = matchRecipient(a);
       if (m) { stopWake(); fresh(); finishChunk(a, false); start(); return true; }
@@ -3960,6 +4011,7 @@ document.addEventListener('DOMContentLoaded', () => {
       () => toast('No se pudo obtener la ubicación: permite el acceso en el navegador.', 4000), { enableHighAccuracy: true, timeout: 12000, maximumAge: 30000 });
   }
   $('placeHome').onclick = () => savePlace('home'); $('placeWork').onclick = () => savePlace('work');
+  const metres = (x, y) => { const rad = Math.PI / 180, h = Math.sin((y.a - x.a) * rad / 2) ** 2 + Math.cos(x.a * rad) * Math.cos(y.a * rad) * Math.sin((y.o - x.o) * rad / 2) ** 2; return 12742000 * Math.asin(Math.sqrt(h)); };
   const etaMin = (from, to, speed) => {   // minutos (aprox.) entre dos puntos; speed en m/s
     const R = 6371, rad = (x) => x * Math.PI / 180, dA = rad(to.a - from.a), dO = rad(to.o - from.o);
     const h = Math.sin(dA / 2) ** 2 + Math.cos(rad(from.a)) * Math.cos(rad(to.a)) * Math.sin(dO / 2) ** 2, km = 2 * R * Math.asin(Math.sqrt(h)) * 1.35;
@@ -3981,6 +4033,7 @@ document.addEventListener('DOMContentLoaded', () => {
   function drawDrivePhrases() {
     const box = $('dPhr'); box.textContent = '';
     const add = (label, fn) => { const b = document.createElement('button'); b.textContent = label; b.onclick = fn; box.append(b); };
+    for (const x of arrives().filter((x) => x.at === 9e15)) add('📍 ' + t('Al llegar, aviso a {0} · quitar', nameOf(asGroup(x.to.map((n) => favs().find((f) => f.t === n)).filter(Boolean)))), () => { dropArrive(x.id); toast(t('Vale, aviso cancelado.')); });
     const p = places();
     for (const k of ['home', 'work']) if (p[k]) add(PLACE[k][0] + ' ' + t(k === 'home' ? 'Llego a casa en…' : 'Llego al trabajo en…'), () => { endAsk(); addEta(k); });
     for (const f of phrases().slice(0, 6)) add(f, () => { endAsk(); shush(); setText(f); stamp(); if (!askToSend()) speak(f); });
@@ -4309,7 +4362,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   function getWorker() {
     if (worker) return worker;
-    worker = new Worker('worker.js?v=2026.12.28-120', { type: 'module' });
+    worker = new Worker('worker.js?v=2026.12.28-121', { type: 'module' });
     worker.onerror = () => { if (busy && !recording) { busy = false; setMic('idle'); bar.style.display = 'none'; setStatus('El modelo del móvil ha fallado. Prueba otra vez o usa la nube.', true); } };
     worker.onmessage = ({ data }) => {
       if (model() === 'groq' && !offlinePrep && data.kind !== 'tr' && /progress|ready|status/.test(data.type)) { bar.style.display = 'none'; return; }
