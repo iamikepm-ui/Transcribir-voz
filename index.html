@@ -1045,6 +1045,20 @@
   .drive .mic.busy .micLabel { font-size:min(20px,5vw); white-space:nowrap; } .dlive .w { font-size:clamp(20px,5.9vw,27px); white-space:nowrap; }
   @media (orientation:landscape) and (max-height:600px) { .dlive .w { white-space:normal; } }
   .dphr button, .dbtn { box-shadow:inset 0 0 0 1px var(--line); }
+  /* enviado / no enviado, en grande */
+  #sentCard { position:fixed; left:50%; top:58%; z-index:58; width:min(300px,78vw); padding:22px 18px 20px; display:flex; flex-direction:column; align-items:center; gap:14px; text-align:center; pointer-events:none; border-radius:28px; border:1.5px solid transparent; --c:var(--ok); transform:translate(-50%,-50%);
+    background:linear-gradient(var(--bg2),var(--bg2)) padding-box, linear-gradient(165deg,color-mix(in srgb,var(--c) 85%,#fff),color-mix(in srgb,var(--c) 25%,transparent)) border-box; box-shadow:0 0 70px color-mix(in srgb,var(--c) 32%,transparent), 0 20px 60px rgba(0,0,0,.4); animation:sentin .32s cubic-bezier(.2,1.2,.4,1) both; }
+  #sentCard[hidden] { display:none; } #sentCard.bad { --c:#ff5b78; } #sentCard svg { width:112px; height:112px; stroke:var(--c); stroke-width:6; } #sentCard .tr { opacity:.18; } #sentCard .rg { stroke-dasharray:100; transform:rotate(-90deg); transform-origin:center; animation:ringin .6s ease-out both; }
+  #sentCard .y { stroke-width:8; stroke-dasharray:100; animation:ringin .35s .38s ease-out both; } #sentCard .n { stroke-width:9; display:none; } #sentCard.bad .y { display:none; } #sentCard.bad .n { display:block; }
+  #sentCard b { font:750 24px/1.2 var(--hud); color:var(--txt); overflow-wrap:anywhere; }
+  @keyframes sentin { from { opacity:0; transform:translate(-50%,-46%) scale(.9); } } @keyframes ringin { from { stroke-dashoffset:100; } to { stroke-dashoffset:0; } }
+  @media (orientation:landscape) and (max-height:600px) { #sentCard { top:50%; flex-direction:row; width:auto; max-width:80vw; } #sentCard svg { width:84px; height:84px; flex:none; } }
+  /* leyendo en voz alta: el micro cambia de color y el altavoz queda marcado */
+  .saying .mic:not(.rec):not(.busy) { box-shadow:inset 0 0 0 1px rgba(255,255,255,.34), 0 0 0 4px var(--bg), 0 0 0 5px #4cc9ff, 0 0 44px rgba(76,201,255,.5); } .saying #speak, .saying #dRead { color:#4cc9ff; box-shadow:inset 0 0 0 1.5px #4cc9ff; } [data-theme="light"] .saying #speak, [data-theme="light"] .saying #dRead { color:#00648f; }
+  .drive.asking .mic-wrap::after { display:none; }
+  [data-theme="light"] #sentCard { box-shadow:0 12px 40px rgba(20,50,65,.2); } .drive.asking .mic:not(.rec):not(.busy) { box-shadow:inset 0 0 0 1px rgba(255,255,255,.34), 0 0 0 4px var(--bg), 0 0 0 5px #ffb547, 0 0 40px rgba(255,181,71,.45); }
+  #outRoot #outHint { margin-top:26px; } .lcard h1, .lcard h2, .wcard h1, #lock h1, #lock h2, #welcome h1, #welcome h2 { font-family:var(--hud); }
+  @media (prefers-reduced-motion: reduce) { #sentCard, #sentCard * { animation:none !important; } }
 </style>
 </head>
 <body>
@@ -1173,7 +1187,7 @@
       <button class="btn primary" id="licGo">Activar</button>
     </div>
     <a class="wpriv" href="privacidad.html" target="_blank" rel="noopener">Privacidad y condiciones</a>
-    <small class="wver">v2026.12.28-119</small>
+    <small class="wver">v2026.12.28-120</small>
   </div>
 </div>
 
@@ -1328,6 +1342,7 @@
   </div>
 </div>
 
+<div id="sentCard" hidden aria-hidden="true"><svg viewBox="0 0 100 100" fill="none" stroke-linecap="round" stroke-linejoin="round"><circle class="tr" cx="50" cy="50" r="44"/><circle class="rg" cx="50" cy="50" r="44" pathLength="100"/><path class="y" pathLength="100" d="M31 52 45 65 70 37"/><path class="n" d="M50 28v26M50 70v.5"/></svg><b data-nobrand></b></div>
 <div id="askBar" hidden role="alertdialog" aria-labelledby="askQ"><div id="askQ" data-nobrand></div><div id="askBtns"></div></div>
 
 <!-- Historial -->
@@ -1514,7 +1529,7 @@
       <p>⚠️ Con el vehículo en marcha no manipules el móvil: usa la voz o el botón del casco, o detente en un lugar seguro. Respeta siempre las normas de tráfico.</p>
       <p>Consejo: menú ⋮ de Chrome → «Añadir a pantalla de inicio».</p>
       <p><a href="privacidad.html" target="_blank" rel="noopener">Privacidad y condiciones de uso</a></p>
-      <p style="opacity:.6">PerezApp v2026.12.28-119</p>
+      <p style="opacity:.6">PerezApp v2026.12.28-120</p>
     </div>
   </div>
 </div>
@@ -1522,9 +1537,9 @@
 <div class="toast" id="toast"></div>
 <div class="snack" id="snack" role="status"><span id="snackMsg"></span><button id="snackBtn">Deshacer</button></div>
 
-<script src="i18n.js?v=2026.12.28-119" defer></script>
-<script src="licencia.js?v=2026.12.28-119" defer></script>
-<script src="format.js?v=2026.12.28-119" defer></script>
+<script src="i18n.js?v=2026.12.28-120" defer></script>
+<script src="licencia.js?v=2026.12.28-120" defer></script>
+<script src="format.js?v=2026.12.28-120" defer></script>
 <script>
 // se ejecuta cuando ya se han cargado i18n.js, licencia.js y format.js (defer): la pantalla se pinta antes
 document.addEventListener('DOMContentLoaded', () => {
@@ -2240,7 +2255,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   function css(v, d) { return getComputedStyle(document.documentElement).getPropertyValue(v).trim() || d; }
   // en reposo se dibuja a 30 imágenes por segundo (la mitad): igual de suave a la vista y gasta menos batería
-  let wFrame = 0, a1c = '', a2c = '', tkc = '';
+  let saidOn = false, wFrame = 0, a1c = '', a2c = '', tkc = '';
   function drawWaves() {
     const active = recording || busy || target > 0.01 || level > 0.01, step = active ? 1 : 2;
     if (!active && (++wFrame & 1)) { requestAnimationFrame(drawWaves); return; }
@@ -2248,6 +2263,8 @@ document.addEventListener('DOMContentLoaded', () => {
     tA += 0.016 * step; level += (target - level) * 0.18;
     for (let i = 0; i < NB; i++) spec[i] += (specT[i] - spec[i]) * 0.3;
     const a1 = a1c, a2 = a2c;
+    const said = !recording && !busy && talking(), asks = !recording && !said && $('drive').classList.contains('asking');
+    if (said !== saidOn) { saidOn = said; document.body.classList.toggle('saying', said); }
     for (const c of waves) {
       if (!c.offsetWidth) continue;
       const dpr = Math.min(devicePixelRatio || 1, 2), W = c.offsetWidth * dpr, H = c.offsetHeight * dpr;
@@ -2263,6 +2280,11 @@ document.addEventListener('DOMContentLoaded', () => {
         for (let i = 0; i < NB; i++) { const k = i < NB / 2 ? i : NB - 1 - i, v = Math.max(spec[k], 0.05 + 0.03 * Math.sin(tA * 6 + i)); tick(i, NB, R * 1.17, R * (1.24 + v * 0.38)); }
         g.stroke();
         g.globalAlpha = 0.3 + level * 0.6; g.strokeStyle = '#ff6b8a'; g.lineWidth = 1.5 * dpr; g.beginPath(); g.arc(cx, cy, R * 1.1, 0, Math.PI * 2); g.stroke(); g.globalAlpha = 1;
+      } else if (said || asks) {
+        // leyendo en voz alta: ondas azules que salen del micro · esperando tu «sí»: el reloj entero en ámbar, latiendo
+        g.strokeStyle = asks ? '#ffb547' : '#4cc9ff'; g.lineWidth = Math.max(2, (W / NB) * 0.28); if (asks) g.globalAlpha = reduce ? 1 : 0.8 + 0.2 * Math.sin(tA * 4.5); g.beginPath();
+        for (let i = 0; i < NB; i++) { const k = Math.min(i, NB - i), v = asks || reduce ? .22 : Math.abs(Math.sin(tA * 5 - k * .38) * Math.sin(tA * 2.3 + k * .17)); tick(i, NB, R * 1.17, R * (1.24 + v * 0.2)); }
+        g.stroke(); g.globalAlpha = 1;
       } else {
         const N = 60, sp = reduce ? 0 : (tA * (busy ? 1.1 : 0.16)) % 1, len = busy ? 0.42 : 0.2;
         g.strokeStyle = tkc; g.lineWidth = 1.3 * dpr; g.beginPath(); for (let i = 0; i < N; i++) tick(i, N, R * 1.18, R * (i % 5 ? 1.25 : 1.31)); g.stroke();
@@ -3157,9 +3179,18 @@ document.addEventListener('DOMContentLoaded', () => {
   let needPerm = false, outName = '', outAll = [];   // outAll: a quién va saliendo el mismo mensaje
   const canAuto = () => { try { return !!(NAT && NAT.armSend && NAT.canAutoSend()); } catch { return false; } };
   // la app Android (1.6) avisa de si WhatsApp lo ha mandado de verdad
+  // se ve de reojo: aro completo y «Enviado a…», o rojo si no ha salido. No tapa toques y se quita solo
+  let flashT = 0;
+  function sentFlash(okSent, m) {
+    const f = $('sentCard'), go = () => { f.className = okSent ? 'ok' : 'bad'; f.querySelector('b').textContent = m; f.hidden = false; f.style.animation = 'none'; void f.offsetWidth; f.style.animation = '';
+      if (navigator.vibrate && on('optBeep')) try { navigator.vibrate(okSent ? [40, 70, 40] : [220, 110, 220]); } catch {}
+      clearTimeout(flashT); flashT = setTimeout(() => { f.hidden = true; }, okSent ? 2800 : 5000); };
+    if (!document.hidden) return go();
+    const t0 = Date.now(), on1 = () => { if (document.hidden) return; document.removeEventListener('visibilitychange', on1); if (Date.now() - t0 < 60000) go(); }; document.addEventListener('visibilitychange', on1);
+  }
   window.__pzSent = (okSent) => {
     const m = okSent ? (outAll.length ? t('Enviado a {0}', listOf(outAll)) : t('Enviado')) : outAll.length > 1 ? t('No se ha enviado a {0}. Míralo en WhatsApp.', outName) : t('No se ha enviado. Míralo en WhatsApp.');
-    setStatus((okSent ? '✓ ' : '') + m, !okSent); if (!okSent) sendQueue = [];
+    setStatus((okSent ? '✓ ' : '') + m, !okSent); sentFlash(okSent, m); if (!okSent) sendQueue = [];
     if (!okSent || !sendQueue.length) speak(m, ui());
     if (!okSent) { sentMark = null; const o = outLast; if (o && !recording && (!text.value.trim() || text.value === o.v)) { setText(o.v, false); toWho = o.f || toWho; refresh(); $('bubble').classList.remove('sent'); } }   // no ha salido: el mensaje no se borra
     if (okSent && waiting() && !sendQueue.length) whenBack(runNext, 60000);
@@ -4278,7 +4309,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   function getWorker() {
     if (worker) return worker;
-    worker = new Worker('worker.js?v=2026.12.28-119', { type: 'module' });
+    worker = new Worker('worker.js?v=2026.12.28-120', { type: 'module' });
     worker.onerror = () => { if (busy && !recording) { busy = false; setMic('idle'); bar.style.display = 'none'; setStatus('El modelo del móvil ha fallado. Prueba otra vez o usa la nube.', true); } };
     worker.onmessage = ({ data }) => {
       if (model() === 'groq' && !offlinePrep && data.kind !== 'tr' && /progress|ready|status/.test(data.type)) { bar.style.display = 'none'; return; }
