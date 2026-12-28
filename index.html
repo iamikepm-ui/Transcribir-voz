@@ -9,7 +9,7 @@
   if (/iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) document.querySelector('meta[name=viewport]').content += ', viewport-fit=cover';
 </script>
 <meta name="description" content="PerezApp: tú habla, que yo escribo. Dicta tus mensajes de WhatsApp sin faltas, en el coche o en la moto, con manos libres. En 7 idiomas.">
-<meta name="theme-color" content="#0b1216">
+<meta name="theme-color" content="#05080c">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; worker-src 'self' blob: https://cdn.jsdelivr.net; connect-src 'self' blob: data: https://*.workers.dev https://api.groq.com https://cdn.jsdelivr.net https://huggingface.co https://*.huggingface.co https://*.hf.co; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'none'">
 <title>PerezApp</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -17,6 +17,7 @@
 <link rel="apple-touch-icon" href="pz-apple-touch-icon.png">
 <link rel="preload" href="pz-figtree.woff2" as="font" type="font/woff2" crossorigin>
 <style>
+  @font-face { font-family:Oxanium; src:url(pz-oxanium.woff2) format('woff2'); font-weight:200 800; font-display:swap; }   /* letra de cuadro de mandos (licencia OFL): solo títulos, contadores y botones cortos */
   @font-face { font-family:Figtree; src:url(pz-figtree.woff2) format('woff2'); font-weight:300 900; font-display:swap; }   /* letra propia (licencia OFL), incluida en la app: se ve igual en todos los móviles y sin cobertura */
   :root {
     --a1:#25d366; --a2:#00a884;                       /* acento (se cambia en Ajustes) */
@@ -1010,6 +1011,40 @@
   .drive .dstatus { position:relative; z-index:2; } .drive:has(.rec-on) .dtext.empty ~ .dstatus:is([data-st="rec"], [data-st="busy"]), .drive:has(.busy-on) .dtext.empty ~ .dstatus:is([data-st="rec"], [data-st="busy"]) { visibility:hidden; height:0; min-height:0; }
   .app > #status { position:relative; z-index:6; } .app > #status[data-st="rec"] { background:color-mix(in srgb,#ff4d6d 20%,var(--bg)); }
   [data-theme="light"] #askQ::after { color:#0b6b3a; }
+  /* ===== cuadro de mandos: casi negro, bordes de luz fina y letra de salpicadero en títulos y contadores. El mensaje conserva su letra: se lee de un vistazo ===== */
+  :root { --bg:#05080c; --bg2:#0a1016; --chat:#070c11; --s1:#0d151c; --s2:#16212a; --line:rgba(170,215,235,.12); --mut:#8fa3af; --tick:rgba(160,205,225,.34);
+    --edge:linear-gradient(165deg,rgba(190,230,250,.34),rgba(150,200,225,.09) 38%,rgba(150,200,225,.06) 62%,color-mix(in srgb,var(--a1) 42%,transparent)); --bubble:color-mix(in srgb,color-mix(in srgb,var(--a1) 50%,var(--a2)) 31%,#071016); --hud:Oxanium,Figtree,system-ui,sans-serif; }
+  [data-theme="light"] { --bg:#eef3f4; --bg2:#fff; --chat:#f4f8f9; --s1:#fff; --s2:#e6edf0; --line:rgba(20,50,65,.13); --mut:#50626c; --tick:rgba(20,60,80,.3);
+    --edge:linear-gradient(165deg,#fff,rgba(20,60,80,.16) 45%,color-mix(in srgb,var(--a1) 55%,transparent)); --bubble:color-mix(in srgb,var(--a1) 22%,#fff); }
+  body { background:radial-gradient(120% 38% at 50% 104%,color-mix(in srgb,var(--a1) 24%,transparent),transparent 72%), radial-gradient(70% 30% at 100% 0%,rgba(56,150,255,.13),transparent 70%) var(--bg); }
+  .brand .name, .brand > div, .sheet h2, .sheet h3, .snav button, .mic, .dlive b, .lhead b, .ltime, #timer, .langseg button, #askBtns button, .drive .btn.wa, .magic button, .statscard b { font-family:var(--hud); }
+  .brand small, .dlive small { font-family:Figtree,system-ui,sans-serif; } .brand { letter-spacing:-.01em; } .sheet h2, .sheet h3 { letter-spacing:0; } .ltime, #timer { font-variant-numeric:tabular-nums; }
+  .round, .app > header .round, .dock, .dest .d, .magic button, .chat.idle .empty-hint, .listen, .wcard2, #askBar, body.driving #askBar { border:1px solid transparent; background:linear-gradient(var(--s1),var(--s1)) padding-box, var(--edge) border-box; }
+  .round.drv, .app > header .round.drv { background:linear-gradient(var(--tint),var(--tint)) padding-box, linear-gradient(165deg,color-mix(in srgb,var(--a1) 85%,#fff),color-mix(in srgb,var(--a1) 25%,transparent)) border-box; }
+  .magic .lead { background:var(--a1); }
+  /* el mensaje: cristal con un filo de luz; detrás, sin dibujos, un horizonte */
+  .chat, [data-theme="light"] .chat { background-image:none; background-color:var(--chat); } .chat::before, [data-theme="dark"] .chat::before, [data-theme="light"] .chat::before { opacity:1;
+    background:linear-gradient(90deg,var(--chat),transparent 42% 58%,var(--chat)), radial-gradient(130% 60% at 50% 128%,transparent 48%,color-mix(in srgb,var(--a1) 26%,transparent) 69.6%,color-mix(in srgb,var(--a1) 75%,#fff) 70%,color-mix(in srgb,var(--a1) 18%,transparent) 71%,transparent 92%); }
+  .chat.idle::before { background:radial-gradient(90% 34% at 50% 104%,color-mix(in srgb,var(--a1) 24%,transparent),transparent) !important; }
+  [data-theme="light"] .chat::before { opacity:.55; }
+  .bubble { background:linear-gradient(180deg,color-mix(in srgb,#fff 5%,var(--bubble)),var(--bubble)); box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--a1) 38%,transparent), 0 10px 34px color-mix(in srgb,var(--a1) 12%,transparent); }
+  .listen { background:linear-gradient(var(--s1),var(--s1)) padding-box, linear-gradient(165deg,#ff9db0,rgba(255,77,109,.18) 45%,#ffb547) border-box; }
+  .wcard2 { background:linear-gradient(var(--s1),var(--s1)) padding-box, linear-gradient(165deg,#ffd591,rgba(255,181,71,.15) 50%,var(--a2)) border-box; }
+  /* el micro: una esfera iluminada dentro de un aro */
+  .mic { background:radial-gradient(90% 62% at 50% 4%,rgba(255,255,255,.5),transparent 62%), radial-gradient(circle at 50% 62%,var(--a1) 34%,color-mix(in srgb,var(--a2) 78%,#003) 100%);
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.34), inset 0 -10px 22px color-mix(in srgb,var(--a2) 60%,transparent), 0 0 0 4px var(--bg), 0 0 0 5px color-mix(in srgb,var(--a1) 60%,transparent), 0 0 34px color-mix(in srgb,var(--a1) 45%,transparent); font-weight:750; letter-spacing:.01em; }
+  .mic.rec { background:radial-gradient(90% 62% at 50% 4%,rgba(255,255,255,.4),transparent 62%), radial-gradient(circle at 50% 62%,#f03a5f 34%,#b3123c 100%); box-shadow:inset 0 0 0 1px rgba(255,255,255,.34), 0 0 0 4px var(--bg), 0 0 40px rgba(255,61,110,.55); }
+  .mic.busy { background:radial-gradient(90% 62% at 50% 4%,color-mix(in srgb,var(--a2) 26%,transparent),transparent 62%), var(--s2); box-shadow:inset 0 0 0 1px var(--line), 0 0 0 4px var(--bg); }
+  .halo { opacity:.18; }
+  /* la pregunta y los paneles */
+  #askBar, body.driving #askBar { border-width:1.5px; background:linear-gradient(var(--bg2),var(--bg2)) padding-box, linear-gradient(165deg,#ffd591,#ffb547 40%,color-mix(in srgb,var(--a1) 80%,transparent)) border-box; box-shadow:0 0 44px rgba(255,181,71,.18), 0 18px 50px rgba(0,0,0,.4); }
+  #askBtns button.yes, .btn.primary, .snav button.on, .magic .lead { background-image:linear-gradient(180deg,rgba(255,255,255,.26),transparent 55%); }
+  .sheet { box-shadow:0 -1px 0 color-mix(in srgb,var(--a1) 45%,transparent), 0 -18px 60px color-mix(in srgb,var(--a1) 10%,transparent); }
+  /* conduciendo */
+  .drive { background:radial-gradient(130% 40% at 50% 106%,color-mix(in srgb,var(--a1) 26%,transparent),transparent 74%) #04070a; } [data-theme="light"] .drive { background:radial-gradient(130% 40% at 50% 106%,color-mix(in srgb,var(--a1) 34%,transparent),transparent 74%) #f3f7f8; }
+  .drive .mic.busy .micLabel { font-size:min(20px,5vw); white-space:nowrap; } .dlive .w { font-size:clamp(20px,5.9vw,27px); white-space:nowrap; }
+  @media (orientation:landscape) and (max-height:600px) { .dlive .w { white-space:normal; } }
+  .dphr button, .dbtn { box-shadow:inset 0 0 0 1px var(--line); }
 </style>
 </head>
 <body>
@@ -1138,7 +1173,7 @@
       <button class="btn primary" id="licGo">Activar</button>
     </div>
     <a class="wpriv" href="privacidad.html" target="_blank" rel="noopener">Privacidad y condiciones</a>
-    <small class="wver">v2026.12.28-118</small>
+    <small class="wver">v2026.12.28-119</small>
   </div>
 </div>
 
@@ -1479,7 +1514,7 @@
       <p>⚠️ Con el vehículo en marcha no manipules el móvil: usa la voz o el botón del casco, o detente en un lugar seguro. Respeta siempre las normas de tráfico.</p>
       <p>Consejo: menú ⋮ de Chrome → «Añadir a pantalla de inicio».</p>
       <p><a href="privacidad.html" target="_blank" rel="noopener">Privacidad y condiciones de uso</a></p>
-      <p style="opacity:.6">PerezApp v2026.12.28-118</p>
+      <p style="opacity:.6">PerezApp v2026.12.28-119</p>
     </div>
   </div>
 </div>
@@ -1487,9 +1522,9 @@
 <div class="toast" id="toast"></div>
 <div class="snack" id="snack" role="status"><span id="snackMsg"></span><button id="snackBtn">Deshacer</button></div>
 
-<script src="i18n.js?v=2026.12.28-118" defer></script>
-<script src="licencia.js?v=2026.12.28-118" defer></script>
-<script src="format.js?v=2026.12.28-118" defer></script>
+<script src="i18n.js?v=2026.12.28-119" defer></script>
+<script src="licencia.js?v=2026.12.28-119" defer></script>
+<script src="format.js?v=2026.12.28-119" defer></script>
 <script>
 // se ejecuta cuando ya se han cargado i18n.js, licencia.js y format.js (defer): la pantalla se pinta antes
 document.addEventListener('DOMContentLoaded', () => {
@@ -1577,7 +1612,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const t = store.get('theme', 'dark'); $('optTheme').value = t;
     const light = t === 'light' || (t === 'auto' && mq.matches);
     document.documentElement.dataset.theme = light ? 'light' : 'dark';
-    document.querySelector('meta[name=theme-color]').content = light ? '#f3f6f5' : '#0b1216';
+    document.querySelector('meta[name=theme-color]').content = light ? '#eef3f4' : '#05080c';
   }
   $('optTheme').onchange = () => { store.set('theme', $('optTheme').value); applyTheme(); };
   mq.addEventListener && mq.addEventListener('change', applyTheme);
@@ -2205,11 +2240,11 @@ document.addEventListener('DOMContentLoaded', () => {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   function css(v, d) { return getComputedStyle(document.documentElement).getPropertyValue(v).trim() || d; }
   // en reposo se dibuja a 30 imágenes por segundo (la mitad): igual de suave a la vista y gasta menos batería
-  let wFrame = 0, a1c = '', a2c = '';
+  let wFrame = 0, a1c = '', a2c = '', tkc = '';
   function drawWaves() {
     const active = recording || busy || target > 0.01 || level > 0.01, step = active ? 1 : 2;
     if (!active && (++wFrame & 1)) { requestAnimationFrame(drawWaves); return; }
-    if (!a1c || wFrame % 60 === 0) { a1c = css('--a1', '#8b7bff'); a2c = css('--a2', '#45d4ff'); }
+    if (!a1c || wFrame % 60 === 0) { a1c = css('--a1', '#8b7bff'); a2c = css('--a2', '#45d4ff'); tkc = css('--tick', 'rgba(160,200,215,.3)'); }
     tA += 0.016 * step; level += (target - level) * 0.18;
     for (let i = 0; i < NB; i++) spec[i] += (specT[i] - spec[i]) * 0.3;
     const a1 = a1c, a2 = a2c;
@@ -2220,27 +2255,19 @@ document.addEventListener('DOMContentLoaded', () => {
       const g = c.getContext('2d'); g.clearRect(0, 0, W, H);
       const cx = W / 2, cy = H / 2, R = W * 0.286;          // radio del botón dentro del lienzo ampliado
       g.lineCap = 'round';
+      // cuadro de mandos: un reloj de marcas alrededor del micro. Grabando se encienden con la voz; al escribir, una luz da la vuelta
+      const tick = (i, n, r0, r1) => { const an = (i / n) * Math.PI * 2 - Math.PI / 2, x = Math.cos(an), y = Math.sin(an); g.moveTo(cx + x * r0, cy + y * r0); g.lineTo(cx + x * r1, cy + y * r1); };
       if (recording) {
-        // barras radiales simétricas que siguen la voz
-        for (let i = 0; i < NB; i++) {
-          const k = i < NB / 2 ? i : NB - 1 - i;            // espejo: graves arriba y abajo a la vez
-          const v = Math.max(spec[k], 0.04 + 0.03 * Math.sin(tA * 6 + i));
-          const ang = (i / NB) * Math.PI * 2 - Math.PI / 2;
-          const r0 = R * 1.1, r1 = r0 + R * (0.07 + v * 0.45);
-          const grad = g.createLinearGradient(cx + Math.cos(ang) * r0, cy + Math.sin(ang) * r0, cx + Math.cos(ang) * r1, cy + Math.sin(ang) * r1);
-          grad.addColorStop(0, '#ff4d6d'); grad.addColorStop(1, '#ffc27a');
-          g.strokeStyle = grad; g.lineWidth = Math.max(2, (W / NB) * 0.32);
-          g.beginPath(); g.moveTo(cx + Math.cos(ang) * r0, cy + Math.sin(ang) * r0); g.lineTo(cx + Math.cos(ang) * r1, cy + Math.sin(ang) * r1); g.stroke();
-        }
-        g.globalAlpha = 0.35 + level * 0.5; g.strokeStyle = '#ff8aa0'; g.lineWidth = 1.5 * dpr;
-        g.beginPath(); g.arc(cx, cy, R * (1.4 + level * 0.25), 0, Math.PI * 2); g.stroke(); g.globalAlpha = 1;
+        g.lineWidth = Math.max(2, (W / NB) * 0.3); const grad = g.createRadialGradient(cx, cy, R * 1.12, cx, cy, R * 1.62); grad.addColorStop(0, '#ff3d6e'); grad.addColorStop(.55, '#ff8a5c'); grad.addColorStop(1, '#ffd27a');
+        g.strokeStyle = grad; g.beginPath();
+        for (let i = 0; i < NB; i++) { const k = i < NB / 2 ? i : NB - 1 - i, v = Math.max(spec[k], 0.05 + 0.03 * Math.sin(tA * 6 + i)); tick(i, NB, R * 1.17, R * (1.24 + v * 0.38)); }
+        g.stroke();
+        g.globalAlpha = 0.3 + level * 0.6; g.strokeStyle = '#ff6b8a'; g.lineWidth = 1.5 * dpr; g.beginPath(); g.arc(cx, cy, R * 1.1, 0, Math.PI * 2); g.stroke(); g.globalAlpha = 1;
       } else {
-        // reposo: dos anillos que respiran
-        const br = reduce ? 0 : Math.sin(tA * 1.6) * 0.03;
-        for (let k = 0; k < 2; k++) {
-          g.globalAlpha = 0.28 - k * 0.12; g.strokeStyle = k ? a2 : a1; g.lineWidth = (1.6 - k * .5) * dpr;
-          g.beginPath(); g.arc(cx, cy, R * (1.12 + k * 0.13 + br * (k + 1)), 0, Math.PI * 2); g.stroke();
-        }
+        const N = 60, sp = reduce ? 0 : (tA * (busy ? 1.1 : 0.16)) % 1, len = busy ? 0.42 : 0.2;
+        g.strokeStyle = tkc; g.lineWidth = 1.3 * dpr; g.beginPath(); for (let i = 0; i < N; i++) tick(i, N, R * 1.18, R * (i % 5 ? 1.25 : 1.31)); g.stroke();
+        g.strokeStyle = busy ? a2 : a1; g.lineWidth = (busy ? 2.4 : 1.8) * dpr;
+        for (let i = 0; i < N; i++) { const d = (sp - i / N + 1) % 1; if (d > len) continue; g.globalAlpha = (1 - d / len) * (busy ? 1 : .85); g.beginPath(); tick(i, N, R * 1.18, R * (i % 5 ? 1.25 : 1.31)); g.stroke(); }
         g.globalAlpha = 1;
       }
     }
@@ -4251,7 +4278,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   function getWorker() {
     if (worker) return worker;
-    worker = new Worker('worker.js?v=2026.12.28-118', { type: 'module' });
+    worker = new Worker('worker.js?v=2026.12.28-119', { type: 'module' });
     worker.onerror = () => { if (busy && !recording) { busy = false; setMic('idle'); bar.style.display = 'none'; setStatus('El modelo del móvil ha fallado. Prueba otra vez o usa la nube.', true); } };
     worker.onmessage = ({ data }) => {
       if (model() === 'groq' && !offlinePrep && data.kind !== 'tr' && /progress|ready|status/.test(data.type)) { bar.style.display = 'none'; return; }
